@@ -106,15 +106,19 @@ h2 small{font-weight:400;color:var(--mute);font-size:13px}
 .q ol{margin:0;padding-inline-start:1.2em;font-size:clamp(19px,2.2vw,24px);display:grid;gap:6px}
 .ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;width:100%}
 .a{border:2px solid transparent;background:var(--card);border-radius:22px;min-height:88px;padding:14px 16px;display:flex;align-items:center;gap:14px;font-size:clamp(20px,2.4vw,25px);font-weight:600;text-align:start;box-shadow:var(--sh);transition:transform .12s,border-color .12s,background .12s}
-.a svg{width:48px;height:48px;padding:10px;border-radius:15px;color:var(--pri);background:var(--pri2)}
+.a>svg{width:48px;height:48px;padding:10px;border-radius:15px;color:var(--pri);background:var(--pri2)}
 .a:hover,.a:focus-visible{border-color:var(--pri);transform:translateY(-2px)}
 .a:active{transform:scale(.98)}
-.a.y svg{color:var(--ok);background:var(--ok2)}.a.y:hover{border-color:var(--ok)}
-.a.n svg{color:var(--no);background:var(--no2)}.a.n:hover{border-color:var(--no)}
-.a.pri{background:var(--pri);color:#fff}.a.pri svg{color:#fff;background:rgba(255,255,255,.2)}.a.pri:hover{background:var(--pri-d);border-color:transparent}
+.a.y>svg{color:var(--ok);background:var(--ok2)}.a.y:hover{border-color:var(--ok)}
+.a.n>svg{color:var(--no);background:var(--no2)}.a.n:hover{border-color:var(--no)}
+.a.pri{background:var(--pri);color:#fff}.a.pri>svg{color:#fff;background:rgba(255,255,255,.2)}.a.pri:hover{background:var(--pri-d);border-color:transparent}
 .ans.many{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
-.ans.many .a{min-height:66px;padding:10px 12px;gap:10px;font-size:clamp(17px,2vw,21px)}.ans.many .a svg{width:38px;height:38px;padding:8px;border-radius:12px}
-@media(max-width:520px){.ans.many{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ans.many .a{min-height:60px;padding:10px 12px;font-size:16.5px;line-height:1.35;border-radius:18px}.ans.many .a svg{display:none}}
+.ans.many .a{min-height:66px;padding:10px 12px;gap:10px;font-size:clamp(17px,2vw,21px)}.ans.many .a>svg{width:38px;height:38px;padding:8px;border-radius:12px}
+@media(max-width:520px){.ans.many{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ans.many .a{min-height:60px;padding:10px 12px;font-size:16.5px;line-height:1.35;border-radius:18px}.ans.many .a>svg{display:none}}
+.a .ck{margin-inline-start:auto;flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #CFC9A0;display:grid;place-items:center;color:transparent;transition:.15s}
+.a .ck svg{width:16px;height:16px;stroke-width:3}
+.a[aria-pressed=true]{border-color:var(--pri);background:var(--pri2)}.a[aria-pressed=true] .ck{background:var(--pri);border-color:var(--pri);color:#fff}
+.mnext{position:sticky;bottom:12px;width:100%;justify-content:center;z-index:2;margin-top:12px}.mnext:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .aw{display:flex;gap:8px;align-items:stretch}.aw .a{flex:1}
 .snd{flex:none;width:78px;border-radius:22px;border:0;background:var(--moss2);color:var(--moss-d);display:grid;place-items:center;font-size:26px;box-shadow:var(--sh);transition:background .15s}
 .snd:hover{background:#DCE3C4}.snd.on{background:var(--moss);color:#fff}
@@ -266,16 +270,20 @@ const N_=[
 {id:'r4b',ic:'doc',t:'اكتب رقم ملفك',sub:'تلقاه في رسالة الموعد أو بطاقة المستشفى',en:'File number (MRN)',input:{ph:'رقم الملف',type:'num',next:'END',cont:1,done:'عنده موعد — شيك البيانات وكمّل الإجراءات'},opts:[{t:'ما أعرف رقم ملفي',ic:'q',en:'Unknown',flag:1,next:'END',cont:1,done:'عنده موعد (بدون رقم ملف) — كمّل الإجراءات'}]},
 {id:'r5',ic:'go',t:'ما عندك موعد؟ روح للاستقبال واحجز من هناك',sub:'وبعدين تقدر تحجز بنفسك كذا:',list:['الاستقبال يحجز لك موعد اليوم','أو من تطبيق المستشفى أو تطبيق صحتي','اختر عيادة السمعيات (Audiology)'],en:'No appointment — referred to reception, booking explained',opts:[{t:'فهمت، بروح للاستقبال',ic:'yes',c:'pri',en:'Going to reception',next:'END',done:'ما عنده موعد — تحوّل للاستقبال وانشرح له كيف يحجز'},{t:'أبي أحد يوديني',ic:'hand',en:'Needs someone to walk him to reception',flag:1,next:'END',done:'ما عنده موعد — يحتاج أحد يوديه للاستقبال'}]},
 // PTA
-{id:'p1',ic:'door',t:'تفضل ادخل الغرفة (البوث)',en:'Enter the booth',opts:OK('p3')},
 // PTA case history (Rakan's list, 2026-12-10). Every reason leads to the shared questions h1→h4, then the test explanation p6→p8.
-{id:'p3',ic:'q',t:'وش سبب الزيارة؟',sub:'اختر السبب الأقرب',en:'Reason for visit',opts:[{t:'أحتاج تقرير أو تخطيط سمع',ic:'doc',en:'Report / audiogram',next:'h1'},{t:'ضعف بالسمع',ic:'ear',en:'Hearing loss',next:'w1'},{t:'فقدت سمعي فجأة',ic:'ear',en:'Sudden hearing loss',flag:1,next:'s1'},{t:'عندي طنين',ic:'wave',en:'Tinnitus',next:'t1'},{t:'دوخة أو عدم اتزان',ic:'dizzy',en:'Dizziness / imbalance',flag:1,next:'h1'},{t:'ألم بالأذن',ic:'pain',en:'Ear pain',flag:1,next:'h1'},{t:'إفرازات من الأذن',ic:'drop',en:'Ear discharge',flag:1,next:'h1'},{t:'كتمة أو انسداد بالأذن',ic:'ear',en:'Blocked / full ear',next:'h1'},{t:'تضايقني الأصوات العالية',ic:'wave',en:'Sound sensitivity (hyperacusis)',next:'h1'},{t:'متابعة سماعة طبية',ic:'hp',en:'Hearing aid follow-up',next:'h1'},{t:'متابعة زراعة قوقعة',ic:'dot',en:'Cochlear implant follow-up',next:'h1'},{t:'فحص قبل أو بعد عملية',ic:'clip',en:'Pre/post-op hearing test',next:'h1'},{t:'محوّل من دكتور',ic:'doc',en:'Referred by a doctor',next:'h1'},{t:'فحص دوري',ic:'clip',en:'Routine check',next:'h1'},{t:'سبب ثاني',ic:'pen',en:'Other reason',next:'p3o'}]},
-{id:'p3o',ic:'pen',t:'اكتب سبب زيارتك',sub:'بكلماتك، باختصار',en:'Reason (patient wrote)',input:{ph:'سبب الزيارة…',type:'text',next:'h1'},opts:[{t:'تخطّي',ic:'go',en:'Other reason — not written',next:'h1'}]},
-{id:'t1',ic:'wave',t:'وش نوع الطنين اللي تسمعه؟',sub:'اضغط زر التشغيل جنب كل نوع وتسمع صوته، واختر الأقرب للي في أذنك',en:'Tinnitus type',opts:[{t:'نابض (مع دقات القلب)',ic:'wave',en:'Pulsatile tinnitus — refer ENT',flag:1,snd:'pulse',next:'h1'},{t:'وشّة (نويز)',ic:'wave',en:'Broadband noise tinnitus',snd:'noise',next:'h1'},{t:'صوت حاد ضيّق (ناروباند)',ic:'wave',en:'Narrowband noise tinnitus',snd:'narrow',next:'h1'},{t:'نوع ثاني',ic:'pen',en:'Other tinnitus',next:'t1o'}]},
-{id:'t1o',ic:'pen',t:'وصّف الطنين اللي تسمعه',sub:'وش يشبه؟ مثل صفير، وزّة، صوت ماء أو هواء… اكتبه بكلماتك',en:'Tinnitus — patient description',input:{ph:'يشبه…',type:'text',next:'h1'},opts:[{t:'ما أعرف أوصفه',ic:'q',en:'Tinnitus — could not describe',next:'h1'}]},
+{id:'p3',ic:'q',multi:1,t:'وش سبب الزيارة؟',sub:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',en:'Reason for visit',opts:[{t:'أحتاج تقرير أو تخطيط سمع',ic:'doc',en:'Report / audiogram',next:'h1'},{t:'ضعف بالسمع',ic:'ear',en:'Hearing loss',next:'w1'},{t:'فقدت سمعي فجأة',ic:'ear',en:'Sudden hearing loss',flag:1,next:'s1'},{t:'عندي طنين',ic:'wave',en:'Tinnitus',next:'t1'},{t:'دوخة أو عدم اتزان',ic:'dizzy',en:'Dizziness / imbalance',flag:1,next:'h1'},{t:'ألم بالأذن',ic:'pain',en:'Ear pain',flag:1,next:'h1'},{t:'إفرازات من الأذن',ic:'drop',en:'Ear discharge',flag:1,next:'h1'},{t:'كتمة أو انسداد بالأذن',ic:'ear',en:'Blocked / full ear',next:'h1'},{t:'تضايقني الأصوات العالية',ic:'wave',en:'Sound sensitivity (hyperacusis)',next:'h1'},{t:'فحص قبل أو بعد عملية',ic:'clip',en:'Pre/post-op hearing test',next:'op1'},{t:'محوّل من دكتور',ic:'doc',en:'Referred by a doctor',next:'h1'},{t:'فحص دوري',ic:'clip',en:'Routine check',next:'h1'},{t:'سبب ثاني',ic:'pen',en:'Other reason',next:'p3o'}]},
+{id:'p3o',ic:'pen',t:'اكتب سبب زيارتك',sub:'بكلماتك، باختصار',en:'Reason (patient wrote)',input:{ph:'سبب الزيارة…',type:'text',next:'NEXTR'},opts:[{t:'تخطّي',ic:'go',en:'Other reason — not written',next:'NEXTR'}]},
+{id:'t1',ic:'wave',t:'وش نوع الطنين اللي تسمعه؟',sub:'اضغط زر التشغيل جنب كل نوع وتسمع صوته، واختر الأقرب للي في أذنك',en:'Tinnitus type',opts:[{t:'نابض (مع دقات القلب)',ic:'wave',en:'Pulsatile tinnitus — refer ENT',flag:1,snd:'pulse',next:'NEXTR'},{t:'وشّة (نويز)',ic:'wave',en:'Broadband noise tinnitus',snd:'noise',next:'NEXTR'},{t:'صوت حاد ضيّق (ناروباند)',ic:'wave',en:'Narrowband noise tinnitus',snd:'narrow',next:'NEXTR'},{t:'نوع ثاني',ic:'pen',en:'Other tinnitus',next:'t1o'}]},
+{id:'t1o',ic:'pen',t:'وصّف الطنين اللي تسمعه',sub:'وش يشبه؟ مثل صفير، وزّة، صوت ماء أو هواء… اكتبه بكلماتك',en:'Tinnitus — patient description',input:{ph:'يشبه…',type:'text',next:'NEXTR'},opts:[{t:'ما أعرف أوصفه',ic:'q',en:'Tinnitus — could not describe',next:'NEXTR'}]},
 {id:'s1',ic:'clock',t:'متى بدأ فقدان السمع؟',en:'Sudden loss — onset',opts:[{t:'أقل من ٣ أيام',ic:'clock',en:'< 3 days — URGENT',flag:1,next:'s2'},{t:'من أسبوع تقريباً',ic:'clock',en:'~1 week',flag:1,next:'s2'},{t:'من شهر أو أكثر',ic:'clock',en:'≥ 1 month',flag:1,next:'s2'}]},
-{id:'s2',ic:'go',t:'رحت للطوارئ؟',en:'Went to the ER for the sudden loss?',opts:[{...Y,en:'ER — yes',next:'h1'},{...N,en:'ER — NO',flag:1,next:'h1'}]},
+{id:'s2',ic:'go',t:'رحت للطوارئ؟',en:'Went to the ER for the sudden loss?',opts:[{...Y,en:'ER — yes',next:'NEXTR'},{...N,en:'ER — NO',flag:1,next:'NEXTR'}]},
 {id:'w1',ic:'clock',t:'متى بدأ ضعف السمع؟',en:'Hearing loss — onset',opts:[{t:'من قريب',ic:'clock',en:'Recent',next:'w2'},{t:'من كم شهر',ic:'clock',en:'Months',next:'w2'},{t:'من سنين',ic:'clock',en:'Years',next:'w2'}]},
-{id:'w2',ic:'ear',t:'بأي أذن؟',sub:'اللي تحس إنها أضعف',en:'Hearing loss — which ear',opts:[{t:'اليمين',ic:'right',en:'Right',next:'h1'},{t:'اليسار',ic:'left',en:'Left',next:'h1'},{t:'الثنتين',ic:'both',en:'Both',next:'h1'}]},
+{id:'w2',ic:'ear',t:'بأي أذن؟',sub:'اللي تحس إنها أضعف',en:'Hearing loss — which ear',opts:[{t:'اليمين',ic:'right',en:'Right',next:'NEXTR'},{t:'اليسار',ic:'left',en:'Left',next:'NEXTR'},{t:'الثنتين',ic:'both',en:'Both',next:'NEXTR'}]},
+// surgery (pre/post-op hearing test)
+{id:'op1',ic:'clip',t:'الفحص قبل العملية ولا بعدها؟',en:'Surgery — timing',opts:[{t:'قبل العملية',ic:'clock',en:'Pre-op hearing test',next:'op2'},{t:'بعد العملية',ic:'yes',en:'Post-op hearing test',next:'op2'}]},
+{id:'op2',ic:'clip',t:'وش نوع العملية؟',en:'Surgery — type',opts:[{t:'اللحمية',ic:'neck',en:'Adenoidectomy',next:'NEXTR'},{t:'أنابيب الأذن (للزبدة / السوائل ورا الطبلة)',ic:'ear',en:'Ventilation tubes (glue ear / OME)',next:'op3'},{t:'اللحمية + أنابيب الأذن',ic:'ear',en:'Adenoidectomy + ventilation tubes',next:'op3'},{t:'ترقيع طبلة الأذن',ic:'ear',en:'Tympanoplasty',next:'op3'},{t:'عملية ثانية',ic:'pen',en:'Other surgery',next:'op2o'}]},
+{id:'op2o',ic:'pen',t:'اكتب اسم العملية',sub:'أو وش سوّوا لك فيها',en:'Surgery (patient wrote)',input:{ph:'اسم العملية…',type:'text',next:'op3'},opts:[{t:'ما أعرف',ic:'q',en:'Surgery type unknown',next:'op3'}]},
+{id:'op3',ic:'ear',t:'بأي أذن؟',sub:'الأذن اللي فيها العملية',en:'Surgery — which ear',opts:[{t:'اليمين',ic:'right',en:'Right',next:'NEXTR'},{t:'اليسار',ic:'left',en:'Left',next:'NEXTR'},{t:'الثنتين',ic:'both',en:'Both',next:'NEXTR'}]},
 {id:'h1',ic:'ear',t:'تحس بامتلاء (كتمة) في أذنك؟',en:'Aural fullness?',opts:[{...Y,en:'Aural fullness — YES',flag:1,next:'h2'},{...N,next:'h2'}]},
 {id:'h2',ic:'dizzy',t:'عندك دوخة؟',en:'Dizziness?',opts:[{...Y,en:'Dizziness — YES',flag:1,next:'h2b'},{...N,next:'h3'}]},
 {id:'h2b',ic:'moon',t:'لو انقلبت على السرير على الجهة الثانية، تجيك الدوخة؟',en:'Dizziness when rolling over in bed?',opts:[{...Y,en:'Positional (rolling in bed) — YES',flag:1,next:'h2c'},{...N,next:'h2c'}]},
@@ -316,7 +324,8 @@ const N_=[
 const M=Object.fromEntries(N_.map(n=>[n.id,n]));
 const SC=[
 {id:'rec',ic:'cal',t:'الاستقبال',q:'عندك موعد؟',en:'Reception — appointment check',start:'r2',d:'الساعة، الأخصائي، رسالة الموعد ورقم الملف. وإذا ما عنده موعد يتحوّل للاستقبال يحجز.'},
-{id:'pta',ic:'hp',t:'داخل البوث',q:'PTA',en:'Booth — pure-tone audiometry',start:'p1',d:'سبب الزيارة، الطنين وأنواعه بالصوت، الدوخة والإفرازات، وبعدها شرح الاختبار.'},
+{id:'pta',ic:'hp',t:'داخل البوث',q:'PTA',en:'Booth — pure-tone audiometry',start:'p3',d:'سبب الزيارة (أكثر من سبب)، الطنين بالصوت، العمليات، الدوخة والإفرازات، وبعدها شرح الاختبار.'},
+{id:'fu',soon:1,ic:'hp',t:'متابعة السماعة الطبية والقوقعة',en:'Hearing aid / cochlear implant follow-up',start:'',d:''},
 {id:'ves',soon:1,ic:'gog',t:'Vestibular',en:'VNG / vestibular testing',start:'v1',d:'الصيام، الرقبة، العيون مفتوحة، آمن'},
 {id:'abr',soon:1,ic:'dot',t:'ABR',en:'Auditory brainstem response',start:'a1',d:'مواصل؟ الرقبة، استرخِ ونم، الشرح'}
 ];
@@ -551,13 +560,15 @@ const SND=(()=>{let ctx=null,cur=null;
   }
   return {play,stop,has:k=>!!KINDS[k]};
 })();
-function packet(id){const n=M[id];return {id,ic:n.ic,t:n.t,sub:n.sub||'',list:n.list||null,opts:(n.opts||[]).map(o=>({t:o.t,ic:o.ic,c:o.c||'',snd:o.snd||''})),input:n.input?{ph:n.input.ph,type:n.input.type}:null,write:!!n.write,photo:!!n.photo};}
+function packet(id){const n=M[id];return {id,ic:n.ic,t:n.t,sub:n.sub||'',list:n.list||null,opts:(n.opts||[]).map(o=>({t:o.t,ic:o.ic,c:o.c||'',snd:o.snd||''})),input:n.input?{ph:n.input.ph,type:n.input.type}:null,write:!!n.write,photo:!!n.photo,multi:!!n.multi};}
 function cardHTML(p){
   const cls=c=>/^[a-z]*$/.test(c)?c:'';
   const tile=(o,i)=>`<button class="a ${cls(o.c)}" data-o="${i}">${I(o.ic)}${esc(o.t)}</button>`;
   const opts=(p.opts||[]).map((o,i)=>SND.has(o.snd)?`<div class="aw">${tile(o,i)}<button class="snd" data-snd="${o.snd}" aria-label="اسمع الصوت">${I('play')}</button></div>`:tile(o,i)).join('');
   let body;
-  if(p.write)body=`<div class="wr"><textarea id="wta" placeholder="اكتب هنا…"></textarea><button class="a pri" id="wsend">${I('yes')} أرسل</button></div>`;
+  if(p.multi){const mt=(o,i)=>`<button class="a" data-m="${i}" aria-pressed="false">${I(o.ic)}<span>${esc(o.t)}</span><span class="ck">${I('yes')}</span></button>`;
+    body=`<div class="ans${(p.opts||[]).length>6?' many':''}">${(p.opts||[]).map(mt).join('')}</div><button class="a pri mnext" id="msend" disabled>${I('go')}<span> التالي</span></button>`}
+  else if(p.write)body=`<div class="wr"><textarea id="wta" placeholder="اكتب هنا…"></textarea><button class="a pri" id="wsend">${I('yes')} أرسل</button></div>`;
   else if(p.input)body=`<div class="wr"><input id="inp" class="big" ${p.input.type==='num'?'inputmode="numeric" dir="ltr"':''} placeholder="${esc(p.input.ph)}" autocomplete="off"><div class="ans"><button class="a pri" id="isend">${I('yes')} التالي</button>${opts}</div></div>`;
   else body=(p.photo?`<label class="a" style="cursor:pointer">${I('phone')}<span id="phT">صوّر / ارفق صورة الموعد</span><input type="file" accept="image/*" id="ph" hidden></label>`:'')+`<div class="ans${(p.opts||[]).length>6?' many':''}">${opts}</div>`;
   return `<div class="q"><span class="pict">${I(p.ic)}</span><h3>${esc(p.t)}</h3>${p.sub?`<p class="sub">${esc(p.sub)}</p>`:''}${p.list?`<ol>${p.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${body}</div>`;
@@ -565,22 +576,31 @@ function cardHTML(p){
 function shrink(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(f)}
 function bindCard(root,p,h){
   root.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{SND.stop();h.opt(+b.dataset.o)});
+  if(p.multi){const sel=new Set(),nb=root.querySelector('#msend');
+    root.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const i=+b.dataset.m;sel.has(i)?sel.delete(i):sel.add(i);b.setAttribute('aria-pressed',String(sel.has(i)));nb.disabled=!sel.size;nb.lastChild.textContent=sel.size>1?` التالي (${sel.size})`:' التالي'});
+    nb.onclick=()=>{if(sel.size)h.multi([...sel].sort((a,b)=>a-b))}}
   root.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>SND.play(b.dataset.snd,b));
   if(p.input){const t=root.querySelector('#inp');t.focus();const go=()=>{const s=t.value.trim();if(!s){t.focus();return}h.input(s)};root.querySelector('#isend').onclick=go;t.onkeydown=e=>{if(e.key==='Enter')go()}}
   if(p.photo){const f=root.querySelector('#ph');f.onchange=()=>{const x=f.files[0];if(!x)return;shrink(x,d=>{h.photo(d);root.querySelector('#phT').textContent='انرفقت الصورة ✓'})}}
   if(p.write){const t=root.querySelector('#wta');t.focus();root.querySelector('#wsend').onclick=()=>h.write(t.value.trim())}
 }
+// queue of follow-up branches for the reasons the patient picked; NEXTR = next branch, or the shared questions (h1)
+let rq=[];const nx=t=>t==='NEXTR'?(rq.length?rq.shift():'h1'):t;
 const H={
   opt(i){if(!cur||!cur.opts||!cur.opts[i])return;const o=cur.opts[i];
     if(!o.nolog)push(`${cur.en}: ${o.en}`,o.flag?'f':'');
-    if(o.next==='END')finish(o.done,o.cont);else if(o.next==='BACK')back();else show(o.next);},
-  input(v){if(!cur||!cur.input)return;push(`${cur.en}: ${String(v).slice(0,200)}`);const x=cur.input;if(x.next==='END')finish(x.done,x.cont);else show(x.next);},
+    if(o.next==='END')finish(o.done,o.cont);else if(o.next==='BACK')back();else show(nx(o.next));},
+  // several reasons at once: one summary line, then each chosen reason's questions in order, then the shared questions
+  multi(ix){if(!cur||!cur.multi)return;const os=ix.map(i=>cur.opts[i]).filter(Boolean);if(!os.length)return;
+    push(`${cur.en}: ${os.map(o=>o.en).join(' + ')}`,os.some(o=>o.flag)?'f':'');
+    rq=[];os.forEach(o=>{if(o.next&&o.next!=='h1'&&o.next!=='NEXTR'&&!rq.includes(o.next))rq.push(o.next)});show(nx('NEXTR'));},
+  input(v){if(!cur||!cur.input)return;push(`${cur.en}: ${String(v).slice(0,200)}`);const x=cur.input;if(x.next==='END')finish(x.done,x.cont);else show(nx(x.next));},
   write(v){if(v)push('Patient wrote: '+String(v).slice(0,1000),'f');if(resume){const r=resume;resume=null;stepN--;show(r)}else back();},
   photo(d){if(typeof d==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(d)&&d.length<3e6){log.push({s:'Appointment photo:',k:'h',img:d});renderLog()}}
 };
 // number of cards from id to the end on the LONGEST branch (no repeats), so the bar starts low and only jumps forward
 function toEnd(id,seen=new Set()){const n=M[id];if(!n||seen.has(id))return 0;seen.add(id);let best=1;
-  for(const t of (n.opts||[]).map(o=>o.next).concat(n.input?[n.input.next]:[])){if(M[t])best=Math.max(best,1+toEnd(t,seen))}seen.delete(id);return best}
+  for(let t of (n.opts||[]).map(o=>o.next).concat(n.input?[n.input.next]:[])){if(t==='NEXTR')t=rq[0]||'h1';if(M[t])best=Math.max(best,1+toEnd(t,seen))}seen.delete(id);return best}
 function show(id){SND.stop();
   const n=M[id];cur=n;stepN++;
   $('stepTxt').textContent=scen?`${scen.t} · خطوة ${stepN}`:'';
@@ -608,7 +628,7 @@ function finish(msg,cont){push('✓ '+msg,'r');$('ready').innerHTML=I('yes')+'<s
 const startS=e=>{
   const b=e.target.closest('[data-s]');if(!b)return;
   const sc=SC.find(s=>s.id===b.dataset.s);if(!sc||sc.soon)return;
-  scen=sc;stepN=0;$('ready').classList.remove('on');
+  scen=sc;stepN=0;rq=[];$('ready').classList.remove('on');
   push(`— ${scen.en} —`,'h');show(scen.start);
 };
 $('scen').addEventListener('click',startS);$('start').addEventListener('click',startS);$('ready').addEventListener('click',startS);
@@ -649,7 +669,7 @@ const R=(()=>{
     if(m.type==='hello'){stat('المريض متصل ✓','ok');if(cur)deliver({type:'q',p:packet(cur.id)});else deliver({type:'wait',t:'أهلاً! الأخصائي بيبدأ معك الحين'});return}
     if(m.type==='wantwrite'){wantWrite();return}
     if(!cur||m.id!==cur.id)return;
-    if(m.type==='opt')H.opt(+m.i);else if(m.type==='input')H.input(String(m.v||''));else if(m.type==='write')H.write(String(m.v||''));else if(m.type==='photo')H.photo(m.d);
+    if(m.type==='opt')H.opt(+m.i);else if(m.type==='multi'&&Array.isArray(m.ix))H.multi(m.ix.map(Number).filter(Number.isInteger));else if(m.type==='input')H.input(String(m.v||''));else if(m.type==='write')H.write(String(m.v||''));else if(m.type==='photo')H.photo(m.d);
   }
   function host(){
     role='host';code=String(Math.floor(1000+Math.random()*9000));
@@ -683,7 +703,7 @@ const R=(()=>{
     const onHost=m=>{if(!m)return;
       if(m.type==='q'&&m.p){SND.stop();const p=m.p;$('stage').className='stage nov';$('stage').innerHTML=cardHTML(p);
         const done=()=>waitScr('وصل ردك ✓','لحظة…');
-        bindCard($('stage'),p,{opt:i=>{deliver({type:'opt',i,id:p.id});done()},input:v=>{deliver({type:'input',v,id:p.id});done()},write:v=>{deliver({type:'write',v,id:p.id});done()},photo:d=>deliver({type:'photo',d,id:p.id})});}
+        bindCard($('stage'),p,{opt:i=>{deliver({type:'opt',i,id:p.id});done()},multi:ix=>{deliver({type:'multi',ix,id:p.id});done()},input:v=>{deliver({type:'input',v,id:p.id});done()},write:v=>{deliver({type:'write',v,id:p.id});done()},photo:d=>deliver({type:'photo',d,id:p.id})});}
       else if(m.type==='wait')waitScr(String(m.t||'انتظر الأخصائي'));};
     let bcOk=false;
     try{bc=new BroadcastChannel(PFX+c);bc.onmessage=e=>{if(e.data&&e.data.from==='host'){bcOk=true;onHost(parse(e.data.s))}};bc.postMessage({from:'patient',s:JSON.stringify({type:'hello'})})}catch(_){}
