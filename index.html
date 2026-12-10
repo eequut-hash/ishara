@@ -45,6 +45,8 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .hero p{margin:0;color:var(--mute);font-size:16px}
 .journey{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:stretch}
 .journey .arrow{align-self:center;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--pri);font-size:24px;box-shadow:var(--sh)}
+.journey.one{grid-template-columns:minmax(0,1fr);max-width:640px}
+.credit{text-align:center;color:var(--mute);font-size:14px;padding:26px 16px 34px;line-height:1.8}.credit b{color:var(--ink);font-weight:700}.credit span{display:block;font-size:12.5px;letter-spacing:.04em;color:var(--moss-d)}
 @media(max-width:760px){.journey{grid-template-columns:minmax(0,1fr)}.journey .arrow{justify-self:center;transform:rotate(-90deg)}}
 .stp{position:relative;border:0;text-align:start;border-radius:28px;padding:24px;display:grid;gap:12px;background:var(--card);box-shadow:var(--sh);transition:transform .18s,box-shadow .18s;overflow:hidden}
 .stp:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(10,51,35,.07),0 18px 36px -16px rgba(10,51,35,.34)}
@@ -165,10 +167,10 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
 <main class="wrap">
   <section class="hero">
     <h1>أهلاً، نبدأ مع المريض؟</h1>
-    <p>ابدأ من الاستقبال، وبعدها داخل البوث. سلّم الجهاز للمريض، وكل سؤال له أجوبة كبيرة بالصور.</p>
+    <p>داخل البوث قبل اختبار السمع (PTA). سلّم الجهاز للمريض، وكل سؤال له أجوبة كبيرة بالصور.</p>
   </section>
 
-  <!-- the steps (reception → booth) are rendered from SC -->
+  <!-- live flows are rendered from SC (now: booth/PTA only; reception parked for a new idea) -->
   <section class="journey" id="start" aria-label="خطوات الزيارة"></section>
 
   <!-- two-phone session: kept for later (TWO_PHONE=false hides it) -->
@@ -210,6 +212,7 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
     </details>
   </section>
 </main>
+<footer class="credit">سوّاه <b>عماد الحربي</b> و<b>خالد القحطاني</b><span>Audiology Interns</span></footer>
 
 <section id="pt" aria-live="polite">
   <div class="ptbar"><span class="step" id="stepTxt"></span><div class="prog" aria-hidden="true"><i id="progI"></i></div><button class="x sumb" id="sumBtn" aria-expanded="false" aria-controls="sumBox">الملخص <b id="sumN">0</b></button><button class="x" id="wbtn">أبي أكتب ✎</button><button class="x" id="ptx">للأخصائي ✕</button></div>
@@ -323,7 +326,7 @@ const N_=[
 ];
 const M=Object.fromEntries(N_.map(n=>[n.id,n]));
 const SC=[
-{id:'rec',ic:'cal',t:'الاستقبال',q:'عندك موعد؟',en:'Reception — appointment check',start:'r2',d:'الساعة، الأخصائي، رسالة الموعد ورقم الملف. وإذا ما عنده موعد يتحوّل للاستقبال يحجز.'},
+{id:'rec',soon:1,ic:'cal',t:'الاستقبال',q:'عندك موعد؟',en:'Reception — appointment check',start:'r2',d:'الساعة، الأخصائي، رسالة الموعد ورقم الملف. وإذا ما عنده موعد يتحوّل للاستقبال يحجز.'},
 {id:'pta',ic:'hp',t:'داخل البوث',q:'PTA',en:'Booth — pure-tone audiometry',start:'p3',d:'سبب الزيارة (أكثر من سبب)، الطنين بالصوت، العمليات، الدوخة والإفرازات، وبعدها شرح الاختبار.'},
 {id:'fu',soon:1,ic:'hp',t:'متابعة السماعة الطبية والقوقعة',en:'Hearing aid / cochlear implant follow-up',start:'',d:''},
 {id:'ves',soon:1,ic:'gog',t:'Vestibular',en:'VNG / vestibular testing',start:'v1',d:'الصيام، الرقبة، العيون مفتوحة، آمن'},
@@ -517,7 +520,8 @@ let log=[],cur=null,scen=null,signs={},local=false,db=null,assets=null,stepN=0;
 
 // Home: the live steps in order (1 reception → 2 booth), then a quiet "coming soon" row
 const NUM=['١','٢','٣','٤'];
-$('start').innerHTML=SC.filter(s=>!s.soon).map((s,i)=>`<button class="stp s-${s.id}" data-s="${s.id}"><span class="row1"><span class="n">${NUM[i]}</span><span class="k">الخطوة ${i?'الثانية':'الأولى'}</span></span><span class="ic">${I(s.ic)}</span><b>${s.t} <span style="color:var(--mute);font-weight:400">· ${s.q}</span></b><small>${s.d}</small><span class="go">ابدأ ${I('go')}</span></button>`).join(`<span class="arrow" aria-hidden="true">${I('go')}</span>`);
+const LIVE=SC.filter(s=>!s.soon);$('start').classList.toggle('one',LIVE.length===1);
+$('start').innerHTML=LIVE.map((s,i)=>`<button class="stp s-${s.id}" data-s="${s.id}"><span class="row1">${LIVE.length>1?`<span class="n">${NUM[i]}</span><span class="k">الخطوة ${i?'الثانية':'الأولى'}</span>`:`<span class="k">قبل اختبار السمع</span>`}</span><span class="ic">${I(s.ic)}</span><b>${s.t} <span style="color:var(--mute);font-weight:400">· ${s.q}</span></b><small>${s.d}</small><span class="go">ابدأ ${I('go')}</span></button>`).join(`<span class="arrow" aria-hidden="true">${I('go')}</span>`);
 $('scen').innerHTML=SC.filter(s=>s.soon).map(s=>`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I(s.ic)}</span><b>${s.t}</b><span class="soonb">قريباً</span></button>`).join('')
   +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('hand')}</span><b>لغة الإشارة السعودية</b><span class="soonb">قريباً</span></button>`
   +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('phone')}</span><b>جلسة بجوالين</b><span class="soonb">قريباً</span></button>`;
