@@ -537,6 +537,12 @@ renderLog();
 const R=(()=>{
   const api={on:false,send(){},now(){}};let conn=null,peer=null,bc=null,code='',role='';
   const PFX='ishara-rk-';
+  // ICE servers. PeerJS's built-in TURN (turn.peerjs.com) and the old free Open Relay are gone, so phones on
+  // different networks (mobile CGNAT) can't connect without a TURN relay. Put the TURN account here:
+  // e.g. {urls:['turn:HOST:80','turn:HOST:443?transport=tcp','turns:HOST:443?transport=tcp'],username:'…',credential:'…'}
+  const TURN=[];
+  const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},...TURN]}};
+  const LINK_MS=20000; // how long to wait for the direct link before saying it failed
   const link=c=>location.origin+location.pathname+'?p='+c;
   function stat(t,k){const el=$('rStat');if(el)el.innerHTML=`<span class="dot ${k||''}"></span>`+esc(t)}
   // fix: the same message can arrive twice (PeerJS + BroadcastChannel in the same browser) — tag each message and drop repeats
@@ -556,10 +562,12 @@ const R=(()=>{
     $('qr').innerHTML='';try{if(window.QRCode)new QRCode($('qr'),{text:link(code),width:170,height:170})}catch(_){}
     api.on=true;stat('بانتظار المريض يمسح الكود…','wait');
     try{bc=new BroadcastChannel(PFX+code);bc.onmessage=e=>{if(e.data&&e.data.from==='patient')onPatient(parse(e.data.s))}}catch(_){}
-    if(window.Peer){try{peer=new Peer(PFX+code);
+    if(window.Peer){try{peer=new Peer(PFX+code,PEER_OPTS);
       // fix: one patient per session — a second phone with the same code is refused instead of silently taking over
       peer.on('connection',c=>{if(conn&&conn.open&&conn!==c){c.on('open',()=>{try{c.send(JSON.stringify({type:'wait',t:'فيه مريض ثاني متصل بهذي الجلسة'}))}catch(_){}setTimeout(()=>c.close(),500)});return}
-        conn=c;c.on('data',d=>onPatient(parse(d)));c.on('close',()=>{if(conn===c){conn=null;stat('انقطع اتصال المريض — يقدر يمسح الكود مرة ثانية','wait')}})});
+        conn=c;c.on('data',d=>onPatient(parse(d)));c.on('close',()=>{if(conn===c){conn=null;stat('انقطع اتصال المريض — يقدر يمسح الكود مرة ثانية','wait')}});
+        // fix: say so when the patient's phone reached the session but the direct link never opened (network blocks it)
+        if(!c.open){stat('جوال المريض يحاول يتصل…','wait');setTimeout(()=>{if(conn===c&&!c.open)stat('جوال المريض ما قدر يوصل — الشبكة تمنع الاتصال المباشر. جرّبوا نفس الواي فاي'+(TURN.length?'':' (يحتاج سيرفر TURN)'),'wait')},LINK_MS)}});
       // fix: PeerJS drops the link to its server after idle time — reconnect so the patient can still join or rejoin
       peer.on('disconnected',()=>{try{if(api.on&&peer&&!peer.destroyed)peer.reconnect()}catch(_){}});
       peer.on('error',e=>{if(e&&e.type==='unavailable-id'){end();host()}else stat('مشكلة في الاتصال: '+(e&&e.type||'') ,'wait')});
@@ -582,11 +590,15 @@ const R=(()=>{
         const done=()=>waitScr('وصل ردك ✓','لحظة…');
         bindCard($('stage'),p,{opt:i=>{deliver({type:'opt',i,id:p.id});done()},input:v=>{deliver({type:'input',v,id:p.id});done()},write:v=>{deliver({type:'write',v,id:p.id});done()},photo:d=>deliver({type:'photo',d,id:p.id})});}
       else if(m.type==='wait')waitScr(String(m.t||'انتظر الأخصائي'));};
-    try{bc=new BroadcastChannel(PFX+c);bc.onmessage=e=>{if(e.data&&e.data.from==='host')onHost(parse(e.data.s))};bc.postMessage({from:'patient',s:JSON.stringify({type:'hello'})})}catch(_){}
-    if(window.Peer){try{peer=new Peer();peer.on('open',()=>{conn=peer.connect(PFX+c,{reliable:true});
+    let bcOk=false;
+    try{bc=new BroadcastChannel(PFX+c);bc.onmessage=e=>{if(e.data&&e.data.from==='host'){bcOk=true;onHost(parse(e.data.s))}};bc.postMessage({from:'patient',s:JSON.stringify({type:'hello'})})}catch(_){}
+    // fix: a failed link used to leave the patient on «جاري الاتصال…» forever — now it times out with a reason and a retry button
+    const fail=(t,sub)=>{if(conn&&conn.open)return;waitScr(t,sub);$('stage').querySelector('.waitc').insertAdjacentHTML('beforeend','<button class="btn" id="rRetry">حاول مرة ثانية</button>');$('rRetry').onclick=()=>location.reload()};
+    if(window.Peer){try{peer=new Peer(PEER_OPTS);peer.on('open',()=>{conn=peer.connect(PFX+c,{reliable:true});
         conn.on('open',()=>{conn.send(JSON.stringify({type:'hello'}))});conn.on('data',d=>onHost(parse(d)));
-        conn.on('close',()=>waitScr('انقطع الاتصال','اطلب من الأخصائي يعطيك الكود مرة ثانية'))});
-      peer.on('error',e=>waitScr('ما قدرنا نوصل للجلسة','تأكد من الكود: '+c))}catch(_){}}
+        conn.on('close',()=>waitScr('انقطع الاتصال','اطلب من الأخصائي يعطيك الكود مرة ثانية'));
+        setTimeout(()=>{if(!conn.open&&!bcOk)fail('ما قدر جوالك يوصل لجوال الأخصائي','الشبكة تمنع الاتصال المباشر. جرّبوا تكونون على نفس الواي فاي')},LINK_MS)});
+      peer.on('error',e=>fail('ما قدرنا نوصل للجلسة',(e&&e.type==='peer-unavailable')?'الكود غلط أو الجلسة انتهت: '+c:'تأكد من الإنترنت والكود: '+c))}catch(_){}}
   }
   $('rStart').onclick=host;$('rEnd').onclick=end;
   $('rCopy').onclick=async()=>{try{await navigator.clipboard.writeText(link(code));$('rCopy').textContent='انسخ ✓'}catch(_){$('rCopy').textContent='انسخه يدوي'}setTimeout(()=>$('rCopy').textContent='نسخ الرابط',1500)};
