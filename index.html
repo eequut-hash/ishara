@@ -87,6 +87,10 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
 .a.y{border-color:var(--ok)}.a.y svg{color:var(--ok)}
 .a.n{border-color:var(--warn)}.a.n svg{color:var(--warn)}
 .a.pri{background:var(--blue);color:#fff;border-color:var(--blue)}.a.pri svg{color:#fff}
+.aw{display:flex;gap:8px;align-items:stretch}.aw .a{flex:1}
+.snd{flex:none;width:72px;border-radius:20px;border:2px solid var(--blue);background:var(--blue2);color:var(--ink);font-size:26px;display:grid;place-items:center}.snd.on{background:var(--blue);color:#fff}
+.sc.soon{opacity:.6;cursor:not-allowed}.sc.soon:hover{transform:none;border-color:var(--line)}
+.soonb{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:light-dark(#fff1ea,#3a2418);color:var(--warn);margin-inline-start:6px;vertical-align:middle}
 .wr{width:100%;display:grid;gap:12px}
 .wr input.big{width:100%;min-height:72px;border-radius:18px;border:2px solid var(--line);background:var(--card);padding:12px 18px;font-size:28px}
 .wr textarea{width:100%;min-height:160px;border-radius:18px;border:2px solid var(--line);background:var(--card);padding:16px;font-size:24px}
@@ -122,8 +126,8 @@ body.patient header,body.patient .band{display:none}body.patient #ptx{display:no
 </div>
 
 <div class="band">
-  <button class="start" data-s="rec" id="start"><span class="ic">${''}</span></button>
-  <h2 style="margin-top:26px">الاختبارات <span style="font-weight:400;color:var(--mute);font-size:14px">(بعد التحقق من الموعد)</span></h2>
+  <button class="start" data-s="pta" id="start"><span class="ic">${''}</span></button>
+  <h2 style="margin-top:26px">قريباً <span style="font-weight:400;color:var(--mute);font-size:14px">(Coming soon — ongoing)</span></h2>
   <div class="scen" id="scen"></div>
 </div>
 
@@ -197,7 +201,8 @@ left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',both:'<path d
 doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
 scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>',
 fam:'<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 21v-3a5 5 0 0 1 10 0v3M13 21v-2a4 4 0 0 1 8 0v2"/>',
-replay:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>'
+replay:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>',
+play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>'
 };
 const I=(k)=>`<svg class="i" viewBox="0 0 24 24">${P[k]||P.q}</svg>`;
 const Y={t:'إيه',ic:'yes',c:'y',en:'Yes'},N={t:'لا',ic:'no',c:'n',en:'No'};
@@ -215,24 +220,20 @@ const N_=[
 // PTA
 {id:'p1',ic:'door',t:'تفضل ادخل الغرفة (البوث)',en:'Enter the booth',opts:OK('p2')},
 {id:'p2',ic:'bag',t:'خذ الكيس وحط فيه أغراضك',sub:'الجوال، الساعة، السماعة، الحلق',en:'Take the bag for belongings',opts:OK('p3')},
-{id:'p3',ic:'q',t:'ليش جاي اليوم؟',en:'Reason for visit',opts:[{t:'ضعف سمع',ic:'ear',en:'Hearing loss',next:'ch1'},{t:'أبي تقرير بس',ic:'doc',en:'Report only',next:'p3r'},{t:'طنين',ic:'wave',en:'Tinnitus',next:'ch1'},{t:'دوخة',ic:'dizzy',en:'Dizziness',next:'ch1'},{t:'ألم بالأذن',ic:'pain',en:'Ear pain',flag:1,next:'ch1'},{t:'إفرازات',ic:'drop',en:'Discharge',flag:1,next:'ch1'},{t:'فحص روتيني',ic:'clip',en:'Routine check',next:'ch1'}]},
-{id:'p3r',ic:'doc',t:'التقرير لأي جهة؟',en:'Report for',opts:[{t:'الشغل',ic:'clip',en:'Work',next:'ch1'},{t:'الدراسة',ic:'clip',en:'School/university',next:'ch1'},{t:'رخصة / تأمين',ic:'doc',en:'License / insurance',next:'ch1'},{t:'جهة ثانية',ic:'q',en:'Other',next:'ch1'}]},
-{id:'ch1',ic:'ear',t:'فقدت سمعك فجأة؟',sub:'يعني صحيت أو فجأة ما صرت تسمع زي قبل',en:'Sudden hearing loss?',opts:[{...Y,en:'YES — sudden loss',flag:1,next:'ch1b'},{...N,next:'ch2'}]},
-{id:'ch1b',ic:'clock',t:'متى صار؟',en:'Sudden loss — onset',opts:[{t:'أقل من ٣ أيام',ic:'clock',en:'< 3 days — URGENT referral',flag:1,next:'ch1e'},{t:'من أسبوع تقريباً',ic:'clock',en:'~1 week',flag:1,next:'ch1e'},{t:'من شهر أو أكثر',ic:'clock',en:'≥ 1 month',flag:1,next:'ch1e'}]},
-{id:'ch1e',ic:'ear',t:'بأي أذن؟',sub:'اللي فقدت فيها السمع',en:'Sudden loss — which ear',opts:[{t:'اليمين',ic:'right',en:'Right',next:'ch2'},{t:'اليسار',ic:'left',en:'Left',next:'ch2'},{t:'الثنتين',ic:'both',en:'Both',next:'ch2'}]},
-{id:'ch2',ic:'drop',t:'يطلع من أذنك إفرازات (سوائل)؟',en:'Ear discharge?',opts:[{...Y,en:'YES — discharge',flag:1,next:'ch2e'},{...N,next:'ch3'}]},
-{id:'ch2e',ic:'ear',t:'بأي أذن؟',sub:'اللي يطلع منها إفرازات',en:'Discharge — which ear',opts:[{t:'اليمين',ic:'right',en:'Right',next:'ch3'},{t:'اليسار',ic:'left',en:'Left',next:'ch3'},{t:'الثنتين',ic:'both',en:'Both',next:'ch3'}]},
-{id:'ch3',ic:'pain',t:'عندك ألم في أذنك؟',en:'Ear pain?',opts:[{...Y,en:'YES — otalgia',flag:1,next:'ch3e'},{...N,next:'ch4'}]},
-{id:'ch3e',ic:'ear',t:'بأي أذن؟',sub:'اللي فيها ألم',en:'Pain — which ear',opts:[{t:'اليمين',ic:'right',en:'Right',next:'ch4'},{t:'اليسار',ic:'left',en:'Left',next:'ch4'},{t:'الثنتين',ic:'both',en:'Both',next:'ch4'}]},
-{id:'ch4',ic:'dizzy',t:'تجيك دوخة؟',en:'Dizziness?',opts:[{...Y,en:'YES — dizziness',flag:1,next:'p4'},{...N,next:'ch5'}]},
-{id:'p4',ic:'clock',t:'الدوخة كم تستمر؟',en:'Dizziness duration',opts:[{t:'ثواني',ic:'clock',en:'Seconds — consider BPPV (crystals)',flag:1,next:'p4b'},{t:'دقايق',ic:'clock',en:'Minutes',next:'p4b'},{t:'ساعات',ic:'clock',en:'Hours',flag:1,next:'p4b'},{t:'أيام',ic:'clock',en:'Days',flag:1,next:'p4b'}]},
-{id:'p4b',ic:'moon',t:'تجيك الدوخة لما تحرك راسك أو تتقلب على السرير؟',en:'Triggered by head movement / rolling in bed?',opts:[{...Y,en:'Yes — positional',flag:1,next:'ch5'},{...N,next:'ch5'}]},
-{id:'ch5',ic:'wave',t:'تسمع طنين (صوت) في أذنك؟',en:'Tinnitus?',opts:[{...Y,en:'YES — tinnitus',flag:1,next:'ch5e'},{...N,next:'ch6'}]},
-{id:'ch5e',ic:'ear',t:'بأي أذن؟',sub:'اللي تسمع فيها الطنين',en:'Tinnitus — which ear',opts:[{t:'اليمين',ic:'right',en:'Right',next:'ch6'},{t:'اليسار',ic:'left',en:'Left',next:'ch6'},{t:'الثنتين',ic:'both',en:'Both',next:'ch6'}]},
-{id:'ch6',ic:'ear',t:'أي أذن تسمع فيها أضعف؟',en:'Worse ear',opts:[{t:'اليمين',ic:'right',en:'Right',next:'ch7'},{t:'اليسار',ic:'left',en:'Left',next:'ch7'},{t:'الثنتين نفس الشي',ic:'both',en:'Equal',next:'ch7'}]},
-{id:'ch7',ic:'wave',t:'تتعرض لأصوات عالية؟',sub:'مثل مصنع، طلق نار، أصوات قوية في الشغل',en:'Noise exposure?',opts:[{...Y,en:'YES — noise exposure',flag:1,next:'ch8'},{...N,next:'ch8'}]},
-{id:'ch8',ic:'fam',t:'أحد في عائلتك عنده ضعف سمع؟',en:'Family history of hearing loss?',opts:[{...Y,en:'YES — family history',flag:1,next:'ch9'},{...N,next:'ch9'}]},
-{id:'ch9',ic:'ear',t:'تلبس سماعة طبية أو سويت عملية بأذنك؟',en:'Hearing aid / ear surgery?',opts:[{t:'سماعة',ic:'ear',en:'Hearing aid user',next:'p6'},{t:'سويت عملية',ic:'pain',en:'Previous ear surgery',flag:1,next:'p6'},{t:'الثنتين',ic:'both',en:'HA + surgery',flag:1,next:'p6'},{t:'لا',ic:'no',c:'n',en:'Neither',next:'p6'}]},
+// PTA case history (Rakan's list, 2026-12-10). Every reason leads to the shared questions h1→h4, then the test explanation p6→p8.
+{id:'p3',ic:'q',t:'وش سبب الزيارة؟',en:'Reason for visit',opts:[{t:'أحتاج تقرير أو تخطيط سمع',ic:'doc',en:'Report / audiogram',next:'h1'},{t:'عندي طنين',ic:'wave',en:'Tinnitus',next:'t1'},{t:'فقدت سمعي فجأة',ic:'ear',en:'Sudden hearing loss',flag:1,next:'s1'},{t:'ضعف بالسمع',ic:'ear',en:'Hearing loss',next:'w1'}]},
+{id:'t1',ic:'wave',t:'وش نوع الطنين اللي تسمعه؟',sub:'اضغط زر التشغيل جنب كل نوع وتسمع صوته، واختر الأقرب للي في أذنك',en:'Tinnitus type',opts:[{t:'نابض (مع دقات القلب)',ic:'wave',en:'Pulsatile tinnitus — refer ENT',flag:1,snd:'pulse',next:'h1'},{t:'وشّة (نويز)',ic:'wave',en:'Broadband noise tinnitus',snd:'noise',next:'h1'},{t:'صوت حاد ضيّق (ناروباند)',ic:'wave',en:'Narrowband noise tinnitus',snd:'narrow',next:'h1'},{t:'نوع ثاني',ic:'q',en:'Other tinnitus',next:'h1'}]},
+{id:'s1',ic:'clock',t:'متى بدأ فقدان السمع؟',en:'Sudden loss — onset',opts:[{t:'أقل من ٣ أيام',ic:'clock',en:'< 3 days — URGENT',flag:1,next:'s2'},{t:'من أسبوع تقريباً',ic:'clock',en:'~1 week',flag:1,next:'s2'},{t:'من شهر أو أكثر',ic:'clock',en:'≥ 1 month',flag:1,next:'s2'}]},
+{id:'s2',ic:'go',t:'رحت للطوارئ؟',en:'Went to the ER for the sudden loss?',opts:[{...Y,en:'ER — yes',next:'h1'},{...N,en:'ER — NO',flag:1,next:'h1'}]},
+{id:'w1',ic:'clock',t:'متى بدأ ضعف السمع؟',en:'Hearing loss — onset',opts:[{t:'من قريب',ic:'clock',en:'Recent',next:'w2'},{t:'من كم شهر',ic:'clock',en:'Months',next:'w2'},{t:'من سنين',ic:'clock',en:'Years',next:'w2'}]},
+{id:'w2',ic:'ear',t:'بأي أذن؟',sub:'اللي تحس إنها أضعف',en:'Hearing loss — which ear',opts:[{t:'اليمين',ic:'right',en:'Right',next:'h1'},{t:'اليسار',ic:'left',en:'Left',next:'h1'},{t:'الثنتين',ic:'both',en:'Both',next:'h1'}]},
+{id:'h1',ic:'ear',t:'تحس بامتلاء (كتمة) في أذنك؟',en:'Aural fullness?',opts:[{...Y,en:'Aural fullness — YES',flag:1,next:'h2'},{...N,next:'h2'}]},
+{id:'h2',ic:'dizzy',t:'عندك دوخة؟',en:'Dizziness?',opts:[{...Y,en:'Dizziness — YES',flag:1,next:'h2b'},{...N,next:'h3'}]},
+{id:'h2b',ic:'moon',t:'لو انقلبت على السرير على الجهة الثانية، تجيك الدوخة؟',en:'Dizziness when rolling over in bed?',opts:[{...Y,en:'Positional (rolling in bed) — YES',flag:1,next:'h2c'},{...N,next:'h2c'}]},
+{id:'h2c',ic:'clock',t:'الدوخة كم تستمر؟',en:'Dizziness duration',opts:[{t:'ثواني',ic:'clock',en:'Seconds',next:'h3'},{t:'دقايق',ic:'clock',en:'Minutes',next:'h3'},{t:'ساعات',ic:'clock',en:'Hours',flag:1,next:'h3'},{t:'أيام',ic:'clock',en:'Days',flag:1,next:'h3'}]},
+{id:'h3',ic:'drop',t:'فيه إفرازات أو سوائل تنزل من أذنك؟',en:'Ear discharge?',opts:[{...Y,en:'Discharge — YES',flag:1,next:'h3e'},{...N,next:'h4'}]},
+{id:'h3e',ic:'ear',t:'من أي أذن؟',sub:'اللي تنزل منها الإفرازات',en:'Discharge — which ear',opts:[{t:'اليمين',ic:'right',en:'Right',next:'h4'},{t:'اليسار',ic:'left',en:'Left',next:'h4'},{t:'الثنتين',ic:'both',en:'Both',next:'h4'}]},
+{id:'h4',ic:'cal',t:'عندك موعد مع الأنف والأذن والحنجرة؟',en:'ENT appointment booked?',opts:[{...Y,en:'ENT appointment — yes',next:'p6'},{...N,en:'ENT appointment — no',next:'p6'}]},
 {id:'p6',ic:'hp',t:'بنلبسك سماعة على أذنك',sub:'بتسمع أصوات صفير، بعضها واطي مرة',en:'Explain: headphones + tones',opts:OK('p7')},
 {id:'p7',ic:'hand',t:'أول ما تسمع أي صوت، حتى لو واطي: ارفع يدك أو اضغط الزر',en:'Explain: raise hand / press button',opts:OK('p8')},
 {id:'p8',ic:'q',t:'فهمت طريقة الاختبار؟',en:'Understood the PTA instructions?',opts:[{...Y,next:'END',done:'Patient ready for PTA — المريض جاهز للاختبار'},{...N,en:'Not understood — re-explained',flag:1,next:'p6'}]},
@@ -265,10 +266,10 @@ const N_=[
 ];
 const M=Object.fromEntries(N_.map(n=>[n.id,n]));
 const SC=[
-{id:'rec',ic:'cal',t:'عندك موعد؟',en:'Start here — appointment check',start:'r2',d:'إيه: يوريك الرسالة ويكمل · لا: يتحول للاستقبال'},
-{id:'pta',ic:'hp',t:'PTA داخل البوث',en:'Pure-tone audiometry',start:'p1',d:'ليش جاي (أو تقرير بس)، case history، شرح الاختبار'},
-{id:'ves',ic:'gog',t:'Vestibular',en:'VNG / vestibular testing',start:'v1',d:'الصيام، الرقبة، العيون مفتوحة، آمن'},
-{id:'abr',ic:'dot',t:'ABR',en:'Auditory brainstem response',start:'a1',d:'مواصل؟ الرقبة، استرخِ ونم، الشرح'}
+{id:'rec',soon:1,ic:'cal',t:'عندك موعد؟ (الاستقبال)',en:'Appointment check',start:'r2',d:'إيه: يوريك الرسالة ويكمل · لا: يتحول للاستقبال'},
+{id:'pta',ic:'hp',t:'PTA داخل البوث',en:'Pure-tone audiometry',start:'p1',d:'سبب الزيارة، الطنين بأنواعه وصوته، case history، شرح الاختبار'},
+{id:'ves',soon:1,ic:'gog',t:'Vestibular',en:'VNG / vestibular testing',start:'v1',d:'الصيام، الرقبة، العيون مفتوحة، آمن'},
+{id:'abr',soon:1,ic:'dot',t:'ABR',en:'Auditory brainstem response',start:'a1',d:'مواصل؟ الرقبة، استرخِ ونم، الشرح'}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -456,8 +457,10 @@ const AV=(()=>{
 
 let log=[],cur=null,scen=null,signs={},local=false,db=null,assets=null,stepN=0;
 
-$('start').innerHTML=`<span class="ic">${I('cal')}</span><span><b>ابدأ مع المريض: عندك موعد؟</b><small>خيارين بس — إيه: الساعة، الأخصائي، رسالة الموعد ورقم الملف · لا: يتحول للاستقبال يحجز</small></span>`;
-$('scen').innerHTML=SC.filter(s=>s.id!=='rec').map(s=>`<button class="sc" data-s="${s.id}"><span class="ic">${I(s.ic)}</span><b>${s.t}</b><small>${s.en} · ${s.d}</small></button>`).join('');
+$('start').innerHTML=`<span class="ic">${I('hp')}</span><span><b>ابدأ: PTA داخل البوث</b><small>سبب الزيارة (تقرير، طنين، فقدان مفاجئ، ضعف سمع) · امتلاء، دوخة، إفرازات، موعد أنف وأذن · شرح الاختبار</small></span>`;
+// Only PTA is live; the other scenarios and sign language are shown as coming soon (their code stays as is)
+$('scen').innerHTML=SC.filter(s=>s.soon).map(s=>`<button class="sc soon" data-s="${s.id}" aria-disabled="true" title="قريباً"><span class="ic">${I(s.ic)}</span><b>${s.t}<span class="soonb">قريباً · Coming soon</span></b><small>${s.en} · ${s.d}</small></button>`).join('')
+  +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('hand')}</span><b>لغة الإشارة (رفيق)<span class="soonb">قريباً · Coming soon</span></b><small>Saudi Sign Language · كل سؤال بالإشارة السعودية، بعد مراجعة مترجم</small></button>`;
 $('quick').innerHTML=N_.filter(n=>n.quick).map(n=>`<button class="chip" data-q="${n.id}">${I(n.ic)}${n.t}</button>`).join('');
 
 function renderLog(){
@@ -467,10 +470,38 @@ function renderLog(){
 function push(s,k){log.push({s,k});renderLog()}
 
 const TEXT_ONLY=true;
-function packet(id){const n=M[id];return {id,ic:n.ic,t:n.t,sub:n.sub||'',list:n.list||null,opts:(n.opts||[]).map(o=>({t:o.t,ic:o.ic,c:o.c||''})),input:n.input?{ph:n.input.ph,type:n.input.type}:null,write:!!n.write,photo:!!n.photo};}
+// Tinnitus examples, synthesised with Web Audio on the patient's own device. Soft level, 5 s with fade in/out; tap again to stop.
+const SND=(()=>{let ctx=null,cur=null;
+  const KINDS={pulse:1,noise:1,narrow:1};
+  function noise(c,sec){const b=c.createBuffer(1,Math.ceil(c.sampleRate*sec),c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+  function stop(){if(!cur)return;const k=cur;cur=null;try{k.g.gain.cancelScheduledValues(ctx.currentTime);k.g.gain.setTargetAtTime(0,ctx.currentTime,.04);setTimeout(()=>{try{k.src.stop()}catch(_){}},250)}catch(_){}
+    if(k.btn){k.btn.innerHTML=I('play');k.btn.classList.remove('on')}}
+  function play(kind,btn){
+    if(!KINDS[kind])return;if(cur&&cur.btn===btn){stop();return}stop();
+    try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch(_){return}
+    const T=5,t0=ctx.currentTime+.05,src=ctx.createBufferSource(),out=ctx.createGain();src.buffer=noise(ctx,T+.5);out.connect(ctx.destination);
+    let L;
+    if(kind==='pulse'){ // low whoosh that beats with the heart (~72 bpm)
+      const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=450;const am=ctx.createGain();am.gain.setValueAtTime(0,t0);
+      src.connect(lp);lp.connect(am);am.connect(out);const beat=60/72;
+      for(let t=t0;t<t0+T-.3;t+=beat){am.gain.setValueAtTime(.001,t);am.gain.linearRampToValueAtTime(1,t+.09);am.gain.exponentialRampToValueAtTime(.02,t+.5)}
+      L=1.75; // levels matched by RMS (~-24…-26 dBFS); 4 kHz set a bit lower since the ear is most sensitive there
+    }else if(kind==='noise'){ // broadband hiss
+      const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=300;src.connect(hp);hp.connect(out);L=.11;
+    }else{ // narrowband noise around 4 kHz
+      const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=4000;bp.Q.value=10;src.connect(bp);bp.connect(out);L=.55;
+    }
+    out.gain.setValueAtTime(0,t0);out.gain.linearRampToValueAtTime(L,t0+.4);out.gain.setValueAtTime(L,t0+T-.5);out.gain.linearRampToValueAtTime(0,t0+T);
+    src.start(t0);src.stop(t0+T+.1);cur={src,g:out,btn};btn.innerHTML=I('stop');btn.classList.add('on');
+    src.onended=()=>{if(cur&&cur.src===src){cur=null;btn.innerHTML=I('play');btn.classList.remove('on')}};
+  }
+  return {play,stop,has:k=>!!KINDS[k]};
+})();
+function packet(id){const n=M[id];return {id,ic:n.ic,t:n.t,sub:n.sub||'',list:n.list||null,opts:(n.opts||[]).map(o=>({t:o.t,ic:o.ic,c:o.c||'',snd:o.snd||''})),input:n.input?{ph:n.input.ph,type:n.input.type}:null,write:!!n.write,photo:!!n.photo};}
 function cardHTML(p){
   const cls=c=>/^[a-z]*$/.test(c)?c:'';
-  const opts=(p.opts||[]).map((o,i)=>`<button class="a ${cls(o.c)}" data-o="${i}">${I(o.ic)}${esc(o.t)}</button>`).join('');
+  const tile=(o,i)=>`<button class="a ${cls(o.c)}" data-o="${i}">${I(o.ic)}${esc(o.t)}</button>`;
+  const opts=(p.opts||[]).map((o,i)=>SND.has(o.snd)?`<div class="aw">${tile(o,i)}<button class="snd" data-snd="${o.snd}" aria-label="اسمع الصوت">${I('play')}</button></div>`:tile(o,i)).join('');
   let body;
   if(p.write)body=`<div class="wr"><textarea id="wta" placeholder="اكتب هنا…"></textarea><button class="a pri" id="wsend">${I('yes')} أرسل</button></div>`;
   else if(p.input)body=`<div class="wr"><input id="inp" class="big" ${p.input.type==='num'?'inputmode="numeric" dir="ltr"':''} placeholder="${esc(p.input.ph)}" autocomplete="off"><div class="ans"><button class="a pri" id="isend">${I('yes')} التالي</button>${opts}</div></div>`;
@@ -479,7 +510,8 @@ function cardHTML(p){
 }
 function shrink(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(f)}
 function bindCard(root,p,h){
-  root.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>h.opt(+b.dataset.o));
+  root.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{SND.stop();h.opt(+b.dataset.o)});
+  root.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>SND.play(b.dataset.snd,b));
   if(p.input){const t=root.querySelector('#inp');t.focus();const go=()=>{const s=t.value.trim();if(!s){t.focus();return}h.input(s)};root.querySelector('#isend').onclick=go;t.onkeydown=e=>{if(e.key==='Enter')go()}}
   if(p.photo){const f=root.querySelector('#ph');f.onchange=()=>{const x=f.files[0];if(!x)return;shrink(x,d=>{h.photo(d);root.querySelector('#phT').textContent='انرفقت الصورة ✓'})}}
   if(p.write){const t=root.querySelector('#wta');t.focus();root.querySelector('#wsend').onclick=()=>h.write(t.value.trim())}
@@ -492,7 +524,7 @@ const H={
   write(v){if(v)push('Patient wrote: '+String(v).slice(0,1000),'f');if(resume){const r=resume;resume=null;stepN--;show(r)}else back();},
   photo(d){if(typeof d==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(d)&&d.length<3e6){log.push({s:'Appointment photo:',k:'h',img:d});renderLog()}}
 };
-function show(id){
+function show(id){SND.stop();
   const n=M[id];cur=n;stepN++;
   $('stepTxt').textContent=scen?`${scen.t} · خطوة ${stepN}`:'';
   const p=packet(id);
@@ -510,12 +542,13 @@ function show(id){
   else{AV.play(SEQ[id]||['q']);$('rp').onclick=()=>AV.play(SEQ[id]||['q']);
     $('sp').onclick=()=>{AV.slow=!AV.slow;$('sp').textContent=AV.slow?'سرعة عادية':'أبطأ';AV.play(SEQ[id]||['q'])}}
 }
-function back(){if(R.on){R.send({type:'wait',t:'شكراً! انتظر الأخصائي'});R.now(null)}$('pt').classList.remove('on');cur=null;AV.stop();window.scrollTo({top:0})}
-function finish(msg,cont){push('✓ '+msg,'r');$('ready').innerHTML=I('yes')+'<span style="flex:1">'+esc(msg)+(cont?'<span class="row" style="margin-top:8px">'+SC.filter(s=>s.id!=='rec').map(s=>`<button class="btn" data-s="${s.id}">كمّل: ${s.t}</button>`).join('')+'</span>':'')+'</span>';$('ready').classList.add('on');scen=null;back()}
+function back(){SND.stop();if(R.on){R.send({type:'wait',t:'شكراً! انتظر الأخصائي'});R.now(null)}$('pt').classList.remove('on');cur=null;AV.stop();window.scrollTo({top:0})}
+function finish(msg,cont){push('✓ '+msg,'r');$('ready').innerHTML=I('yes')+'<span style="flex:1">'+esc(msg)+(cont?'<span class="row" style="margin-top:8px">'+SC.filter(s=>!s.soon&&s.id!=='rec').map(s=>`<button class="btn" data-s="${s.id}">كمّل: ${s.t}</button>`).join('')+'</span>':'')+'</span>';$('ready').classList.add('on');scen=null;back()}
 
 const startS=e=>{
   const b=e.target.closest('[data-s]');if(!b)return;
-  scen=SC.find(s=>s.id===b.dataset.s);stepN=0;$('ready').classList.remove('on');
+  const sc=SC.find(s=>s.id===b.dataset.s);if(!sc||sc.soon)return;
+  scen=sc;stepN=0;$('ready').classList.remove('on');
   push(`— ${scen.en} —`,'h');show(scen.start);
 };
 $('scen').addEventListener('click',startS);$('start').addEventListener('click',startS);$('ready').addEventListener('click',startS);
@@ -586,7 +619,7 @@ const R=(()=>{
     const waitScr=(t,sub)=>{$('stage').className='stage nov';$('stage').innerHTML=`<div class="waitc"><span class="pict">${I('wait')}</span><h3>${esc(t)}</h3>${sub?`<p class="sub">${esc(sub)}</p>`:''}</div>`};
     waitScr('جاري الاتصال بالأخصائي…','الكود: '+c);
     const onHost=m=>{if(!m)return;
-      if(m.type==='q'&&m.p){const p=m.p;$('stage').className='stage nov';$('stage').innerHTML=cardHTML(p);
+      if(m.type==='q'&&m.p){SND.stop();const p=m.p;$('stage').className='stage nov';$('stage').innerHTML=cardHTML(p);
         const done=()=>waitScr('وصل ردك ✓','لحظة…');
         bindCard($('stage'),p,{opt:i=>{deliver({type:'opt',i,id:p.id});done()},input:v=>{deliver({type:'input',v,id:p.id});done()},write:v=>{deliver({type:'write',v,id:p.id});done()},photo:d=>deliver({type:'photo',d,id:p.id})});}
       else if(m.type==='wait')waitScr(String(m.t||'انتظر الأخصائي'));};
