@@ -3,27 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>إشارة — تواصل مع المريض</title>
+<title>رفيق — تواصل مع المريض</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#F3F7F6">
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#F7F4D5">
 <style>
 /* VOICE: a kind clinic helper — calm, warm, unmistakable for a Deaf patient.
-   LOOK: light and airy. Clinic teal for action, warm coral for attention, sunny yellow for sound.
-   TYPE: Readex Pro (rounded, friendly Arabic). One device, two steps: reception → booth. */
+   LOOK: Rakan's palette — beige #F7F4D5 ground, midnight green #105666 for action, dark green #0A3323 ink,
+         moss #839958 for yes/sound/progress, rosy brown #D3968C for attention/no.
+   TYPE: Almarai (clear Saudi-designed Arabic). One device, two steps: reception → booth. */
 :root{color-scheme:light;
-  --bg:#F3F7F6;--card:#fff;--ink:#15302B;--mute:#5B706B;--line:#E0E9E6;
-  --pri:#0E8C7F;--pri-d:#0A6B61;--pri2:#DDF3EE;
-  --acc:#F2784B;--acc2:#FFEBE2;--sun:#FFC54D;--sun2:#FFF3D3;
-  --ok:#1B9A5D;--ok2:#E3F6EB;--no:#D6544B;--no2:#FCE9E7;
-  --sh:0 1px 2px rgba(21,48,43,.06),0 10px 28px -14px rgba(21,48,43,.22);--r:22px}
+  --bg:#F7F4D5;--card:#FFFDF3;--ink:#0A3323;--mute:#4F6356;--line:#E4E0BE;
+  --pri:#105666;--pri-d:#0A3323;--pri2:#DCE8E5;
+  --acc:#D3968C;--acc-d:#9E5A4F;--acc2:#F6E4DF;--moss:#839958;--moss-d:#55673A;--moss2:#E8ECD5;
+  --ok:#55673A;--ok2:#E8ECD5;--no:#B4675B;--no2:#F6E4DF;
+  --sh:0 1px 2px rgba(10,51,35,.07),0 10px 28px -14px rgba(10,51,35,.28);--r:22px}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;position:relative}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Almarai","IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;position:relative}
 body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(10px)}
-body::before{width:62vmax;height:62vmax;top:-26vmax;inset-inline-start:-18vmax;background:radial-gradient(closest-side,#CDEFE7,transparent)}
-body::after{width:48vmax;height:48vmax;bottom:-22vmax;inset-inline-end:-16vmax;background:radial-gradient(closest-side,#FFE3D4,transparent)}
+body::before{width:62vmax;height:62vmax;top:-26vmax;inset-inline-start:-18vmax;background:radial-gradient(closest-side,#DCE3C4,transparent)}
+body::after{width:48vmax;height:48vmax;bottom:-22vmax;inset-inline-end:-16vmax;background:radial-gradient(closest-side,#F1D9CF,transparent)}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
@@ -31,10 +32,10 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 
 /* ---------- top bar ---------- */
 .top{display:flex;align-items:center;gap:12px;padding:18px max(5vw,18px) 6px;max-width:1180px;margin:auto}
-.logo{width:50px;height:50px;border-radius:17px;background:linear-gradient(140deg,#14A595,var(--pri-d));color:#fff;display:grid;place-items:center;font-size:30px;box-shadow:0 10px 20px -10px var(--pri)}
+.logo{width:50px;height:50px;border-radius:17px;background:linear-gradient(140deg,var(--pri),var(--pri-d));color:#fff;display:grid;place-items:center;font-size:30px;box-shadow:0 10px 20px -10px var(--pri)}
 .brand b{display:block;font-size:24px;line-height:1.1;font-weight:700}
 .brand span{font-size:13px;color:var(--mute)}
-.pill{margin-inline-start:auto;font-size:12px;font-weight:600;color:#B4532C;background:var(--acc2);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.pill{margin-inline-start:auto;font-size:12px;font-weight:600;color:var(--acc-d);background:var(--acc2);border-radius:999px;padding:5px 12px;white-space:nowrap}
 .top{flex-wrap:wrap}.brand{flex:1}
 @media(max-width:520px){.brand{flex:1 1 calc(100% - 64px)}.pill{order:3;margin-inline-start:62px;margin-top:-4px}}
 
@@ -46,7 +47,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .journey .arrow{align-self:center;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--pri);font-size:24px;box-shadow:var(--sh)}
 @media(max-width:760px){.journey{grid-template-columns:minmax(0,1fr)}.journey .arrow{justify-self:center;transform:rotate(-90deg)}}
 .stp{position:relative;border:0;text-align:start;border-radius:28px;padding:24px;display:grid;gap:12px;background:var(--card);box-shadow:var(--sh);transition:transform .18s,box-shadow .18s;overflow:hidden}
-.stp:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(21,48,43,.06),0 18px 36px -16px rgba(21,48,43,.3)}
+.stp:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(10,51,35,.07),0 18px 36px -16px rgba(10,51,35,.34)}
 .stp::after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:var(--tint);opacity:.7}
 .stp .row1{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
 .stp .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;background:var(--tint);color:var(--deep)}
@@ -55,7 +56,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .stp b{font-size:clamp(24px,3vw,30px);line-height:1.2;position:relative;z-index:1}
 .stp small{font-size:15px;color:var(--mute);position:relative;z-index:1}
 .stp .go{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#fff;background:var(--deep);border-radius:14px;padding:11px 18px;width:max-content;margin-top:4px;position:relative;z-index:1}
-.stp.s-rec{--tint:var(--sun2);--deep:#A86A00}
+.stp.s-rec{--tint:var(--acc2);--deep:var(--acc-d)}
 .stp.s-pta{--tint:var(--pri2);--deep:var(--pri-d)}
 
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
@@ -64,14 +65,14 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 h2{font-size:19px;margin:0 0 12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-weight:700}
 h2 small{font-weight:400;color:var(--mute);font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:0;background:var(--pri2);color:var(--pri-d);border-radius:999px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;transition:background .15s}
-.chip:hover{background:#C9ECE4}
+.chip{border:0;background:var(--pri2);color:var(--pri-d);border-radius:999px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:400;transition:background .15s}
+.chip:hover{background:#CBDDD9}
 .note{font-size:14px;color:var(--mute);margin:10px 0 0}
 .empty{color:var(--mute);font-size:15px;margin:0}
 .log{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px;direction:ltr;text-align:left}
-.log li{unicode-bidi:plaintext;padding:9px 12px;border-radius:12px;background:#F5F9F8}
+.log li{unicode-bidi:plaintext;padding:9px 12px;border-radius:12px;background:#F9F7E6}
 .log li.h{background:var(--pri2);color:var(--pri-d);font-weight:700}
-.log li.f{background:var(--acc2);color:#9A3E1C;font-weight:500;border-left:4px solid var(--acc)}
+.log li.f{background:var(--acc2);color:var(--acc-d);font-weight:700;border-left:4px solid var(--acc)}
 .log li.r{background:var(--ok2);color:var(--ok);font-weight:700}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .btn{border:0;border-radius:14px;padding:10px 18px;min-height:46px;background:var(--pri);color:#fff;font-weight:600;transition:background .15s}
@@ -81,25 +82,25 @@ h2 small{font-weight:400;color:var(--mute);font-size:13px}
 .ready.on{display:flex}
 .ready>svg{font-size:28px;margin-top:2px}
 .soonrow{display:flex;flex-wrap:wrap;gap:10px}
-.sc.soon{display:inline-flex;align-items:center;gap:10px;border:1.5px dashed #C9D8D4;background:rgba(255,255,255,.55);border-radius:16px;padding:10px 14px;color:var(--mute);cursor:not-allowed;text-align:start}
-.sc.soon .ic{font-size:22px;color:#8AA19B}
-.sc.soon b{font-weight:500;font-size:15px;color:var(--ink)}
-.soonb{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--acc2);color:#B4532C;margin-inline-start:6px;vertical-align:middle}
+.sc.soon{display:inline-flex;align-items:center;gap:10px;border:1.5px dashed #CFC9A0;background:rgba(255,253,243,.6);border-radius:16px;padding:10px 14px;color:var(--mute);cursor:not-allowed;text-align:start}
+.sc.soon .ic{font-size:22px;color:var(--moss)}
+.sc.soon b{font-weight:400;font-size:15px;color:var(--ink)}
+.soonb{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--acc2);color:var(--acc-d);margin-inline-start:6px;vertical-align:middle}
 
 /* ---------- patient card ---------- */
-#pt{position:fixed;inset:0;background:linear-gradient(180deg,#E9F6F3 0%,#F6F4EF 100%);display:none;flex-direction:column;z-index:5;overflow:auto}
+#pt{position:fixed;inset:0;background:linear-gradient(180deg,#EEF0D8 0%,#F7F4D5 100%);display:none;flex-direction:column;z-index:5;overflow:auto}
 #pt.on{display:flex}
 .ptbar{display:flex;align-items:center;gap:10px;padding:12px max(3vw,14px);flex-wrap:wrap}
-.prog{flex:1 1 140px;height:10px;background:#D6E6E2;border-radius:99px;overflow:hidden}
-.prog i{display:block;height:100%;width:0;background:linear-gradient(270deg,var(--pri),#38C2A6);border-radius:99px;transition:width .45s ease}
-.step{font-size:13px;color:var(--mute);background:rgba(255,255,255,.8);border-radius:99px;padding:4px 12px;white-space:nowrap}
-.ptbar .x{background:#fff;border:1px solid var(--line);border-radius:14px;min-height:44px;padding:0 14px;color:var(--mute);font-size:14px;font-weight:500}
+.prog{flex:1 1 140px;height:10px;background:#E2E0C0;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(270deg,var(--pri),var(--moss));border-radius:99px;transition:width .45s ease}
+.step{font-size:13px;color:var(--mute);background:rgba(255,253,243,.85);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.ptbar .x{background:#fff;border:1px solid var(--line);border-radius:14px;min-height:44px;padding:0 14px;color:var(--mute);font-size:14px;font-weight:400}
 .ptbar .x:hover{color:var(--ink)}
 .stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(16px,3vw,36px);padding:8px max(4vw,16px) 32px;align-items:center;max-width:1300px;width:100%;margin:auto}
 .stage.nov{grid-template-columns:minmax(0,1fr);max-width:880px}
 @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
 .q{display:grid;gap:18px;justify-items:start;width:100%}
-.pict{width:clamp(84px,12vw,108px);height:clamp(84px,12vw,108px);border-radius:50%;background:var(--card);color:var(--pri);display:grid;place-items:center;font-size:clamp(44px,6vw,58px);box-shadow:0 0 0 10px rgba(14,140,127,.12),var(--sh);margin:10px 10px 4px}
+.pict{width:clamp(84px,12vw,108px);height:clamp(84px,12vw,108px);border-radius:50%;background:var(--card);color:var(--pri);display:grid;place-items:center;font-size:clamp(44px,6vw,58px);box-shadow:0 0 0 10px rgba(16,86,102,.12),var(--sh);margin:10px 10px 4px}
 .q h3{font-size:clamp(28px,4.6vw,46px);line-height:1.3;margin:4px 0 0;text-wrap:balance;font-weight:700}
 .q .sub{font-size:clamp(18px,2vw,22px);color:var(--mute);margin:-6px 0 0}
 .q ol{margin:0;padding-inline-start:1.2em;font-size:clamp(19px,2.2vw,24px);display:grid;gap:6px}
@@ -111,13 +112,20 @@ h2 small{font-weight:400;color:var(--mute);font-size:13px}
 .a.y svg{color:var(--ok);background:var(--ok2)}.a.y:hover{border-color:var(--ok)}
 .a.n svg{color:var(--no);background:var(--no2)}.a.n:hover{border-color:var(--no)}
 .a.pri{background:var(--pri);color:#fff}.a.pri svg{color:#fff;background:rgba(255,255,255,.2)}.a.pri:hover{background:var(--pri-d);border-color:transparent}
+.ans.many{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.ans.many .a{min-height:66px;padding:10px 12px;gap:10px;font-size:clamp(17px,2vw,21px)}.ans.many .a svg{width:38px;height:38px;padding:8px;border-radius:12px}
+@media(max-width:520px){.ans.many{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ans.many .a{min-height:60px;padding:10px 12px;font-size:16.5px;line-height:1.35;border-radius:18px}.ans.many .a svg{display:none}}
 .aw{display:flex;gap:8px;align-items:stretch}.aw .a{flex:1}
-.snd{flex:none;width:78px;border-radius:22px;border:0;background:var(--sun2);color:#A86A00;display:grid;place-items:center;font-size:26px;box-shadow:var(--sh);transition:background .15s}
-.snd:hover{background:#FFE9AE}.snd.on{background:var(--sun);color:#5A3D00}
+.snd{flex:none;width:78px;border-radius:22px;border:0;background:var(--moss2);color:var(--moss-d);display:grid;place-items:center;font-size:26px;box-shadow:var(--sh);transition:background .15s}
+.snd:hover{background:#DCE3C4}.snd.on{background:var(--moss);color:#fff}
 .wr{width:100%;display:grid;gap:12px}
 .wr input.big{width:100%;min-height:72px;border-radius:20px;border:2px solid var(--line);background:var(--card);padding:12px 18px;font-size:28px}
 .wr textarea{width:100%;min-height:170px;border-radius:20px;border:2px solid var(--line);background:var(--card);padding:16px;font-size:24px}
 .wr input.big:focus,.wr textarea:focus{border-color:var(--pri);outline:0}
+.sumb b{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:var(--pri);color:#fff;font-size:13px;margin-inline-start:4px;padding:0 6px}
+.sumb[aria-expanded=true]{background:var(--pri2);color:var(--pri-d);border-color:var(--pri)}
+.sumbox{margin:0 max(3vw,14px) 8px;background:var(--card);border:1.5px solid var(--pri2);border-radius:18px;padding:12px 14px;box-shadow:var(--sh);max-height:42vh;overflow:auto}
+.sumhd{display:flex;align-items:center;gap:8px;margin-bottom:8px;position:sticky;top:-12px;background:var(--card);padding:4px 0}.sumhd small{color:var(--mute);font-size:12px;flex:1}.sumhd .x{min-height:36px;padding:0 10px}
 .waitc{display:grid;place-items:center;text-align:center;gap:14px;min-height:60vh;width:100%}
 .waitc h3{font-size:clamp(26px,4vw,40px);margin:0}
 @media(prefers-reduced-motion:no-preference){.q,.vid{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(10px)}}}
@@ -133,7 +141,7 @@ h2 small{font-weight:400;color:var(--mute);font-size:13px}
 .rm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
 #qr{background:#fff;padding:10px;border-radius:14px;width:max-content}#qr:empty{display:none}
 .code{font-size:40px;font-weight:700;letter-spacing:.15em;direction:ltr;color:var(--pri)}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#aab;margin-inline-end:6px}.dot.ok{background:var(--ok)}.dot.wait{background:var(--sun)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#aab;margin-inline-end:6px}.dot.ok{background:var(--ok)}.dot.wait{background:var(--acc)}
 .rq{margin-top:12px;padding:14px;border-radius:14px;background:var(--bg);border:1px dashed var(--line)}
 .join{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.join input{width:140px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:20px;direction:ltr;text-align:center}
 body.patient .top,body.patient .wrap{display:none}body.patient #ptx{display:none}
@@ -146,7 +154,7 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
 <body>
 <header class="top">
   <span class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5a1.5 1.5 0 0 1 3 0v8c0 4-3 8-7 8-3 0-4-2-6-5l-1-2a1.5 1.5 0 0 1 2.5-1.5L8 15"/></svg></span>
-  <div class="brand"><b>إشارة</b><span>تواصل مع المرضى الصم في عيادة السمعيات</span></div>
+  <div class="brand"><b>رفيق</b><span>تواصل مع المرضى الصم في عيادة السمعيات</span></div>
   <span class="pill">نسخة تجريبية</span>
 </header>
 
@@ -200,7 +208,8 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
 </main>
 
 <section id="pt" aria-live="polite">
-  <div class="ptbar"><span class="step" id="stepTxt"></span><div class="prog" aria-hidden="true"><i id="progI"></i></div><button class="x" id="wbtn">أبي أكتب ✎</button><button class="x" id="ptx">للأخصائي ✕</button></div>
+  <div class="ptbar"><span class="step" id="stepTxt"></span><div class="prog" aria-hidden="true"><i id="progI"></i></div><button class="x sumb" id="sumBtn" aria-expanded="false" aria-controls="sumBox">الملخص <b id="sumN">0</b></button><button class="x" id="wbtn">أبي أكتب ✎</button><button class="x" id="ptx">للأخصائي ✕</button></div>
+  <div class="sumbox" id="sumBox" hidden><div class="sumhd"><b>إجابات المريض</b><small>للأخصائي — تتحدّث مع كل جواب</small><button class="x" id="sumX" aria-label="سكّر الملخص">✕</button></div><ul class="log" id="sumList"></ul><p class="empty" id="sumEmpty">ما جاوب على شي للحين.</p></div>
   <div class="stage" id="stage"></div>
 </section>
 
@@ -257,11 +266,12 @@ const N_=[
 {id:'r4b',ic:'doc',t:'اكتب رقم ملفك',sub:'تلقاه في رسالة الموعد أو بطاقة المستشفى',en:'File number (MRN)',input:{ph:'رقم الملف',type:'num',next:'END',cont:1,done:'عنده موعد — شيك البيانات وكمّل الإجراءات'},opts:[{t:'ما أعرف رقم ملفي',ic:'q',en:'Unknown',flag:1,next:'END',cont:1,done:'عنده موعد (بدون رقم ملف) — كمّل الإجراءات'}]},
 {id:'r5',ic:'go',t:'ما عندك موعد؟ روح للاستقبال واحجز من هناك',sub:'وبعدين تقدر تحجز بنفسك كذا:',list:['الاستقبال يحجز لك موعد اليوم','أو من تطبيق المستشفى أو تطبيق صحتي','اختر عيادة السمعيات (Audiology)'],en:'No appointment — referred to reception, booking explained',opts:[{t:'فهمت، بروح للاستقبال',ic:'yes',c:'pri',en:'Going to reception',next:'END',done:'ما عنده موعد — تحوّل للاستقبال وانشرح له كيف يحجز'},{t:'أبي أحد يوديني',ic:'hand',en:'Needs someone to walk him to reception',flag:1,next:'END',done:'ما عنده موعد — يحتاج أحد يوديه للاستقبال'}]},
 // PTA
-{id:'p1',ic:'door',t:'تفضل ادخل الغرفة (البوث)',en:'Enter the booth',opts:OK('p2')},
-{id:'p2',ic:'bag',t:'خذ الكيس وحط فيه أغراضك',sub:'الجوال، الساعة، السماعة، الحلق',en:'Take the bag for belongings',opts:OK('p3')},
+{id:'p1',ic:'door',t:'تفضل ادخل الغرفة (البوث)',en:'Enter the booth',opts:OK('p3')},
 // PTA case history (Rakan's list, 2026-12-10). Every reason leads to the shared questions h1→h4, then the test explanation p6→p8.
-{id:'p3',ic:'q',t:'وش سبب الزيارة؟',en:'Reason for visit',opts:[{t:'أحتاج تقرير أو تخطيط سمع',ic:'doc',en:'Report / audiogram',next:'h1'},{t:'عندي طنين',ic:'wave',en:'Tinnitus',next:'t1'},{t:'فقدت سمعي فجأة',ic:'ear',en:'Sudden hearing loss',flag:1,next:'s1'},{t:'ضعف بالسمع',ic:'ear',en:'Hearing loss',next:'w1'}]},
-{id:'t1',ic:'wave',t:'وش نوع الطنين اللي تسمعه؟',sub:'اضغط زر التشغيل جنب كل نوع وتسمع صوته، واختر الأقرب للي في أذنك',en:'Tinnitus type',opts:[{t:'نابض (مع دقات القلب)',ic:'wave',en:'Pulsatile tinnitus — refer ENT',flag:1,snd:'pulse',next:'h1'},{t:'وشّة (نويز)',ic:'wave',en:'Broadband noise tinnitus',snd:'noise',next:'h1'},{t:'صوت حاد ضيّق (ناروباند)',ic:'wave',en:'Narrowband noise tinnitus',snd:'narrow',next:'h1'},{t:'نوع ثاني',ic:'q',en:'Other tinnitus',next:'h1'}]},
+{id:'p3',ic:'q',t:'وش سبب الزيارة؟',sub:'اختر السبب الأقرب',en:'Reason for visit',opts:[{t:'أحتاج تقرير أو تخطيط سمع',ic:'doc',en:'Report / audiogram',next:'h1'},{t:'ضعف بالسمع',ic:'ear',en:'Hearing loss',next:'w1'},{t:'فقدت سمعي فجأة',ic:'ear',en:'Sudden hearing loss',flag:1,next:'s1'},{t:'عندي طنين',ic:'wave',en:'Tinnitus',next:'t1'},{t:'دوخة أو عدم اتزان',ic:'dizzy',en:'Dizziness / imbalance',flag:1,next:'h1'},{t:'ألم بالأذن',ic:'pain',en:'Ear pain',flag:1,next:'h1'},{t:'إفرازات من الأذن',ic:'drop',en:'Ear discharge',flag:1,next:'h1'},{t:'كتمة أو انسداد بالأذن',ic:'ear',en:'Blocked / full ear',next:'h1'},{t:'تضايقني الأصوات العالية',ic:'wave',en:'Sound sensitivity (hyperacusis)',next:'h1'},{t:'متابعة سماعة طبية',ic:'hp',en:'Hearing aid follow-up',next:'h1'},{t:'متابعة زراعة قوقعة',ic:'dot',en:'Cochlear implant follow-up',next:'h1'},{t:'فحص قبل أو بعد عملية',ic:'clip',en:'Pre/post-op hearing test',next:'h1'},{t:'محوّل من دكتور',ic:'doc',en:'Referred by a doctor',next:'h1'},{t:'فحص دوري',ic:'clip',en:'Routine check',next:'h1'},{t:'سبب ثاني',ic:'pen',en:'Other reason',next:'p3o'}]},
+{id:'p3o',ic:'pen',t:'اكتب سبب زيارتك',sub:'بكلماتك، باختصار',en:'Reason (patient wrote)',input:{ph:'سبب الزيارة…',type:'text',next:'h1'},opts:[{t:'تخطّي',ic:'go',en:'Other reason — not written',next:'h1'}]},
+{id:'t1',ic:'wave',t:'وش نوع الطنين اللي تسمعه؟',sub:'اضغط زر التشغيل جنب كل نوع وتسمع صوته، واختر الأقرب للي في أذنك',en:'Tinnitus type',opts:[{t:'نابض (مع دقات القلب)',ic:'wave',en:'Pulsatile tinnitus — refer ENT',flag:1,snd:'pulse',next:'h1'},{t:'وشّة (نويز)',ic:'wave',en:'Broadband noise tinnitus',snd:'noise',next:'h1'},{t:'صوت حاد ضيّق (ناروباند)',ic:'wave',en:'Narrowband noise tinnitus',snd:'narrow',next:'h1'},{t:'نوع ثاني',ic:'pen',en:'Other tinnitus',next:'t1o'}]},
+{id:'t1o',ic:'pen',t:'وصّف الطنين اللي تسمعه',sub:'وش يشبه؟ مثل صفير، وزّة، صوت ماء أو هواء… اكتبه بكلماتك',en:'Tinnitus — patient description',input:{ph:'يشبه…',type:'text',next:'h1'},opts:[{t:'ما أعرف أوصفه',ic:'q',en:'Tinnitus — could not describe',next:'h1'}]},
 {id:'s1',ic:'clock',t:'متى بدأ فقدان السمع؟',en:'Sudden loss — onset',opts:[{t:'أقل من ٣ أيام',ic:'clock',en:'< 3 days — URGENT',flag:1,next:'s2'},{t:'من أسبوع تقريباً',ic:'clock',en:'~1 week',flag:1,next:'s2'},{t:'من شهر أو أكثر',ic:'clock',en:'≥ 1 month',flag:1,next:'s2'}]},
 {id:'s2',ic:'go',t:'رحت للطوارئ؟',en:'Went to the ER for the sudden loss?',opts:[{...Y,en:'ER — yes',next:'h1'},{...N,en:'ER — NO',flag:1,next:'h1'}]},
 {id:'w1',ic:'clock',t:'متى بدأ ضعف السمع؟',en:'Hearing loss — onset',opts:[{t:'من قريب',ic:'clock',en:'Recent',next:'w2'},{t:'من كم شهر',ic:'clock',en:'Months',next:'w2'},{t:'من سنين',ic:'clock',en:'Years',next:'w2'}]},
@@ -498,13 +508,15 @@ let log=[],cur=null,scen=null,signs={},local=false,db=null,assets=null,stepN=0;
 
 // Home: the live steps in order (1 reception → 2 booth), then a quiet "coming soon" row
 const NUM=['١','٢','٣','٤'];
-$('start').innerHTML=SC.filter(s=>!s.soon).map((s,i)=>`<button class="stp s-${s.id}" data-s="${s.id}"><span class="row1"><span class="n">${NUM[i]}</span><span class="k">الخطوة ${i?'الثانية':'الأولى'}</span></span><span class="ic">${I(s.ic)}</span><b>${s.t} <span style="color:var(--mute);font-weight:500">· ${s.q}</span></b><small>${s.d}</small><span class="go">ابدأ ${I('go')}</span></button>`).join(`<span class="arrow" aria-hidden="true">${I('go')}</span>`);
+$('start').innerHTML=SC.filter(s=>!s.soon).map((s,i)=>`<button class="stp s-${s.id}" data-s="${s.id}"><span class="row1"><span class="n">${NUM[i]}</span><span class="k">الخطوة ${i?'الثانية':'الأولى'}</span></span><span class="ic">${I(s.ic)}</span><b>${s.t} <span style="color:var(--mute);font-weight:400">· ${s.q}</span></b><small>${s.d}</small><span class="go">ابدأ ${I('go')}</span></button>`).join(`<span class="arrow" aria-hidden="true">${I('go')}</span>`);
 $('scen').innerHTML=SC.filter(s=>s.soon).map(s=>`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I(s.ic)}</span><b>${s.t}</b><span class="soonb">قريباً</span></button>`).join('')
-  +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('hand')}</span><b>لغة الإشارة (رفيق)</b><span class="soonb">قريباً</span></button>`
+  +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('hand')}</span><b>لغة الإشارة السعودية</b><span class="soonb">قريباً</span></button>`
   +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('phone')}</span><b>جلسة بجوالين</b><span class="soonb">قريباً</span></button>`;
 $('quick').innerHTML=N_.filter(n=>n.quick).map(n=>`<button class="chip" data-q="${n.id}">${I(n.ic)}${n.t}</button>`).join('');
 
 function renderLog(){
+  // mirror into the specialist's summary box on the patient screen
+  const sl=$('sumList');if(sl){sl.innerHTML=log.map(l=>`<li class="${l.k||''}">${esc(l.s)}</li>`).join('');$('sumN').textContent=log.filter(l=>l.k!=='h').length;$('sumEmpty').style.display=log.length?'none':'';const bx=$('sumBox');bx.scrollTop=bx.scrollHeight}
   $('log').innerHTML=log.map(l=>`<li class="${l.k||''}">${esc(l.s)}${l.img&&/^(blob:|data:image\/(jpeg|png|webp);base64,)/.test(l.img)?`<img src="${esc(l.img)}" alt="صورة الموعد" style="display:block;max-width:100%;max-height:260px;margin-top:6px;border-radius:8px">`:''}</li>`).join('');
   $('logEmpty').style.display=log.length?'none':'';
 }
@@ -547,7 +559,7 @@ function cardHTML(p){
   let body;
   if(p.write)body=`<div class="wr"><textarea id="wta" placeholder="اكتب هنا…"></textarea><button class="a pri" id="wsend">${I('yes')} أرسل</button></div>`;
   else if(p.input)body=`<div class="wr"><input id="inp" class="big" ${p.input.type==='num'?'inputmode="numeric" dir="ltr"':''} placeholder="${esc(p.input.ph)}" autocomplete="off"><div class="ans"><button class="a pri" id="isend">${I('yes')} التالي</button>${opts}</div></div>`;
-  else body=(p.photo?`<label class="a" style="cursor:pointer">${I('phone')}<span id="phT">صوّر / ارفق صورة الموعد</span><input type="file" accept="image/*" id="ph" hidden></label>`:'')+`<div class="ans">${opts}</div>`;
+  else body=(p.photo?`<label class="a" style="cursor:pointer">${I('phone')}<span id="phT">صوّر / ارفق صورة الموعد</span><input type="file" accept="image/*" id="ph" hidden></label>`:'')+`<div class="ans${(p.opts||[]).length>6?' many':''}">${opts}</div>`;
   return `<div class="q"><span class="pict">${I(p.ic)}</span><h3>${esc(p.t)}</h3>${p.sub?`<p class="sub">${esc(p.sub)}</p>`:''}${p.list?`<ol>${p.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${body}</div>`;
 }
 function shrink(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(f)}
@@ -588,7 +600,7 @@ function show(id){SND.stop();
   else{AV.play(SEQ[id]||['q']);$('rp').onclick=()=>AV.play(SEQ[id]||['q']);
     $('sp').onclick=()=>{AV.slow=!AV.slow;$('sp').textContent=AV.slow?'سرعة عادية':'أبطأ';AV.play(SEQ[id]||['q'])}}
 }
-function back(){SND.stop();if(R.on){R.send({type:'wait',t:'شكراً! انتظر الأخصائي'});R.now(null)}$('pt').classList.remove('on');cur=null;AV.stop();window.scrollTo({top:0})}
+function back(){SND.stop();$('sumBox').hidden=true;$('sumBtn').setAttribute('aria-expanded','false');if(R.on){R.send({type:'wait',t:'شكراً! انتظر الأخصائي'});R.now(null)}$('pt').classList.remove('on');cur=null;AV.stop();window.scrollTo({top:0})}
 function finish(msg,cont){push('✓ '+msg,'r');$('ready').innerHTML=I('yes')+'<span style="flex:1">'+esc(msg)+(cont?'<span class="row" style="margin-top:8px">'+SC.filter(s=>!s.soon&&s.id!=='rec').map(s=>`<button class="btn" data-s="${s.id}">كمّل: ${s.t}</button>`).join('')+'</span>':'')+'</span>';$('ready').classList.add('on');scen=null;back();
   // show the result (and «كمّل: داخل البوث») right away instead of leaving it below the fold
   requestAnimationFrame(()=>$('ready').scrollIntoView({block:'center',behavior:'smooth'}))}
@@ -602,6 +614,8 @@ const startS=e=>{
 $('scen').addEventListener('click',startS);$('start').addEventListener('click',startS);$('ready').addEventListener('click',startS);
 $('quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;scen=null;stepN=0;show(b.dataset.q)});
 $('ptx').onclick=()=>{if(scen)push('(stopped by specialist)');scen=null;back()};
+const sumToggle=open=>{const b=$('sumBox');open=open===undefined?b.hidden:open;b.hidden=!open;$('sumBtn').setAttribute('aria-expanded',String(open));if(open)b.scrollTop=b.scrollHeight};
+$('sumBtn').onclick=()=>sumToggle();$('sumX').onclick=()=>sumToggle(false);
 let resume=null;
 function wantWrite(){if(cur&&!cur.write){resume=cur.id}const s=scen;show('k9');scen=s}
 $('wbtn').onclick=()=>{if(document.body.classList.contains('patient'))R.send({type:'wantwrite'});else wantWrite()};
