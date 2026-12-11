@@ -45,7 +45,8 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .hero p{margin:0;color:var(--mute);font-size:16px}
 .journey{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:stretch}
 .journey .arrow{align-self:center;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--pri);font-size:24px;box-shadow:var(--sh)}
-.journey.one{grid-template-columns:minmax(0,1fr);max-width:640px}
+.journey{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))!important}
+.stp.s-ha{--tint:var(--moss2);--deep:var(--moss-d)}.stp.s-ci{--tint:var(--acc2);--deep:var(--acc-d)}
 .credit{text-align:center;color:var(--mute);font-size:14px;padding:26px 16px 34px;line-height:1.8}.credit b{color:var(--ink);font-weight:700}.credit span{display:block;font-size:12.5px;letter-spacing:.04em;color:var(--moss-d)}
 @media(max-width:760px){.journey{grid-template-columns:minmax(0,1fr)}.journey .arrow{justify-self:center;transform:rotate(-90deg)}}
 .stp{position:relative;border:0;text-align:start;border-radius:28px;padding:24px;display:grid;gap:12px;background:var(--card);box-shadow:var(--sh);transition:transform .18s,box-shadow .18s;overflow:hidden}
@@ -117,6 +118,9 @@ h2 small{font-weight:400;color:var(--mute);font-size:13px}
 .ans.many{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
 .ans.many .a{min-height:66px;padding:10px 12px;gap:10px;font-size:clamp(17px,2vw,21px)}.ans.many .a>svg{width:38px;height:38px;padding:8px;border-radius:12px}
 @media(max-width:520px){.ans.many{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ans.many .a{min-height:60px;padding:10px 12px;font-size:16.5px;line-height:1.35;border-radius:18px}.ans.many .a>svg{display:none}}
+.a .nb{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:14px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800;font-family:system-ui,sans-serif;direction:ltr}
+.a.lv{min-height:62px}.a[aria-pressed=true] .nb{background:var(--pri)}
+@media(max-width:520px){.a .nb{min-width:38px;height:38px;font-size:21px;border-radius:12px}.ans.numd{grid-template-columns:minmax(0,1fr)!important}.ans.numd .a{min-height:58px;font-size:18px}.ans.numd .ck{display:none}}
 .a .ck{margin-inline-start:auto;flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #CFC9A0;display:grid;place-items:center;color:transparent;transition:.15s}
 .a .ck svg{width:16px;height:16px;stroke-width:3}
 .a[aria-pressed=true]{border-color:var(--pri);background:var(--pri2)}.a[aria-pressed=true] .ck{background:var(--pri);border-color:var(--pri);color:#fff}
@@ -167,7 +171,7 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
 <main class="wrap">
   <section class="hero">
     <h1>أهلاً، نبدأ مع المريض؟</h1>
-    <p>داخل البوث قبل اختبار السمع (PTA). سلّم الجهاز للمريض، وكل سؤال له أجوبة كبيرة بالصور.</p>
+    <p>اختر القسم وسلّم الجهاز للمريض. في السماعة والقوقعة كل جواب له رقم، عشان تقول له بسرعة: «اضغط ٣».</p>
   </section>
 
   <!-- live flows are rendered from SC (now: booth/PTA only; reception parked for a new idea) -->
@@ -261,6 +265,7 @@ play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',stop:'<rect x="6" y="6" wid
 };
 const I=(k)=>`<svg class="i" viewBox="0 0 24 24">${P[k]||P.q}</svg>`;
 const Y={t:'إيه',ic:'yes',c:'y',en:'Yes'},N={t:'لا',ic:'no',c:'n',en:'No'};
+const SITU=[{t:'البيت',ic:'door',en:'Home',next:'NEXTR'},{t:'السيارة أو الشارع',ic:'go',en:'Car / street',next:'NEXTR'},{t:'التجمعات والمطاعم',ic:'fam',en:'Gatherings / restaurants',next:'NEXTR'},{t:'المسجد',ic:'safe',en:'Mosque',next:'NEXTR'},{t:'الشغل أو المدرسة',ic:'doc',en:'Work / school',next:'NEXTR'},{t:'الجوال',ic:'phone',en:'Phone calls',next:'NEXTR'},{t:'التلفزيون',ic:'eye',en:'TV',next:'NEXTR'},{t:'ما عندي صعوبة',ic:'yes',en:'No difficulty',next:'NEXTR'}];
 const OK=(next)=>[{t:'فهمت',ic:'yes',c:'pri',en:'understood',next,nolog:1}];
 
 // Node: id, ic, t (Arabic for patient), en (staff gloss), sub, list, opts[{t,ic,en,next,flag,c}], done (ready message)
@@ -297,6 +302,69 @@ const N_=[
 {id:'p6',ic:'hp',t:'بنلبسك سماعة على أذنك',sub:'بتسمع أصوات صفير، بعضها واطي مرة',en:'Explain: headphones + tones',opts:OK('p7')},
 {id:'p7',ic:'hand',t:'أول ما تسمع أي صوت، حتى لو واطي: ارفع يدك أو اضغط الزر',en:'Explain: raise hand / press button',opts:OK('p8')},
 {id:'p8',ic:'q',t:'فهمت طريقة الاختبار؟',en:'Understood the PTA instructions?',opts:[{...Y,next:'END',done:'Patient ready for PTA — المريض جاهز للاختبار'},{...N,en:'Not understood — re-explained',flag:1,next:'p6'}]},
+// ===== Hearing aid follow-up (HA) — separate from PTA, under review. Every answer is numbered so the specialist can say "press 3". =====
+{id:'ha1',ic:'hp',multi:1,after:'ha2',t:'وش سبب زيارتك للسماعة؟',sub:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',en:'HA — reason for visit',opts:[
+ {t:'متابعة وبرمجة دورية',ic:'clip',en:'Routine follow-up / reprogramming',next:'NEXTR'},
+ {t:'السماعة ما تشتغل أو فيها عطل',ic:'no',en:'Device not working / fault',flag:1,next:'NEXTR'},
+ {t:'الصوت واطي',ic:'ear',en:'Too soft',next:'NEXTR'},
+ {t:'الصوت عالي أو مزعج',ic:'wave',en:'Too loud / uncomfortable',next:'NEXTR'},
+ {t:'تصفّر (صفير من السماعة)',ic:'wave',en:'Feedback / whistling',next:'NEXTR'},
+ {t:'أسمع بس الكلام مو واضح',ic:'ear',en:'Speech not clear',next:'NEXTR'},
+ {t:'الضجيج والزحمة تضايقني',ic:'fam',en:'Trouble in noise',next:'NEXTR'},
+ {t:'تألمني أو ما تركب زين في أذني',ic:'pain',en:'Pain / poor fit',flag:1,next:'NEXTR'},
+ {t:'البطارية أو الشحن',ic:'fast',en:'Battery / charging',next:'NEXTR'},
+ {t:'أبي أغيّر السماعة',ic:'hp',en:'Wants a new / different device',next:'NEXTR'},
+ {t:'سبب ثاني',ic:'pen',en:'Other reason',next:'hao'}]},
+{id:'hao',ic:'pen',t:'اكتب سبب زيارتك',sub:'بكلماتك، باختصار',en:'HA — reason (patient wrote)',input:{ph:'السبب…',type:'text',next:'NEXTR'},opts:[{t:'تخطّي',ic:'go',en:'Other — not written',next:'NEXTR'}]},
+{id:'ha2',ic:'ear',t:'أي سماعة؟',en:'HA — which side',opts:[{t:'اليمين',ic:'right',en:'Right',next:'ha3'},{t:'اليسار',ic:'left',en:'Left',next:'ha3'},{t:'الثنتين',ic:'both',en:'Both',next:'ha3'}]},
+{id:'ha3',ic:'clock',t:'كم ساعة تلبس السماعة باليوم؟',en:'HA — daily use',opts:[{t:'أقل من ٤ ساعات',ic:'clock',en:'< 4 h/day',next:'ha4'},{t:'من ٤ إلى ٨ ساعات',ic:'clock',en:'4–8 h/day',next:'ha4'},{t:'أكثر من ٨ ساعات',ic:'clock',en:'> 8 h/day',next:'ha4'},{t:'ما ألبسها',ic:'no',en:'Not wearing it',flag:1,next:'ha4'}]},
+{id:'ha4',ic:'fam',multi:1,after:'ha5',t:'وين تحس الصعوبة أكثر؟',sub:'تقدر تختار أكثر من مكان',en:'HA — difficult situations',opts:SITU},
+{id:'ha5',ic:'q',t:'كيف رضاك عن السماعة؟',en:'HA — satisfaction',opts:[{t:'راضي مرة',ic:'yes',c:'y',en:'Very satisfied',next:'ha6'},{t:'نوعاً ما',ic:'q',en:'Somewhat',next:'ha6'},{t:'مو راضي',ic:'no',c:'n',en:'Not satisfied',flag:1,next:'ha6'}]},
+{id:'ha6',ic:'hand',t:'الحين بنضبط السماعة',sub:'الأخصائي بيقول لك أي رقم تضغط',en:'Start fitting',opts:OK('fit')},
+// ===== Cochlear implant follow-up (CI) =====
+{id:'ci1',ic:'ear',multi:1,after:'ci2',t:'وش سبب زيارتك للقوقعة؟',sub:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',en:'CI — reason for visit',opts:[
+ {t:'متابعة وبرمجة (Mapping)',ic:'clip',en:'Routine mapping',next:'NEXTR'},
+ {t:'الجهاز الخارجي ما يشتغل',ic:'no',en:'Processor not working',flag:1,next:'NEXTR'},
+ {t:'الصوت واطي',ic:'ear',en:'Too soft',next:'NEXTR'},
+ {t:'الصوت عالي أو مزعج',ic:'wave',en:'Too loud / uncomfortable',next:'NEXTR'},
+ {t:'أصوات غريبة أو تشويش',ic:'wave',en:'Strange sounds / distortion',flag:1,next:'NEXTR'},
+ {t:'أسمع بس الكلام مو واضح',ic:'ear',en:'Speech not clear',next:'NEXTR'},
+ {t:'الضجيج والزحمة تضايقني',ic:'fam',en:'Trouble in noise',next:'NEXTR'},
+ {t:'ألم أو حكة أو احمرار مكان المغناطيس',ic:'pain',en:'Pain / itch / redness at magnet site',flag:1,next:'NEXTR'},
+ {t:'المغناطيس يطيح أو ما يثبت',ic:'dot',en:'Coil / magnet falls off',next:'NEXTR'},
+ {t:'البطارية أو الشحن',ic:'fast',en:'Battery / charging',next:'NEXTR'},
+ {t:'سبب ثاني',ic:'pen',en:'Other reason',next:'cio'}]},
+{id:'cio',ic:'pen',t:'اكتب سبب زيارتك',sub:'بكلماتك، باختصار',en:'CI — reason (patient wrote)',input:{ph:'السبب…',type:'text',next:'NEXTR'},opts:[{t:'تخطّي',ic:'go',en:'Other — not written',next:'NEXTR'}]},
+{id:'ci2',ic:'ear',t:'أي جهة فيها القوقعة؟',en:'CI — which side',opts:[{t:'اليمين',ic:'right',en:'Right',next:'ci3'},{t:'اليسار',ic:'left',en:'Left',next:'ci3'},{t:'الثنتين',ic:'both',en:'Bilateral',next:'ci3'}]},
+{id:'ci3',ic:'clock',t:'كم ساعة تلبس الجهاز باليوم؟',en:'CI — daily use',opts:[{t:'أقل من ٤ ساعات',ic:'clock',en:'< 4 h/day',next:'ci4'},{t:'من ٤ إلى ٨ ساعات',ic:'clock',en:'4–8 h/day',next:'ci4'},{t:'أكثر من ٨ ساعات',ic:'clock',en:'> 8 h/day',next:'ci4'},{t:'ما ألبسه',ic:'no',en:'Not wearing it',flag:1,next:'ci4'}]},
+{id:'ci4',ic:'eye',t:'لما يجيك صوت، تحس رجفة أو حركة في وجهك أو عينك؟',en:'Facial twitch with sound?',opts:[{...Y,en:'Facial stimulation — YES',flag:1,next:'ci5'},{...N,next:'ci5'}]},
+{id:'ci5',ic:'dizzy',t:'تحس دوخة أو ألم لما تلبس الجهاز؟',en:'Dizziness / pain with device?',opts:[{...Y,en:'Dizziness/pain with device — YES',flag:1,next:'ci6'},{...N,next:'ci6'}]},
+{id:'ci6',ic:'fam',multi:1,after:'ci7',t:'وين تحس الصعوبة أكثر؟',sub:'تقدر تختار أكثر من مكان',en:'CI — difficult situations',opts:SITU},
+{id:'ci7',ic:'q',t:'كيف رضاك عن القوقعة؟',en:'CI — satisfaction',opts:[{t:'راضي مرة',ic:'yes',c:'y',en:'Very satisfied',next:'ci8'},{t:'نوعاً ما',ic:'q',en:'Somewhat',next:'ci8'},{t:'مو راضي',ic:'no',c:'n',en:'Not satisfied',flag:1,next:'ci8'}]},
+{id:'ci8',ic:'hand',t:'الحين بنبرمج الجهاز',sub:'الأخصائي بيقول لك أي رقم تضغط',en:'Start mapping',opts:OK('fit')},
+// ===== shared fitting / mapping tools (specialist picks, patient answers by number) =====
+{id:'fit',ic:'clip',t:'وش نسوي الحين؟',sub:'للأخصائي',en:'Fitting tools',opts:[
+ {t:'علو الصوت (من ٠ إلى ١٠)',ic:'ear',en:'Loudness scale',nolog:1,next:'lv'},
+ {t:'أي صوت أوضح؟ (١ ولا ٢)',ic:'q',en:'A/B comparison',nolog:1,next:'cmp'},
+ {t:'خلصنا',ic:'yes',c:'pri',en:'Done',nolog:1,next:'END',done:'Fitting / mapping session done — انتهت الجلسة'}]},
+{id:'lv',ic:'ear',n0:1,t:'كيف الصوت اللي سمعته؟',sub:'اضغط الرقم',en:'Loudness',opts:[
+ {t:'ما أسمع شي',c:'lv',en:'0 — no sound',next:'lv'},
+ {t:'بالكاد أسمعه',c:'lv',en:'1 — just noticeable',next:'lv'},
+ {t:'واطي مرة',c:'lv',en:'2 — very soft',next:'lv'},
+ {t:'واطي',c:'lv',en:'3 — soft',next:'lv'},
+ {t:'مريح بس واطي شوي',c:'lv',en:'4 — comfortable but slightly soft',next:'lv'},
+ {t:'مريح',c:'lv',en:'5 — comfortable',next:'lv'},
+ {t:'مريح بس عالي شوي',c:'lv',en:'6 — comfortable but slightly loud',next:'lv'},
+ {t:'عالي بس أتحمّله',c:'lv',en:'7 — loud but OK',next:'lv'},
+ {t:'عالي مرة، أقصى شي أتحمّله',c:'lv',en:'8 — upper limit',flag:1,next:'lv'},
+ {t:'مزعج',c:'lv',en:'9 — too loud',flag:1,next:'lv'},
+ {t:'يألمني',c:'lv',en:'10 — painful',flag:1,next:'lv'},
+ {t:'خلصنا',ic:'go',c:'pri',en:'back',nolog:1,next:'fit'}]},
+{id:'cmp',ic:'q',t:'أي صوت أوضح؟',sub:'الأخصائي بيسمعك صوتين، واحد بعد الثاني',en:'A/B — which is clearer',opts:[
+ {t:'الأول أوضح',ic:'doc',en:'first is clearer',next:'cmp'},
+ {t:'الثاني أوضح',ic:'doc',en:'second is clearer',next:'cmp'},
+ {t:'نفس الشي',ic:'both',en:'no difference',next:'cmp'},
+ {t:'خلصنا',ic:'go',c:'pri',en:'back',nolog:1,next:'fit'}]},
 // Vestibular
 {id:'v1',ic:'fast',t:'أنت صايم من ٤ ساعات أو أكثر؟',en:'Fasting ≥ 4 hours?',opts:[{...Y,next:'v2'},{...N,en:'NOT fasting 4h',flag:1,next:'v2'}]},
 {id:'v2',ic:'neck',t:'عندك ألم في رقبتك الحين؟',en:'Neck pain now?',opts:[{...Y,en:'Neck pain — YES',flag:1,next:'v3'},{...N,next:'v3'}]},
@@ -327,8 +395,9 @@ const N_=[
 const M=Object.fromEntries(N_.map(n=>[n.id,n]));
 const SC=[
 {id:'rec',soon:1,ic:'cal',t:'الاستقبال',q:'عندك موعد؟',en:'Reception — appointment check',start:'r2',d:'الساعة، الأخصائي، رسالة الموعد ورقم الملف. وإذا ما عنده موعد يتحوّل للاستقبال يحجز.'},
-{id:'pta',ic:'hp',t:'داخل البوث',q:'PTA',en:'Booth — pure-tone audiometry',start:'p3',d:'سبب الزيارة (أكثر من سبب)، الطنين بالصوت، العمليات، الدوخة والإفرازات، وبعدها شرح الاختبار.'},
-{id:'fu',soon:1,ic:'hp',t:'متابعة السماعة الطبية والقوقعة',en:'Hearing aid / cochlear implant follow-up',start:'',d:''},
+{id:'pta',ic:'hp',k:'قبل اختبار السمع',t:'داخل البوث',q:'PTA',en:'Booth — pure-tone audiometry',start:'p3',d:'سبب الزيارة (أكثر من سبب)، الطنين بالصوت، العمليات، الدوخة والإفرازات، وبعدها شرح الاختبار.'},
+{id:'ha',ic:'hp',num:1,draft:1,k:'متابعة',t:'السماعة الطبية',q:'HA',en:'Hearing aid follow-up',start:'ha1',d:'سبب الزيارة، أي سماعة، كم ساعة يلبسها، وين الصعوبة، وبعدها أدوات الضبط. كل جواب له رقم.'},
+{id:'ci',ic:'ear',num:1,draft:1,k:'متابعة',t:'زراعة القوقعة',q:'CI',en:'Cochlear implant follow-up',start:'ci1',d:'سبب الزيارة، الجهة، رجفة الوجه، الدوخة، وبعدها البرمجة: علو الصوت ٠–١٠ وأي صوت أوضح ١ ولا ٢.'},
 {id:'ves',soon:1,ic:'gog',t:'Vestibular',en:'VNG / vestibular testing',start:'v1',d:'الصيام، الرقبة، العيون مفتوحة، آمن'},
 {id:'abr',soon:1,ic:'dot',t:'ABR',en:'Auditory brainstem response',start:'a1',d:'مواصل؟ الرقبة، استرخِ ونم، الشرح'}
 ];
@@ -520,8 +589,8 @@ let log=[],cur=null,scen=null,signs={},local=false,db=null,assets=null,stepN=0;
 
 // Home: the live steps in order (1 reception → 2 booth), then a quiet "coming soon" row
 const NUM=['١','٢','٣','٤'];
-const LIVE=SC.filter(s=>!s.soon);$('start').classList.toggle('one',LIVE.length===1);
-$('start').innerHTML=LIVE.map((s,i)=>`<button class="stp s-${s.id}" data-s="${s.id}"><span class="row1">${LIVE.length>1?`<span class="n">${NUM[i]}</span><span class="k">الخطوة ${i?'الثانية':'الأولى'}</span>`:`<span class="k">قبل اختبار السمع</span>`}</span><span class="ic">${I(s.ic)}</span><b>${s.t} <span style="color:var(--mute);font-weight:400">· ${s.q}</span></b><small>${s.d}</small><span class="go">ابدأ ${I('go')}</span></button>`).join(`<span class="arrow" aria-hidden="true">${I('go')}</span>`);
+const LIVE=SC.filter(s=>!s.soon);
+$('start').innerHTML=LIVE.map((s,i)=>`<button class="stp s-${s.id}" data-s="${s.id}"><span class="row1"><span class="k">${s.k||''}</span>${s.draft?'<span class="soonb">مسودة للمراجعة</span>':''}</span><span class="ic">${I(s.ic)}</span><b>${s.t} <span style="color:var(--mute);font-weight:400">· ${s.q}</span></b><small>${s.d}</small><span class="go">ابدأ ${I('go')}</span></button>`).join('');
 $('scen').innerHTML=SC.filter(s=>s.soon).map(s=>`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I(s.ic)}</span><b>${s.t}</b><span class="soonb">قريباً</span></button>`).join('')
   +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('hand')}</span><b>لغة الإشارة السعودية</b><span class="soonb">قريباً</span></button>`
   +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('phone')}</span><b>جلسة بجوالين</b><span class="soonb">قريباً</span></button>`;
@@ -564,17 +633,19 @@ const SND=(()=>{let ctx=null,cur=null;
   }
   return {play,stop,has:k=>!!KINDS[k]};
 })();
-function packet(id){const n=M[id];return {id,ic:n.ic,t:n.t,sub:n.sub||'',list:n.list||null,opts:(n.opts||[]).map(o=>({t:o.t,ic:o.ic,c:o.c||'',snd:o.snd||''})),input:n.input?{ph:n.input.ph,type:n.input.type}:null,write:!!n.write,photo:!!n.photo,multi:!!n.multi};}
+function packet(id){const n=M[id];return {id,ic:n.ic,t:n.t,sub:n.sub||'',list:n.list||null,opts:(n.opts||[]).map(o=>({t:o.t,ic:o.ic,c:o.c||'',snd:o.snd||''})),input:n.input?{ph:n.input.ph,type:n.input.type}:null,write:!!n.write,photo:!!n.photo,multi:!!n.multi,num:!!(n.num||(scen&&scen.num)),n0:!!n.n0};}
 function cardHTML(p){
   const cls=c=>/^[a-z]*$/.test(c)?c:'';
-  const tile=(o,i)=>`<button class="a ${cls(o.c)}" data-o="${i}">${I(o.ic)}${esc(o.t)}</button>`;
+  // numbered answers (HA/CI): the specialist can say "press 3"; the exit tile (pri) gets no number
+  const nb=(o,i)=>p.num&&o.c!=='pri'?`<span class="nb">${i+(p.n0?0:1)}</span>`:'';
+  const tile=(o,i)=>`<button class="a ${cls(o.c)}" data-o="${i}">${nb(o,i)}${o.ic?I(o.ic):''}<span>${esc(o.t)}</span></button>`;
   const opts=(p.opts||[]).map((o,i)=>SND.has(o.snd)?`<div class="aw">${tile(o,i)}<button class="snd" data-snd="${o.snd}" aria-label="اسمع الصوت">${I('play')}</button></div>`:tile(o,i)).join('');
   let body;
-  if(p.multi){const mt=(o,i)=>`<button class="a" data-m="${i}" aria-pressed="false">${I(o.ic)}<span>${esc(o.t)}</span><span class="ck">${I('yes')}</span></button>`;
-    body=`<div class="ans${(p.opts||[]).length>6?' many':''}">${(p.opts||[]).map(mt).join('')}</div><button class="a pri mnext" id="msend" disabled>${I('go')}<span> التالي</span></button>`}
+  if(p.multi){const mt=(o,i)=>`<button class="a" data-m="${i}" aria-pressed="false">${nb(o,i)}${I(o.ic)}<span>${esc(o.t)}</span><span class="ck">${I('yes')}</span></button>`;
+    body=`<div class="ans${(p.opts||[]).length>6?' many':''}${p.num?' numd':''}">${(p.opts||[]).map(mt).join('')}</div><button class="a pri mnext" id="msend" disabled>${I('go')}<span> التالي</span></button>`}
   else if(p.write)body=`<div class="wr"><textarea id="wta" placeholder="اكتب هنا…"></textarea><button class="a pri" id="wsend">${I('yes')} أرسل</button></div>`;
   else if(p.input)body=`<div class="wr"><input id="inp" class="big" ${p.input.type==='num'?'inputmode="numeric" dir="ltr"':''} placeholder="${esc(p.input.ph)}" autocomplete="off"><div class="ans"><button class="a pri" id="isend">${I('yes')} التالي</button>${opts}</div></div>`;
-  else body=(p.photo?`<label class="a" style="cursor:pointer">${I('phone')}<span id="phT">صوّر / ارفق صورة الموعد</span><input type="file" accept="image/*" id="ph" hidden></label>`:'')+`<div class="ans${(p.opts||[]).length>6?' many':''}">${opts}</div>`;
+  else body=(p.photo?`<label class="a" style="cursor:pointer">${I('phone')}<span id="phT">صوّر / ارفق صورة الموعد</span><input type="file" accept="image/*" id="ph" hidden></label>`:'')+`<div class="ans${(p.opts||[]).length>6?' many':''}${p.num?' numd':''}">${opts}</div>`;
   return `<div class="q"><span class="pict">${I(p.ic)}</span><h3>${esc(p.t)}</h3>${p.sub?`<p class="sub">${esc(p.sub)}</p>`:''}${p.list?`<ol>${p.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${body}</div>`;
 }
 function shrink(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(f)}
@@ -589,7 +660,7 @@ function bindCard(root,p,h){
   if(p.write){const t=root.querySelector('#wta');t.focus();root.querySelector('#wsend').onclick=()=>h.write(t.value.trim())}
 }
 // queue of follow-up branches for the reasons the patient picked; NEXTR = next branch, or the shared questions (h1)
-let rq=[];const nx=t=>t==='NEXTR'?(rq.length?rq.shift():'h1'):t;
+let rq=[],rqAfter='h1';const nx=t=>t==='NEXTR'?(rq.length?rq.shift():rqAfter):t;
 const H={
   opt(i){if(!cur||!cur.opts||!cur.opts[i])return;const o=cur.opts[i];
     if(!o.nolog)push(`${cur.en}: ${o.en}`,o.flag?'f':'');
@@ -597,14 +668,14 @@ const H={
   // several reasons at once: one summary line, then each chosen reason's questions in order, then the shared questions
   multi(ix){if(!cur||!cur.multi)return;const os=ix.map(i=>cur.opts[i]).filter(Boolean);if(!os.length)return;
     push(`${cur.en}: ${os.map(o=>o.en).join(' + ')}`,os.some(o=>o.flag)?'f':'');
-    rq=[];os.forEach(o=>{if(o.next&&o.next!=='h1'&&o.next!=='NEXTR'&&!rq.includes(o.next))rq.push(o.next)});show(nx('NEXTR'));},
+    rqAfter=cur.after||'h1';rq=[];os.forEach(o=>{if(o.next&&o.next!==rqAfter&&o.next!=='NEXTR'&&!rq.includes(o.next))rq.push(o.next)});show(nx('NEXTR'));},
   input(v){if(!cur||!cur.input)return;push(`${cur.en}: ${String(v).slice(0,200)}`);const x=cur.input;if(x.next==='END')finish(x.done,x.cont);else show(nx(x.next));},
   write(v){if(v)push('Patient wrote: '+String(v).slice(0,1000),'f');if(resume){const r=resume;resume=null;stepN--;show(r)}else back();},
   photo(d){if(typeof d==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(d)&&d.length<3e6){log.push({s:'Appointment photo:',k:'h',img:d});renderLog()}}
 };
 // number of cards from id to the end on the LONGEST branch (no repeats), so the bar starts low and only jumps forward
 function toEnd(id,seen=new Set()){const n=M[id];if(!n||seen.has(id))return 0;seen.add(id);let best=1;
-  for(let t of (n.opts||[]).map(o=>o.next).concat(n.input?[n.input.next]:[])){if(t==='NEXTR')t=rq[0]||'h1';if(M[t])best=Math.max(best,1+toEnd(t,seen))}seen.delete(id);return best}
+  for(let t of (n.opts||[]).map(o=>o.next).concat(n.input?[n.input.next]:[])){if(t==='NEXTR')t=rq[0]||(n.multi&&n.after)||rqAfter;if(M[t])best=Math.max(best,1+toEnd(t,seen))}seen.delete(id);return best}
 function show(id){SND.stop();
   const n=M[id];cur=n;stepN++;
   $('stepTxt').textContent=scen?`${scen.t} · خطوة ${stepN}`:'';
@@ -632,7 +703,7 @@ function finish(msg,cont){push('✓ '+msg,'r');$('ready').innerHTML=I('yes')+'<s
 const startS=e=>{
   const b=e.target.closest('[data-s]');if(!b)return;
   const sc=SC.find(s=>s.id===b.dataset.s);if(!sc||sc.soon)return;
-  scen=sc;stepN=0;rq=[];$('ready').classList.remove('on');
+  scen=sc;stepN=0;rq=[];rqAfter='h1';$('ready').classList.remove('on');
   push(`— ${scen.en} —`,'h');show(scen.start);
 };
 $('scen').addEventListener('click',startS);$('start').addEventListener('click',startS);$('ready').addEventListener('click',startS);
