@@ -90,6 +90,15 @@ h2 small{font-weight:400;color:var(--mute);font-size:13px}
 .btn.g{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .ready{display:none;margin-bottom:14px;padding:16px 18px;border-radius:18px;background:var(--ok2);color:var(--ok);font-size:18px;font-weight:700;align-items:flex-start;gap:12px}
 .ready.on{display:flex}
+.handoff{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;padding:14px;background:var(--card);border-radius:16px;color:var(--ink);font-weight:400}
+.hqr{flex:none;background:#fff;border-radius:12px;padding:6px;line-height:0;box-shadow:0 0 0 1px var(--line)}.hqr svg{width:190px;height:190px}
+.htx{flex:1 1 200px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-size:15px}.htx b{font-size:17px}
+.hcode{font:700 clamp(22px,3vw,28px)/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;color:var(--navy);background:var(--sum);border-radius:10px;padding:8px 12px;justify-self:start;max-width:100%;overflow-wrap:anywhere;word-break:break-all}
+@media(max-width:520px){.hcode{font-size:19px}.handoff{justify-content:center}.hqr svg{width:200px;height:200px}}
+.hnote{display:block;color:var(--mute);font-size:13px;font-weight:400;margin-top:4px}
+.dec{display:grid;gap:6px;margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line)}.dec label{font-weight:600;font-size:15px}
+.decr{display:flex;gap:8px;flex-wrap:wrap}.decr input{flex:1 1 180px;font:600 18px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;text-transform:uppercase;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.decr input:focus{outline:none;border-color:var(--pri)}.dec .err{color:var(--no);font-weight:600;min-height:1em}
 .ready>svg{font-size:28px;margin-top:2px}
 .soonrow{display:flex;flex-wrap:wrap;gap:10px}
 .sc.soon{display:inline-flex;align-items:center;gap:10px;border:1.5px dashed #C9D3D6;background:rgba(252,253,253,.6);border-radius:16px;padding:10px 14px;color:var(--mute);cursor:not-allowed;text-align:start}
@@ -200,7 +209,8 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
       <h2 class="sumtab">Visit Summary <small>ملخص الزيارة</small></h2>
       <ul class="log" id="log"></ul>
       <p class="empty" id="logEmpty">ما فيه إجابات للحين. الملخص يبقى في هذي الصفحة بس، ويروح إذا سكّرتها.</p>
-      <div class="row"><button class="btn" id="copy">نسخ الملخص</button><button class="btn g" id="clear">جلسة جديدة</button></div>
+      <form class="dec" id="decF" autocomplete="off"><label for="decI">عندك كود من جهاز ثاني؟</label><span class="decr"><input id="decI" dir="ltr" placeholder="1P2C-…" autocapitalize="characters" spellcheck="false" inputmode="text"><button class="btn">افتح الملخص</button></span><small class="err" id="decE" role="alert"></small></form>
+      <div class="row"><button class="btn" id="copy">Copy for EMR · نسخ</button><button class="btn g" id="clear">جلسة جديدة</button></div>
     </section>
     <section class="panel">
       <h2>عبارات سريعة</h2>
@@ -609,17 +619,120 @@ function bindCard(root,p,h){
   if(p.write){const t=root.querySelector('#wta');t.focus();root.querySelector('#wsend').onclick=()=>h.write(t.value.trim())}
 }
 // queue of follow-up branches for the reasons the patient picked; NEXTR = next branch, or the shared questions (h1)
+/* QR:START — tiny self-contained QR encoder (byte mode, EC level L, versions 1–20). No external script, so nothing
+   third-party ever runs next to the summary in the URL. Follows ISO/IEC 18004 (same layout as Nayuki's reference). */
+const QR=(()=>{
+  const T=[0,[7,1,19,0,0],[10,1,34,0,0],[15,1,55,0,0],[20,1,80,0,0],[26,1,108,0,0],[18,2,68,0,0],[20,2,78,0,0],[24,2,97,0,0],[30,2,116,0,0],[18,2,68,2,69],
+    [20,4,81,0,0],[24,2,92,2,93],[26,4,107,0,0],[30,3,115,1,116],[22,5,87,1,88],[24,5,98,1,99],[28,1,107,5,108],[30,5,120,1,121],[28,3,113,4,114],[28,3,107,5,108]];
+  const EXP=new Array(512),LOG=new Array(256);for(let i=0,x=1;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11D}for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  const rsGen=n=>{let g=[1];for(let i=0;i<n;i++){const r=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){r[j]^=g[j];r[j+1]^=mul(g[j],EXP[i])}g=r}return g};
+  const rsRem=(data,n)=>{const g=rsGen(n),r=new Array(n).fill(0);for(const d of data){const f=d^r[0];r.shift();r.push(0);if(f)for(let j=0;j<n;j++)r[j]^=mul(g[j+1],f)}return r};
+  const align=v=>{if(v===1)return[];const n=Math.floor(v/7)+2,last=v*4+10,step=v===32?26:Math.ceil((last-6)/(n-1)/2)*2,p=[6];for(let i=n-2;i>=0;i--)p.splice(1,0,last-i*step);return [6,...p.slice(1).sort((a,b)=>a-b)].filter((x,i,a)=>a.indexOf(x)===i)};
+  return function(text){
+    const bytes=[...new TextEncoder().encode(text)];let v=1;
+    for(;v<=20;v++){const t=T[v],cap=t[1]*t[2]+t[3]*t[4];if(4+(v<10?8:16)+8*bytes.length<=cap*8)break}
+    if(v>20)throw new Error('QR too long');
+    const t=T[v],cap=t[1]*t[2]+t[3]*t[4],bits=[];const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
+    put(4,4);put(bytes.length,v<10?8:16);bytes.forEach(b=>put(b,8));put(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);
+    const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(''),2));for(let k=0;data.length<cap;k++)data.push(k%2?0x11:0xEC);
+    const blocks=[];let o=0;for(let g=0;g<2;g++)for(let b=0;b<t[1+g*2];b++){const d=data.slice(o,o+t[2+g*2]);o+=d.length;blocks.push([d,rsRem(d,t[0])])}
+    const cw=[],maxD=Math.max(...blocks.map(b=>b[0].length));for(let i=0;i<maxD;i++)blocks.forEach(b=>{if(i<b[0].length)cw.push(b[0][i])});for(let i=0;i<t[0];i++)blocks.forEach(b=>cw.push(b[1][i]));
+    const N=v*4+17,M=[...Array(N)].map(()=>new Array(N).fill(false)),F=[...Array(N)].map(()=>new Array(N).fill(false));
+    const set=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+    for(let i=0;i<N;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+    const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy,d=Math.max(Math.abs(dx),Math.abs(dy));if(x>=0&&x<N&&y>=0&&y<N)set(x,y,d!==2&&d!==4)}};
+    finder(3,3);finder(N-4,3);finder(3,N-4);
+    const ap=align(v);for(const ay of ap)for(const ax of ap){if((ax===6&&ay===6)||(ax===6&&ay===N-7)||(ax===N-7&&ay===6))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(ax+dx,ay+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+    const fmt=mask=>{const d=(1<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)===1;
+      for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+      for(let i=0;i<8;i++)set(N-1-i,8,g(i));for(let i=8;i<15;i++)set(8,N-15+i,g(i));set(8,N-8,true)};
+    fmt(0);
+    if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=(v<<12)|r;for(let i=0;i<18;i++){const d=((b>>>i)&1)===1,a=N-11+i%3,c=Math.floor(i/3);set(a,c,d);set(c,a,d)}}
+    let i=0;for(let right=N-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<N;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?N-1-vert:vert;
+      if(!F[y][x]&&i<cw.length*8){M[y][x]=((cw[i>>>3]>>>(7-(i&7)))&1)===1;i++}}}
+    const MF=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+    const apply=m=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!F[y][x]&&MF[m](x,y))M[y][x]=!M[y][x]};
+    const score=()=>{let s=0;const line=get=>{let run=1,prev=get(0);for(let k=1;k<N;k++){const c=get(k);if(c===prev){run++;if(run===5)s+=3;else if(run>5)s++}else{run=1;prev=c}}
+        const str=[...Array(N)].map((_,k)=>get(k)?1:0).join('');for(const p of ['10111010000','00001011101']){let q=str.indexOf(p);while(q>=0){s+=40;q=str.indexOf(p,q+1)}}};
+      for(let y=0;y<N;y++)line(k=>M[y][k]);for(let x=0;x<N;x++)line(k=>M[k][x]);
+      for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])s+=3}
+      let dark=0;M.forEach(r=>r.forEach(c=>{if(c)dark++}));s+=Math.floor(Math.abs(dark*20-N*N*10)/(N*N))*10;return s};
+    let best=0,bs=Infinity;for(let m=0;m<8;m++){apply(m);fmt(m);const sc=score();if(sc<bs){bs=sc;best=m}apply(m)}
+    apply(best);fmt(best);return M;
+  };
+})();
+const qrSVG=(text,px=200)=>{const M=QR(text),N=M.length,q=4;let d='';M.forEach((r,y)=>r.forEach((c,x)=>{if(c)d+=`M${x+q} ${y+q}h1v1h-1z`}));
+  return `<svg viewBox="0 0 ${N+q*2} ${N+q*2}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`};
+/* QR:END */
+
+/* HANDOFF CODE — the council's idea: no live sync, no server. At the end the device shows a QR + a short code.
+   The code holds only the ANSWER CHOICES (no name, no file number). The same page decodes it back into the
+   English summary, so the specialist scans it with a phone camera or types it on the clinic PC, then copies it to the EMR.
+   Layout: '1' (version) · scenario · day · time slot (2) · one char per answer · check char.  Free text travels only in the QR. */
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',bv=c=>B32.indexOf(c);
+const MARK_TEXT=31,MARK_WRITE=30; // option indexes never reach these
+let ans=[];
+const ck=b=>B32[[...b].reduce((a,c,k)=>a+(k%30+1)*bv(c),0)%31];
+const b64u=str=>btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64u=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+function encodeSession(sc,list,when=new Date()){
+  const texts=[];let st='';
+  for(const a of list){
+    if(typeof a==='number')st+=B32[a];
+    else if(a.m){const m=a.m.reduce((x,i)=>x|(1<<i),0);st+=B32[(m>>10)&31]+B32[(m>>5)&31]+B32[m&31]}
+    else if('t' in a){st+=B32[MARK_TEXT];texts.push(String(a.t).slice(0,80))}
+    else if('w' in a){st+=B32[MARK_WRITE];texts.push(String(a.w).slice(0,120))}
+  }
+  const slot=when.getHours()*4+Math.floor(when.getMinutes()/15);
+  const body='1'+B32[SC.indexOf(sc)]+B32[when.getDate()]+B32[slot>>5]+B32[slot&31]+st;
+  return {code:body+ck(body),texts};
+}
+const prettyCode=c=>c.match(/.{1,4}/g).join('-');
+const cleanCode=s=>String(s||'').toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/U/g,'V').replace(/[^0-9A-Z]/g,'');
+// replay the answers through the same question graph → the same summary lines the live session wrote
+function decodeSession(raw,texts=[]){
+  const c=cleanCode(raw);
+  if(c.length<7||[...c].some(x=>bv(x)<0))return {err:'الكود ناقص أو فيه حروف غلط'};
+  const body=c.slice(0,-1);if(ck(body)!==c.slice(-1))return {err:'الكود غلط. تأكد إنك كتبته صح'};
+  if(body[0]!=='1')return {err:'هذا الكود من نسخة ثانية من رفيق'};
+  const sc=SC[bv(body[1])];if(!sc)return {err:'الكود غلط'};
+  const day=bv(body[2]),slot=bv(body[3])*32+bv(body[4]),hh=String(Math.floor(slot/4)).padStart(2,'0'),mm=String(slot%4*15).padStart(2,'0');
+  const lines=[{s:`— ${sc.en} —`,k:'h'},{s:`Recorded: day ${day}, ~${hh}:${mm} (from handoff code ${prettyCode(c)})`,k:''}];
+  const L=(s,k='')=>lines.push({s,k});let n=M[sc.start],q=[],after='h1',ti=0,done=false;
+  const nxt=t=>t==='NEXTR'?(q.length?q.shift():after):t;const txt=()=>ti<texts.length?texts[ti++]:(ti++,'[written on the device — scan the QR to see it]');
+  const st=body.slice(5);
+  for(let p=0;p<st.length&&!done;){
+    const v=bv(st[p]);
+    if(v===MARK_WRITE){L('Patient wrote: '+txt(),'f');p++;continue}
+    if(!n)return {err:'الكود غلط'};
+    if(n.multi){if(p+3>st.length)return {err:'الكود ناقص'};const m=(bv(st[p])<<10)|(bv(st[p+1])<<5)|bv(st[p+2]);p+=3;
+      const os=n.opts.filter((o,i)=>m&(1<<i));if(!os.length)return {err:'الكود غلط'};
+      L(`${n.en}: ${os.map(o=>o.en).join(' + ')}`,os.some(o=>o.flag)?'f':'');
+      after=n.after||'h1';q=[];os.forEach(o=>{if(o.next&&o.next!==after&&o.next!=='NEXTR'&&!q.includes(o.next))q.push(o.next)});n=M[nxt('NEXTR')];continue}
+    if(v===MARK_TEXT&&n.input){L(`${n.en}: ${txt()}`);p++;const x=nxt(n.input.next);if(x==='END'){L('✓ '+n.input.done,'r');done=true}else n=M[x];continue}
+    const o=(n.opts||[])[v];if(!o)return {err:'الكود غلط'};p++;
+    if(!o.nolog)L(`${n.en}: ${o.en}`,o.flag?'f':'');
+    if(o.next==='END'){L('✓ '+o.done,'r');done=true}else if(o.next==='BACK')done=true;else n=M[nxt(o.next)];
+  }
+  if(!done)L('(session not finished on the device)','f');
+  return {lines,code:c};
+}
+function openCode(raw,texts){const r=decodeSession(raw,texts);if(r.err){$('decE').textContent=r.err;return false}
+  log=r.lines;ans=[];renderLog();$('decE').textContent='';
+  $('ready').innerHTML=I('yes')+`<span style="flex:1">ملخص من الكود <bdi dir="ltr">${esc(prettyCode(r.code))}</bdi><small class="hnote">انسخه للنظام (Copy for EMR)، وبعدها «جلسة جديدة» يمسحه.</small></span>`;
+  $('ready').classList.add('on');requestAnimationFrame(()=>$('ready').scrollIntoView({block:'start',behavior:'smooth'}));return true}
 let rq=[],rqAfter='h1';const nx=t=>t==='NEXTR'?(rq.length?rq.shift():rqAfter):t;
 const H={
-  opt(i){if(!cur||!cur.opts||!cur.opts[i])return;const o=cur.opts[i];
+  opt(i){if(!cur||!cur.opts||!cur.opts[i])return;const o=cur.opts[i];if(scen)ans.push(i);
     if(!o.nolog)push(`${cur.en}: ${o.en}`,o.flag?'f':'');
     if(o.next==='END')finish(o.done,o.cont);else if(o.next==='BACK')back();else show(nx(o.next));},
   // several reasons at once: one summary line, then each chosen reason's questions in order, then the shared questions
-  multi(ix){if(!cur||!cur.multi)return;const os=ix.map(i=>cur.opts[i]).filter(Boolean);if(!os.length)return;
+  multi(ix){if(!cur||!cur.multi)return;const os=ix.map(i=>cur.opts[i]).filter(Boolean);if(!os.length)return;if(scen)ans.push({m:ix.filter(i=>cur.opts[i])});
     push(`${cur.en}: ${os.map(o=>o.en).join(' + ')}`,os.some(o=>o.flag)?'f':'');
     rqAfter=cur.after||'h1';rq=[];os.forEach(o=>{if(o.next&&o.next!==rqAfter&&o.next!=='NEXTR'&&!rq.includes(o.next))rq.push(o.next)});show(nx('NEXTR'));},
-  input(v){if(!cur||!cur.input)return;push(`${cur.en}: ${String(v).slice(0,200)}`);const x=cur.input;if(x.next==='END')finish(x.done,x.cont);else show(nx(x.next));},
-  write(v){if(v)push('Patient wrote: '+String(v).slice(0,1000),'f');if(resume){const r=resume;resume=null;stepN--;show(r)}else back();},
+  input(v){if(!cur||!cur.input)return;if(scen)ans.push({t:String(v).slice(0,200)});push(`${cur.en}: ${String(v).slice(0,200)}`);const x=cur.input;if(x.next==='END')finish(x.done,x.cont);else show(nx(x.next));},
+  write(v){if(v){push('Patient wrote: '+String(v).slice(0,1000),'f');if(scen)ans.push({w:String(v)})}if(resume){const r=resume;resume=null;stepN--;show(r)}else back();},
   photo(d){if(typeof d==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(d)&&d.length<3e6){log.push({s:'Appointment photo:',k:'h',img:d});renderLog()}}
 };
 // number of cards from id to the end on the LONGEST branch (no repeats), so the bar starts low and only jumps forward
@@ -645,14 +758,17 @@ function show(id){SND.stop();
     $('sp').onclick=()=>{AV.slow=!AV.slow;$('sp').textContent=AV.slow?'سرعة عادية':'أبطأ';AV.play(SEQ[id]||['q'])}}
 }
 function back(){SND.stop();$('sumBox').hidden=true;$('sumBtn').setAttribute('aria-expanded','false');if(R.on){R.send({type:'wait',t:'شكراً! انتظر الأخصائي'});R.now(null)}$('pt').classList.remove('on');cur=null;AV.stop();window.scrollTo({top:0})}
-function finish(msg,cont){push('✓ '+msg,'r');$('ready').innerHTML=I('yes')+'<span style="flex:1">'+esc(msg)+(cont?'<span class="row" style="margin-top:8px">'+SC.filter(s=>!s.soon&&s.id!=='rec').map(s=>`<button class="btn" data-s="${s.id}">كمّل: ${s.t}</button>`).join('')+'</span>':'')+'</span>';$('ready').classList.add('on');scen=null;back();
+function handoff(sc){try{const {code,texts}=encodeSession(sc,ans);
+    const url=location.origin+location.pathname+'#c='+code+(texts.length?'&t='+b64u(JSON.stringify(texts)):'');
+    return `<span class="handoff"><span class="hqr">${qrSVG(url,190)}</span><span class="htx"><b>للأخصائي</b><span>امسح الـQR بكاميرا جوالك، أو اكتب الكود في «رفيق» على كمبيوتر العيادة.</span><code class="hcode" dir="ltr">${prettyCode(code)}</code><small class="hnote">الكود فيه الأجوبة بس، بدون اسم ولا رقم ملف.</small></span></span>`}catch(_){return ''}}
+function finish(msg,cont){push('✓ '+msg,'r');const hand=scen&&!cont?handoff(scen):'';$('ready').innerHTML=I('yes')+'<span style="flex:1">'+esc(msg)+(cont?'<span class="row" style="margin-top:8px">'+SC.filter(s=>!s.soon&&s.id!=='rec').map(s=>`<button class="btn" data-s="${s.id}">كمّل: ${s.t}</button>`).join('')+'</span>':'')+hand+'</span>';$('ready').classList.add('on');scen=null;back();
   // show the result (and «كمّل: داخل البوث») right away instead of leaving it below the fold
   requestAnimationFrame(()=>$('ready').scrollIntoView({block:'center',behavior:'smooth'}))}
 
 const startS=e=>{
   const b=e.target.closest('[data-s]');if(!b)return;
   const sc=SC.find(s=>s.id===b.dataset.s);if(!sc||sc.soon)return;
-  scen=sc;stepN=0;rq=[];rqAfter='h1';$('ready').classList.remove('on');
+  scen=sc;stepN=0;rq=[];rqAfter='h1';ans=[];$('ready').classList.remove('on');
   push(`— ${scen.en} —`,'h');show(scen.start);
 };
 $('scen').addEventListener('click',startS);$('start').addEventListener('click',startS);$('ready').addEventListener('click',startS);
@@ -664,11 +780,16 @@ let resume=null;
 function wantWrite(){if(cur&&!cur.write){resume=cur.id}const s=scen;show('k9');scen=s}
 $('wbtn').onclick=()=>{if(document.body.classList.contains('patient'))R.send({type:'wantwrite'});else wantWrite()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pt').classList.contains('on'))$('ptx').click()});
-$('clear').onclick=()=>{log=[];renderLog();$('ready').classList.remove('on')};
+$('decF').onsubmit=e=>{e.preventDefault();if(openCode($('decI').value))$('decI').value=''};
+// opened from a scanned QR: read the code, then wipe it from the address bar/history straight away
+function fromHash(){if(!/^#c=/.test(location.hash))return;const h=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search);
+  const P=new URLSearchParams(h);let tx=[];try{tx=P.get('t')?JSON.parse(ub64u(P.get('t'))):[]}catch(_){}openCode(P.get('c')||'',Array.isArray(tx)?tx.map(String):[])}
+fromHash();addEventListener('hashchange',fromHash);
+$('clear').onclick=()=>{log=[];ans=[];renderLog();$('ready').classList.remove('on');$('ready').innerHTML=''};
 $('copy').onclick=async()=>{
   const txt=log.map(l=>l.s).join('\n');
   try{await navigator.clipboard.writeText(txt);$('copy').textContent='انسخ ✓'}catch(_){$('copy').textContent='ما قدرت أنسخ'}
-  setTimeout(()=>$('copy').textContent='نسخ الملخص',1800);
+  setTimeout(()=>$('copy').textContent='Copy for EMR · نسخ',1800);
 };
 renderLog();
 
