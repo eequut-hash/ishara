@@ -200,8 +200,6 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
     <div class="bub">
       <h2 id="welT">أهلاً فيك</h2>
       <ol class="wst">
-        <li><span class="wn">١</span><i data-ic="q"></i><span>نسألك عن سبب زيارتك وأذنك</span></li>
-        <li><span class="wn">٢</span><i data-ic="hp"></i><span>نشرح لك اختبار السمع</span></li>
       </ol>
     </div>
     <button class="btn wok" id="welOk">فهمت</button>
@@ -372,6 +370,25 @@ const N_=[
 {id:'p6',ic:'hp',t:'بنلبسك سماعة على أذنك',sub:'بتسمع أصوات صفير، بعضها واطي مرة',en:'Explain: headphones + tones',opts:OK('p7')},
 {id:'p7',ic:'hand',t:'أول ما تسمع أي صوت، حتى لو واطي: ارفع يدك أو اضغط الزر',en:'Explain: raise hand / press button',opts:OK('p8')},
 {id:'p8',ic:'q',t:'فهمت طريقة الاختبار؟',en:'Understood the PTA instructions?',opts:[{...Y,next:'END',done:'Patient ready for PTA — المريض جاهز للاختبار'},{...N,en:'Not understood — re-explained',flag:1,next:'p6'}]},
+// ===== Hearing-aid programming / follow-up (own link: ?m=ha). Same idea as PTA: experience first, then today's problem —
+// each problem the patient picks gets its own short question — then where it's hard, benefit, satisfaction, and the programming explanation.
+{id:'ha1',ic:'ear',t:'بأي أذن تلبس السماعة؟',en:'Hearing aid — side',opts:EARS('ha2')},
+{id:'ha2',ic:'clock',t:'كم صار لك تستخدم السماعة؟',en:'HA experience',opts:[{t:'توني استلمتها',s:'أقل من شهر',ic:'clock',en:'New user (< 1 month)',next:'ha3'},{t:'من شهر إلى ٦ شهور',ic:'clock',en:'1–6 months',next:'ha3'},{t:'من ٦ شهور إلى سنة',ic:'clock',en:'6–12 months',next:'ha3'},{t:'أكثر من سنة',ic:'clock',en:'> 1 year',next:'ha3'}]},
+{id:'ha3',ic:'clock',t:'كم ساعة تلبسها في اليوم؟',en:'HA use — hours per day',opts:[{t:'طول اليوم',s:'أكثر من ٨ ساعات',ic:'yes',c:'y',en:'> 8 h/day',next:'ha5'},{t:'من ٤ إلى ٨ ساعات',ic:'clock',en:'4–8 h/day',next:'ha5'},{t:'أقل من ٤ ساعات',ic:'clock',en:'< 4 h/day',flag:1,next:'ha3w'},{t:'ما ألبسها',ic:'no',c:'n',en:'Not wearing it',flag:1,next:'ha3w'}]},
+{id:'ha3w',ic:'q',multi:1,after:'ha5',t:'وش اللي يخليك ما تلبسها أكثر؟',sub:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',en:'Reasons for low use',opts:[{t:'الصوت عالي أو مزعج',ic:'wave',en:'Too loud / annoying',next:'NEXTR'},{t:'ما أحس إنها تفيدني',ic:'ear',en:'No perceived benefit',next:'NEXTR'},{t:'تألمني أو تضايق أذني',ic:'pain',en:'Discomfort / pain',next:'NEXTR'},{t:'ما تعوّدت عليها أو أنساها',ic:'q',en:'Not used to it / forgets',next:'NEXTR'},{t:'البطارية تخلص بسرعة',ic:'fast',en:'Battery runs out',next:'NEXTR'},{t:'أستحي ألبسها',ic:'eye',en:'Cosmetic / embarrassed',next:'NEXTR'},{t:'سبب ثاني',ic:'pen',en:'Other reason',next:'ha3o'}]},
+{id:'ha3o',ic:'pen',t:'اكتب السبب',sub:'بكلماتك، باختصار',en:'Low use — patient wrote',input:{ph:'السبب…',type:'text',next:'NEXTR'},opts:[{t:'تخطّي',ic:'go',en:'Not written',next:'NEXTR'}]},
+{id:'ha5',ic:'hp',multi:1,after:'ha6',t:'وش سبب زيارتك اليوم؟',sub:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',en:'Visit reason',opts:[{t:'متابعة أو برمجة دورية',ic:'clip',en:'Routine follow-up / reprogramming',next:'ha6'},{t:'الصوت واطي',ic:'ear',en:'Too soft',next:'ha6'},{t:'الصوت عالي أو مزعج',ic:'wave',en:'Too loud / uncomfortable',next:'hl1'},{t:'أسمع الكلام بس مو واضح',ic:'ear',en:'Speech not clear',next:'ha6'},{t:'الزحمة والضجيج يضايقوني',ic:'fam',en:'Trouble in noise',next:'ha6'},{t:'صوتي أسمعه غريب أو مكتوم',ic:'q',en:'Own voice odd / boomy (occlusion)',next:'ha6'},{t:'تصفّر',ic:'wave',en:'Feedback / whistling',next:'hf1'},{t:'تألمني أو ما تركب زين',ic:'pain',en:'Fit / comfort problem',flag:1,next:'hfit1'},{t:'فيها عطل أو مشكلة بطارية',ic:'no',en:'Device fault / battery',flag:1,next:'hx1'},{t:'الجوال أو البلوتوث',ic:'phone',en:'Phone / Bluetooth',next:'ha6'},{t:'أبي أغيّر السماعة',ic:'hp',en:'Wants a new device',next:'ha6'},{t:'سبب ثاني',ic:'pen',en:'Other reason',next:'hao'}]},
+{id:'hl1',ic:'wave',t:'وش الأصوات اللي تزعجك أكثر؟',en:'Uncomfortable sounds',opts:[{t:'صوتي أنا',ic:'q',en:'Own voice',next:'NEXTR'},{t:'الأصوات القوية',s:'مثل الأبواب والصحون',ic:'wave',en:'Sudden loud sounds (doors, dishes)',next:'NEXTR'},{t:'الزحمة والضجيج',ic:'fam',en:'Crowds / noise',next:'NEXTR'},{t:'كل الأصوات',ic:'ear',en:'Everything',next:'NEXTR'}]},
+{id:'hf1',ic:'wave',t:'متى تصفّر السماعة؟',en:'Feedback — when',opts:[{t:'لما أحطها أو أطلّعها',ic:'hand',en:'When inserting / removing',next:'NEXTR'},{t:'لما أتكلم أو آكل',ic:'q',en:'When talking / chewing',next:'NEXTR'},{t:'لما أقرّب الجوال أو يدي',ic:'phone',en:'Phone / hand near the ear',next:'NEXTR'},{t:'طول الوقت',ic:'clock',en:'Constant',flag:1,next:'NEXTR'}]},
+{id:'hfit1',ic:'pain',t:'وش تحس في أذنك من السماعة؟',en:'Fit problem',opts:[{t:'ألم',ic:'pain',en:'Pain',flag:1,next:'NEXTR'},{t:'حكة أو حساسية',ic:'hand',en:'Itch / irritation',next:'NEXTR'},{t:'تطيح أو ما تثبت',ic:'ear',en:'Falls out / loose',next:'NEXTR'},{t:'ثقيلة أو مضايقة',ic:'q',en:'Heavy / uncomfortable',next:'NEXTR'}]},
+{id:'hx1',ic:'no',t:'وش المشكلة في السماعة؟',en:'Device problem',opts:[{t:'ما تشتغل أبداً',ic:'no',en:'Dead',flag:1,next:'NEXTR'},{t:'تقطع، تشتغل وتطفي',ic:'wave',en:'Intermittent',next:'NEXTR'},{t:'البطارية أو الشحن يخلص بسرعة',ic:'fast',en:'Battery / charge drains fast',next:'NEXTR'},{t:'الصوت فيه خشخشة',ic:'wave',en:'Distorted / crackling',next:'NEXTR'},{t:'دخلها ماء أو طاحت',ic:'drop',en:'Water / drop damage',next:'NEXTR'}]},
+{id:'hao',ic:'pen',t:'اكتب سبب زيارتك',sub:'بكلماتك، باختصار',en:'Visit reason — patient wrote',input:{ph:'السبب…',type:'text',next:'NEXTR'},opts:[{t:'تخطّي',ic:'go',en:'Other reason — not written',next:'NEXTR'}]},
+{id:'ha6',ic:'fam',multi:1,after:'ha7',t:'وين تحس إن السمع صعب حتى مع السماعة؟',sub:'تقدر تختار أكثر من مكان',en:'Difficult situations',opts:[{t:'البيت',ic:'door',en:'Home',next:'NEXTR'},{t:'السيارة أو الشارع',ic:'go',en:'Car / street',next:'NEXTR'},{t:'التجمعات والمطاعم',ic:'fam',en:'Gatherings / restaurants',next:'NEXTR'},{t:'المسجد',ic:'safe',en:'Mosque',next:'NEXTR'},{t:'الشغل أو المدرسة',ic:'doc',en:'Work / school',next:'NEXTR'},{t:'المكالمات',ic:'phone',en:'Phone calls',next:'NEXTR'},{t:'التلفزيون',ic:'eye',en:'TV',next:'NEXTR'},{t:'ما عندي صعوبة',ic:'yes',en:'No difficulty',next:'NEXTR'}]},
+{id:'ha7',ic:'ear',t:'السماعة ساعدتك قد إيش؟',en:'Benefit',opts:[{t:'ساعدتني كثير',ic:'yes',c:'y',en:'A lot',next:'ha8'},{t:'ساعدتني شوي',ic:'q',en:'A little',next:'ha8'},{t:'ما ساعدتني',ic:'no',c:'n',en:'None',flag:1,next:'ha8'}]},
+{id:'ha8',ic:'q',t:'كيف رضاك عن السماعة؟',en:'Satisfaction',opts:[{t:'راضي',ic:'yes',c:'y',en:'Satisfied',next:'ha9'},{t:'نوعاً ما',ic:'q',en:'Somewhat',next:'ha9'},{t:'مو راضي',ic:'no',c:'n',en:'Not satisfied',flag:1,next:'ha9'}]},
+{id:'ha9',ic:'clip',t:'الحين بنبرمج السماعة',sub:'الأخصائي بيوصّلها بالكمبيوتر ويعدّل الصوت شوي شوي',en:'Explain: programming on the computer',opts:OK('ha10')},
+{id:'ha10',ic:'ear',t:'بعد كل تعديل، قل للأخصائي كيف تسمع',sub:'إذا الصوت عالي أو واطي أو مو واضح',en:'Explain: give feedback after each change',opts:OK('ha11')},
+{id:'ha11',ic:'q',t:'فهمت وش بنسوي؟',en:'Understood the programming steps?',opts:[{...Y,next:'END',done:'Ready for hearing-aid programming — جاهز لبرمجة السماعة'},{...N,en:'Not understood — re-explained',flag:1,next:'ha9'}]},
 // Vestibular
 {id:'v1',ic:'fast',t:'أنت صايم من ٤ ساعات أو أكثر؟',en:'Fasting ≥ 4 hours?',opts:[{...Y,next:'v2'},{...N,en:'NOT fasting 4h',flag:1,next:'v2'}]},
 {id:'v2',ic:'neck',t:'عندك ألم في رقبتك الحين؟',en:'Neck pain now?',opts:[{...Y,en:'Neck pain — YES',flag:1,next:'v3'},{...N,next:'v3'}]},
@@ -426,7 +443,8 @@ const SC=[
 {id:'rec',soon:1,ic:'cal',t:'الاستقبال',q:'عندك موعد؟',en:'Reception — appointment check',start:'r2',d:'الساعة، الأخصائي، رسالة الموعد ورقم الملف. وإذا ما عنده موعد يتحوّل للاستقبال يحجز.'},
 {id:'pta',ic:'hp',k:'',t:'فحص السمع',q:'PTA',en:'Booth — pure-tone audiometry',start:'p3',d:''},
 {id:'ves',soon:1,ic:'gog',t:'Vestibular',en:'VNG / vestibular testing',start:'v1',d:'الصيام، الرقبة، العيون مفتوحة، آمن'},
-{id:'abr',soon:1,ic:'dot',t:'ABR',en:'Auditory brainstem response',start:'a1',d:'مواصل؟ الرقبة، استرخِ ونم، الشرح'}
+{id:'abr',soon:1,ic:'dot',t:'ABR',en:'Auditory brainstem response',start:'a1',d:'مواصل؟ الرقبة، استرخِ ونم، الشرح'},
+{id:'ha',ic:'hp',k:'',t:'برمجة سماعة طبية',q:'HA',en:'Hearing aid — programming / follow-up',start:'ha1',d:''}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -613,12 +631,13 @@ const AV=(()=>{
 })();
 
 // BUILD changes with every release: QR links carry it so a scanning phone never opens an old cached copy
-const BUILD='2026-12-13f';
+const BUILD='2026-12-13g';
 let log=[],cur=null,scen=null,signs={},local=false,db=null,assets=null,stepN=0;
 
 // Home: the live steps in order (1 reception → 2 booth), then a quiet "coming soon" row
 const NUM=['١','٢','٣','٤'];
-const LIVE=SC.filter(s=>!s.soon);
+const MODE=new URLSearchParams(location.search).get('m')==='ha'?'ha':'pta';
+const LIVE=SC.filter(s=>!s.soon&&s.id===MODE);
 $('start').innerHTML=LIVE.map((s,i)=>`<button class="stp s-${s.id}" data-s="${s.id}">${s.k||s.draft?`<span class="row1"><span class="k">${s.k||''}</span>${s.draft?'<span class="soonb">مسودة للمراجعة</span>':''}</span>`:''}<span class="ic">${I(s.ic)}</span><b>${s.t} <span style="color:var(--mute);font-weight:400">· ${s.q}</span></b>${s.d?`<small>${s.d}</small>`:''}<span class="go">ابدأ ${I('go')}</span></button>`).join('');
 $('scen').innerHTML=SC.filter(s=>s.soon).map(s=>`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I(s.ic)}</span><b>${s.t}</b><span class="soonb">قريباً</span></button>`).join('')
   +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('hand')}</span><b>لغة الإشارة السعودية</b><span class="soonb">قريباً</span></button>`
@@ -627,7 +646,7 @@ $('quick').innerHTML=N_.filter(n=>n.quick).map(n=>`<button class="chip" data-q="
 
 // one summary row: header (scenario), answer (label/value), or the final "ready" banner
 function logRow(l){const t=l.s,k=l.k||'';
-  if(k==='h'){const [a,...b]=t.replace(/^—\s*|\s*—$/g,'').split(' — ');return `<li class="h"><span class="hic">${I('ear')}</span><span class="ht"><b>${esc(a)}</b>${b.length?`<small>${esc(b.join(' — ').replace(/^./,c=>c.toUpperCase()))}</small>`:''}</span></li>`}
+  if(k==='h'){const [a,...b]=t.replace(/^—\s*|\s*—$/g,'').split(' — ');return `<li class="h"><span class="hic">${I(/^Hearing aid/.test(a)?'hp':'ear')}</span><span class="ht"><b>${esc(a)}</b>${b.length?`<small>${esc(b.join(' — ').replace(/^./,c=>c.toUpperCase()))}</small>`:''}</span></li>`}
   if(k==='r'){const [en,...ar]=t.replace(/^✓\s*/,'').split(' — ');return `<li class="r"><span class="ck">${I('yes')}</span><span class="rt"><b>${esc(en)}</b>${ar.length?`<span class="ar">${esc(ar.join(' — '))}</span>`:''}</span></li>`}
   const i=t.indexOf(': ');const img=l.img&&/^(blob:|data:image\/(jpeg|png|webp);base64,)/.test(l.img)?`<img src="${esc(l.img)}" alt="صورة الموعد" style="display:block;max-width:100%;max-height:260px;margin-top:6px;border-radius:8px">`:'';
   // value repeats the question ("Aural fullness — YES") → keep just "YES"
@@ -862,14 +881,15 @@ $('decF').onsubmit=e=>{e.preventDefault();if(openCode($('decI').value))$('decI')
 // opened from a scanned QR: read the code, then wipe it from the address bar/history straight away
 function fromHash(){if(!/^#c=/.test(location.hash))return;const h=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search);
   const P=new URLSearchParams(h);let tx=[];try{tx=P.get('t')?JSON.parse(ub64u(P.get('t'))):[]}catch(_){}openCode(P.get('c')||'',Array.isArray(tx)?tx.map(String):[])}
-document.querySelectorAll('#wel [data-ic]').forEach(e=>e.outerHTML=I(e.dataset.ic));
+const WEL={pta:[['q','نسألك عن سبب زيارتك وأذنك'],['hp','نشرح لك اختبار السمع']],ha:[['hp','نسألك عن سماعتك وكيف تجربتك معها'],['clip','نشرح لك برمجة السماعة']]};
+document.querySelector('#wel .wst').innerHTML=WEL[MODE].map(([ic,t],i)=>`<li><span class="wn">${NUM[i]}</span>${I(ic)}<span>${t}</span></li>`).join('');
 function showWel(){$('wel').hidden=false;document.body.classList.add('welon');setTimeout(()=>$('welOk').focus({preventScroll:true}),60)}
 $('welOk').onclick=()=>{$('wel').hidden=true;document.body.classList.remove('welon');scrollTo(0,0)};
 if(!/^#c=/.test(location.hash))showWel();
 fromHash();addEventListener('hashchange',fromHash);
 // A tab left open for hours keeps old code. When the page comes back into view and nothing is in progress, check for a newer release and reload.
 async function checkFresh(){try{if(document.hidden||scen||log.length)return;const t=await (await fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'})).text();
-  const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!scen&&!log.length&&sessionStorage.getItem('rafeeqGo')!==m[1]){sessionStorage.setItem('rafeeqGo',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(_){}}
+  const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!scen&&!log.length&&sessionStorage.getItem('rafeeqGo')!==m[1]){sessionStorage.setItem('rafeeqGo',m[1]);location.replace(location.pathname+'?'+(MODE==='ha'?'m=ha&':'')+'v='+m[1])}}catch(_){}}
 addEventListener('visibilitychange',checkFresh);setTimeout(checkFresh,1500);
 $('clear').onclick=()=>{log=[];ans=[];renderLog();$('ready').classList.remove('on');$('ready').innerHTML='';showWel()};
 $('copy').onclick=async()=>{
