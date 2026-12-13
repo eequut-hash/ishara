@@ -587,6 +587,8 @@ const AV=(()=>{
   return api;
 })();
 
+// BUILD changes with every release: QR links carry it so a scanning phone never opens an old cached copy
+const BUILD='2026-12-13c';
 let log=[],cur=null,scen=null,signs={},local=false,db=null,assets=null,stepN=0;
 
 // Home: the live steps in order (1 reception → 2 booth), then a quiet "coming soon" row
@@ -810,7 +812,7 @@ function show(id){SND.stop();
 }
 function back(){SND.stop();$('sumBox').hidden=true;$('sumBtn').setAttribute('aria-expanded','false');if(R.on){R.send({type:'wait',t:'شكراً! انتظر الأخصائي'});R.now(null)}$('pt').classList.remove('on');cur=null;AV.stop();window.scrollTo({top:0})}
 function handoff(sc){try{const {code,texts}=encodeSession(sc,ans);
-    const url=location.origin+location.pathname+'#c='+code+(texts.length?'&t='+b64u(JSON.stringify(texts)):'');
+    const url=location.origin+location.pathname+'?v='+BUILD+'#c='+code+(texts.length?'&t='+b64u(JSON.stringify(texts)):'');
     return `<span class="handoff"><span class="hqr">${qrSVG(url,190)}</span><span class="htx"><b>للأخصائي</b><span>امسح الـQR بكاميرا جوالك، أو اكتب الكود في «رفيق» على كمبيوتر العيادة.</span><code class="hcode" dir="ltr">${prettyCode(code)}</code><small class="hnote">الكود فيه الأجوبة بس، بدون اسم ولا رقم ملف.</small></span></span>`}catch(_){return ''}}
 function finish(msg,cont){push('✓ '+msg,'r');const hand=scen&&!cont?handoff(scen):'';$('ready').innerHTML=I('yes')+'<span style="flex:1">'+esc(msg)+(cont?'<span class="row" style="margin-top:8px">'+SC.filter(s=>!s.soon&&s.id!=='rec').map(s=>`<button class="btn" data-s="${s.id}">كمّل: ${s.t}</button>`).join('')+'</span>':'')+hand+'</span>';$('ready').classList.add('on');scen=null;back();
   // show the result (and «كمّل: داخل البوث») right away instead of leaving it below the fold
@@ -836,6 +838,10 @@ $('decF').onsubmit=e=>{e.preventDefault();if(openCode($('decI').value))$('decI')
 function fromHash(){if(!/^#c=/.test(location.hash))return;const h=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search);
   const P=new URLSearchParams(h);let tx=[];try{tx=P.get('t')?JSON.parse(ub64u(P.get('t'))):[]}catch(_){}openCode(P.get('c')||'',Array.isArray(tx)?tx.map(String):[])}
 fromHash();addEventListener('hashchange',fromHash);
+// A tab left open for hours keeps old code. When the page comes back into view and nothing is in progress, check for a newer release and reload.
+async function checkFresh(){try{if(document.hidden||scen||log.length)return;const t=await (await fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'})).text();
+  const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!scen&&!log.length&&sessionStorage.getItem('rafeeqGo')!==m[1]){sessionStorage.setItem('rafeeqGo',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(_){}}
+addEventListener('visibilitychange',checkFresh);setTimeout(checkFresh,1500);
 $('clear').onclick=()=>{log=[];ans=[];renderLog();$('ready').classList.remove('on');$('ready').innerHTML=''};
 $('copy').onclick=async()=>{
   const txt=log.map(l=>l.s).join('\n');
