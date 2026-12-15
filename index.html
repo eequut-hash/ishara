@@ -82,13 +82,13 @@ body.welon{overflow:hidden}
 .fbr{display:flex;flex-wrap:wrap;gap:8px}
 .fbr button{min-height:52px;padding:0 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px}
 .fbr button[aria-pressed=true]{border-color:var(--pri);background:var(--pri);color:#fff}
-.fbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.fbs button{padding:0;font-size:22px;font-weight:700}
+.fbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.fbs button{padding:0;font-size:22px;font-weight:600;direction:ltr;font-variant-numeric:tabular-nums}
 .fbl{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-top:4px}
 #fbT{width:100%;min-height:120px;border-radius:16px;border:2px solid var(--line);background:var(--card);padding:12px 14px;font-size:18px;font-family:inherit;color:var(--ink)}
 #fbT:focus{border-color:var(--pri);outline:0}
 .fbn{color:var(--mute);font-size:15px;margin:8px 0 0}
 .fbe{color:#A61B12;font-size:15px;min-height:1.2em;margin:8px 0 0}
-.fbb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;min-height:60px;border-radius:20px;border:2px dashed var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:700}
+.fbb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:28px;min-height:60px;border-radius:20px;border:2px dashed var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:700}
 .fbb svg{width:26px;height:26px;color:var(--pri)}
 .pick{display:grid;gap:12px}
 .pk{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:14px;text-align:start;border:2px solid var(--line);background:var(--bg);border-radius:20px;padding:16px;min-height:88px;color:var(--ink)}
@@ -268,7 +268,6 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
   <!-- live flows are rendered from SC (now: booth/PTA only; reception parked for a new idea) -->
   <section class="journey" id="start" aria-label="خطوات الزيارة"></section>
   <button class="btn g chg" id="chgM">تغيير نوع الزيارة</button>
-  <button class="fbb" id="fbOpen"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>رأيك يهمنا</button>
 
   <!-- two-phone session: kept for later (TWO_PHONE=false hides it) -->
   <section class="panel" id="rband" hidden>
@@ -310,6 +309,7 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
       <table class="vt"><tbody id="vrows"></tbody></table>
     </details>
   </section>
+  <button class="fbb" id="fbOpen"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>رأيك يهمنا</button>
 </main>
 <footer class="credit" dir="ltr" lang="en">Made by <b>Emad Alharbi</b> &amp; <b>Khalid Alqahtani</b><span>Audiology Interns</span></footer>
 
@@ -690,7 +690,7 @@ const AV=(()=>{
 })();
 
 // BUILD changes with every release: QR links carry it so a scanning phone never opens an old cached copy
-const BUILD='2026-12-15c';
+const BUILD='2026-12-15d';
 let log=[],cur=null,scen=null,signs={},local=false,db=null,assets=null,stepN=0;
 
 // Home: the live steps in order (1 reception → 2 booth), then a quiet "coming soon" row
@@ -969,7 +969,7 @@ addEventListener('visibilitychange',checkFresh);setTimeout(checkFresh,1500);
 const FB={url:'https://docs.google.com/forms/d/e/1FAIpQLSfS21z0RbyDJSMJbp_Cd7-Ajczperw6PNbgITLYsdIbuyITIg/formResponse',role:'entry.1290551568',rate:'entry.104313830',text:'entry.694337258',page:'entry.2014897590'};
 const fbS={role:'',rate:''};
 $('fbRole').innerHTML=['مريض','مرافق','أخصائي','متدرب','غير ذلك'].map(t=>`<button type="button" aria-pressed="false" data-v="${t}">${t}</button>`).join('');
-$('fbRate').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" aria-pressed="false" data-v="${n}" aria-label="${n} من 5">${'١٢٣٤٥'[n-1]}</button>`).join('');
+$('fbRate').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" aria-pressed="false" data-v="${n}" aria-label="${n} من 5">${n}</button>`).join('');
 const fbPick=(box,key)=>$(box).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;fbS[key]=fbS[key]===b.dataset.v?'':b.dataset.v;$(box).querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===fbS[key])))};
 fbPick('fbRole','role');fbPick('fbRate','rate');
 function fbShow(done){$('fbForm').hidden=done;$('fbDone').hidden=!done}
