@@ -78,6 +78,18 @@ body.welon{overflow:hidden}
 .wst svg{width:28px;height:28px;color:var(--pri);flex:none}
 .wok{width:100%;min-height:64px;font-size:24px;border-radius:20px}
 .welc[hidden]{display:none}
+.fbq{margin:16px 0 8px;font-size:19px;font-weight:700}
+.fbr{display:flex;flex-wrap:wrap;gap:8px}
+.fbr button{min-height:52px;padding:0 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px}
+.fbr button[aria-pressed=true]{border-color:var(--pri);background:var(--pri);color:#fff}
+.fbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.fbs button{padding:0;font-size:22px;font-weight:700}
+.fbl{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-top:4px}
+#fbT{width:100%;min-height:120px;border-radius:16px;border:2px solid var(--line);background:var(--card);padding:12px 14px;font-size:18px;font-family:inherit;color:var(--ink)}
+#fbT:focus{border-color:var(--pri);outline:0}
+.fbn{color:var(--mute);font-size:15px;margin:8px 0 0}
+.fbe{color:#A61B12;font-size:15px;min-height:1.2em;margin:8px 0 0}
+.fbb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;min-height:60px;border-radius:20px;border:2px dashed var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:700}
+.fbb svg{width:26px;height:26px;color:var(--pri)}
 .pick{display:grid;gap:12px}
 .pk{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:14px;text-align:start;border:2px solid var(--line);background:var(--bg);border-radius:20px;padding:16px;min-height:88px;color:var(--ink)}
 .pk:hover,.pk:focus-visible{border-color:var(--pri);outline:0}
@@ -223,6 +235,28 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
     <button class="wbk" id="welBk">رجوع</button>
   </div>
 </div>
+<div class="wel" id="fb" role="dialog" aria-modal="true" aria-labelledby="fbH" hidden>
+  <div class="welc" id="fbForm">
+    <div class="bub">
+      <h2 id="fbH">رأيك يهمنا</h2>
+      <p class="fbq">مين أنت؟</p>
+      <div class="fbr" id="fbRole"></div>
+      <p class="fbq">كيف كانت تجربتك مع رفيق؟</p>
+      <div class="fbr fbs" id="fbRate"></div>
+      <div class="fbl"><span>ما عجبتني</span><span>ممتازة</span></div>
+      <p class="fbq"><label for="fbT">وش عجبك؟ ووش نعدّل؟</label></p>
+      <textarea id="fbT" maxlength="1500" placeholder="اكتب رأيك هنا…"></textarea>
+      <p class="fbn">لا تكتب اسمك أو رقم ملفك أو أي معلومة طبية.</p>
+      <p class="fbe" id="fbE" role="alert"></p>
+    </div>
+    <button class="btn wok" id="fbSend">أرسل</button>
+    <button class="wbk" id="fbX">رجوع</button>
+  </div>
+  <div class="welc" id="fbDone" hidden>
+    <div class="bub"><h2>شكراً لك</h2><p style="font-size:20px;color:var(--ink)">وصلنا رأيك، وبنستفيد منه في تطوير رفيق.</p></div>
+    <button class="btn wok" id="fbOk">تمام</button>
+  </div>
+</div>
 <header class="top">
   <span class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5a1.5 1.5 0 0 1 3 0v8c0 4-3 8-7 8-3 0-4-2-6-5l-1-2a1.5 1.5 0 0 1 2.5-1.5L8 15"/></svg></span>
   <div class="brand"><b>رفيق</b><span>تواصل مع المرضى الصم في عيادة السمعيات</span></div>
@@ -234,6 +268,7 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
   <!-- live flows are rendered from SC (now: booth/PTA only; reception parked for a new idea) -->
   <section class="journey" id="start" aria-label="خطوات الزيارة"></section>
   <button class="btn g chg" id="chgM">تغيير نوع الزيارة</button>
+  <button class="fbb" id="fbOpen"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>رأيك يهمنا</button>
 
   <!-- two-phone session: kept for later (TWO_PHONE=false hides it) -->
   <section class="panel" id="rband" hidden>
@@ -655,7 +690,7 @@ const AV=(()=>{
 })();
 
 // BUILD changes with every release: QR links carry it so a scanning phone never opens an old cached copy
-const BUILD='2026-12-15b';
+const BUILD='2026-12-15c';
 let log=[],cur=null,scen=null,signs={},local=false,db=null,assets=null,stepN=0;
 
 // Home: the live steps in order (1 reception → 2 booth), then a quiet "coming soon" row
@@ -930,6 +965,22 @@ fromHash();addEventListener('hashchange',fromHash);
 async function checkFresh(){try{if(document.hidden||scen||log.length)return;const t=await (await fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!scen&&!log.length&&sessionStorage.getItem('rafeeqGo')!==m[1]){sessionStorage.setItem('rafeeqGo',m[1]);location.replace(location.pathname+'?'+(QM==='ha'?'m=ha&':'')+'v='+m[1])}}catch(_){}}
 addEventListener('visibilitychange',checkFresh);setTimeout(checkFresh,1500);
+// Feedback: our own form in the page; the answer is posted quietly to a Google Form, and Google files it in the «آراء رفيق» sheet.
+const FB={url:'https://docs.google.com/forms/d/e/1FAIpQLSfS21z0RbyDJSMJbp_Cd7-Ajczperw6PNbgITLYsdIbuyITIg/formResponse',role:'entry.1290551568',rate:'entry.104313830',text:'entry.694337258',page:'entry.2014897590'};
+const fbS={role:'',rate:''};
+$('fbRole').innerHTML=['مريض','مرافق','أخصائي','متدرب','غير ذلك'].map(t=>`<button type="button" aria-pressed="false" data-v="${t}">${t}</button>`).join('');
+$('fbRate').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" aria-pressed="false" data-v="${n}" aria-label="${n} من 5">${'١٢٣٤٥'[n-1]}</button>`).join('');
+const fbPick=(box,key)=>$(box).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;fbS[key]=fbS[key]===b.dataset.v?'':b.dataset.v;$(box).querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===fbS[key])))};
+fbPick('fbRole','role');fbPick('fbRate','rate');
+function fbShow(done){$('fbForm').hidden=done;$('fbDone').hidden=!done}
+function fbOpen(){fbS.role=fbS.rate='';$('fbT').value='';$('fbE').textContent='';document.querySelectorAll('#fb [aria-pressed]').forEach(x=>x.setAttribute('aria-pressed','false'));fbShow(false);$('fb').hidden=false;document.body.classList.add('welon')}
+function fbClose(){$('fb').hidden=true;document.body.classList.remove('welon')}
+$('fbOpen').onclick=fbOpen;$('fbX').onclick=fbClose;$('fbOk').onclick=fbClose;
+$('fbSend').onclick=async()=>{const t=$('fbT').value.trim();if(!fbS.rate&&!t){$('fbE').textContent='اختر تقييم أو اكتب رأيك.';return}
+  const b=$('fbSend');b.disabled=true;b.textContent='جاري الإرسال…';
+  try{await fetch(FB.url,{method:'POST',mode:'no-cors',body:new URLSearchParams({[FB.role]:fbS.role,[FB.rate]:fbS.rate,[FB.text]:t.slice(0,1500),[FB.page]:(MODE==='ha'?'برمجة سماعة':'تخطيط سمع')+' · '+BUILD})});fbShow(true)}
+  catch(_){$('fbE').textContent='ما قدرنا نرسل. تأكد من الإنترنت وجرّب مرة ثانية.'}
+  b.disabled=false;b.textContent='أرسل'};
 $('clear').onclick=()=>{log=[];ans=[];renderLog();$('ready').classList.remove('on');$('ready').innerHTML='';showWel()};
 $('copy').onclick=async()=>{
   const fl=flagList();const txt=log.map(l=>l.s).join('\n')+(fl.length?'\n\nRED FLAGS:\n'+fl.map(t=>'- '+t).join('\n'):'');
