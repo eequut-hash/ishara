@@ -77,6 +77,15 @@ body.welon{overflow:hidden}
 .wst .wn{width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:16px;flex:none}
 .wst svg{width:28px;height:28px;color:var(--pri);flex:none}
 .wok{width:100%;min-height:64px;font-size:24px;border-radius:20px}
+.welc[hidden]{display:none}
+.pick{display:grid;gap:12px}
+.pk{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:14px;text-align:start;border:2px solid var(--line);background:var(--bg);border-radius:20px;padding:16px;min-height:88px;color:var(--ink)}
+.pk:hover,.pk:focus-visible{border-color:var(--pri);outline:0}
+.pk svg{width:48px;height:48px;color:var(--pri)}.pk b{display:block;font-size:clamp(21px,5.4vw,25px)}.pk small{display:block;color:var(--mute);font-size:16px;font-weight:400;margin-top:2px}
+.wbk{background:none;border:0;color:var(--mute);font-size:17px;min-height:44px;text-decoration:underline}
+.chg{justify-self:start;margin-top:10px}
+.log li.rf{background:#FBE9E7;border:2px solid #C0392B;color:#5B1A12;margin-top:6px}.log li.rf>b{font-size:18px;color:#A61B12}.log li.rf>small{display:block;direction:rtl;text-align:left;font-weight:700;color:#A61B12}
+.log li.rf ul{margin:8px 0 0;padding-left:20px}.log li.rf ul li{background:none;padding:2px 0;color:#5B1A12;border-radius:0}
 .forstaff{margin:26px 0 10px;font-size:14px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:10px}.forstaff::after{content:"";flex:1;height:1px;background:var(--line)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
 @media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
@@ -195,14 +204,23 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
 <body>
 <!-- Welcome: the first thing a patient sees after scanning the clinic QR — a "person" explains in writing what will happen -->
 <div class="wel" id="wel" role="dialog" aria-modal="true" aria-labelledby="welT" hidden>
-  <div class="welc">
+  <div class="welc" id="welPick">
+    <div class="bub">
+      <h2>أهلاً فيك</h2>
+      <p>وش جاي تسوي اليوم؟</p>
+      <div class="pick" id="pick"></div>
+    </div>
+  </div>
+  <div class="welc" id="welInfo" hidden>
     <!-- character slot: the team will send their own character; put it here as <img class="welp" src="…" alt=""> -->
     <div class="bub">
-      <h2 id="welT">أهلاً فيك</h2>
+      <h2 id="welT"></h2>
+      <p>هذا اللي بنسويه معك:</p>
       <ol class="wst">
       </ol>
     </div>
     <button class="btn wok" id="welOk">فهمت</button>
+    <button class="wbk" id="welBk">رجوع</button>
   </div>
 </div>
 <header class="top">
@@ -215,6 +233,7 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
 
   <!-- live flows are rendered from SC (now: booth/PTA only; reception parked for a new idea) -->
   <section class="journey" id="start" aria-label="خطوات الزيارة"></section>
+  <button class="btn g chg" id="chgM">تغيير نوع الزيارة</button>
 
   <!-- two-phone session: kept for later (TWO_PHONE=false hides it) -->
   <section class="panel" id="rband" hidden>
@@ -234,7 +253,7 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
       <ul class="log" id="log"></ul>
       <p class="empty" id="logEmpty">ما فيه إجابات للحين. الملخص يبقى في هذي الصفحة بس، ويروح إذا سكّرتها.</p>
       <form class="dec" id="decF" autocomplete="off"><label for="decI">عندك كود من جهاز ثاني؟</label><span class="decr"><input id="decI" dir="ltr" placeholder="1P2C-…" autocapitalize="characters" spellcheck="false" inputmode="text"><button class="btn">افتح الملخص</button></span><small class="err" id="decE" role="alert"></small></form>
-      <div class="row"><button class="btn" id="copy">Copy for EMR · نسخ</button><button class="btn g" id="clear">جلسة جديدة</button></div>
+      <div class="row"><button class="btn" id="copy">Copy for EMR · نسخ</button><button class="btn g" id="clear">جلسة جديدة</button><a class="btn g" href="guide.html" target="_blank" rel="noopener">دليل الاستخدام</a></div>
     </section>
     <section class="panel">
       <h2>عبارات سريعة</h2>
@@ -260,7 +279,7 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
 <footer class="credit" dir="ltr" lang="en">Made by <b>Emad Alharbi</b> &amp; <b>Khalid Alqahtani</b><span>Audiology Interns</span></footer>
 
 <section id="pt" aria-live="polite">
-  <div class="ptbar"><span class="step" id="stepTxt"></span><div class="prog" aria-hidden="true"><i id="progI"></i></div><button class="x sumb" id="sumBtn" aria-expanded="false" aria-controls="sumBox">الملخص <b id="sumN">0</b></button><button class="x" id="wbtn">أبي أكتب ✎</button><button class="x" id="ptx">للأخصائي ✕</button></div>
+  <div class="ptbar"><button class="x" id="pback" hidden>→ رجوع</button><span class="step" id="stepTxt"></span><div class="prog" aria-hidden="true"><i id="progI"></i></div><button class="x sumb" id="sumBtn" aria-expanded="false" aria-controls="sumBox">الملخص <b id="sumN">0</b></button><button class="x" id="wbtn">أبي أكتب ✎</button><button class="x" id="ptx">للأخصائي ✕</button></div>
   <div class="sumbox" id="sumBox" hidden><div class="sumhd"><b>إجابات المريض</b><small>للأخصائي — تتحدّث مع كل جواب</small><button class="x" id="sumX" aria-label="سكّر الملخص">✕</button></div><ul class="log" id="sumList"></ul><p class="empty" id="sumEmpty">ما جاوب على شي للحين.</p></div>
   <div class="stage" id="stage"></div>
 </section>
@@ -323,8 +342,11 @@ const N_=[
 // PTA
 // PTA case history. The patient picks complaints in p3; ONLY the picked complaints get their own descriptive questions
 // (nothing is asked — or written in the summary — about a complaint the patient did not raise). All branches end at h4 → p6.
-{id:'p3',ic:'q',multi:1,after:'h4',t:'وش سبب الزيارة؟',sub:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',en:'Reason for visit',opts:[{t:'أحتاج تقرير أو تخطيط سمع',ic:'doc',en:'Report / audiogram',next:'h4'},{t:'ضعف بالسمع',ic:'ear',en:'Hearing loss',next:'w1'},{t:'فقدت سمعي فجأة',ic:'ear',en:'Sudden hearing loss',flag:1,next:'s1'},{t:'عندي طنين أو أسمع صوت في راسي',ic:'wave',en:'Tinnitus',next:'t1'},{t:'دوخة أو عدم اتزان',ic:'dizzy',en:'Dizziness / imbalance',flag:1,next:'d1'},{t:'ألم بالأذن',ic:'pain',en:'Ear pain',flag:1,next:'pn1'},{t:'إفرازات من الأذن',ic:'drop',en:'Ear discharge',flag:1,next:'dc1'},{t:'كتمة أو انسداد بالأذن',ic:'ear',en:'Blocked / full ear',next:'fu1'},{t:'تضايقني الأصوات العالية',ic:'wave',en:'Sound sensitivity (hyperacusis)',next:'hy1'},{t:'فحص قبل أو بعد عملية',ic:'clip',en:'Pre/post-op hearing test',next:'op1'},{t:'محوّل من دكتور',ic:'doc',en:'Referred by a doctor',next:'rf1'},{t:'فحص دوري',ic:'clip',en:'Routine check',next:'h4'},{t:'سبب ثاني',ic:'pen',en:'Other reason',next:'p3o'}]},
+{id:'p3',ic:'q',multi:1,after:'h4',t:'وش سبب الزيارة؟',sub:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',en:'Reason for visit',opts:[{t:'أحتاج تقرير أو تخطيط سمع',ic:'doc',en:'Report / audiogram',next:'rp1'},{t:'ضعف بالسمع',ic:'ear',en:'Hearing loss',next:'w1'},{t:'فقدت سمعي فجأة',ic:'ear',en:'Sudden hearing loss',flag:1,next:'s1'},{t:'عندي طنين أو أسمع صوت في راسي',ic:'wave',en:'Tinnitus',next:'t1'},{t:'دوخة أو عدم اتزان',ic:'dizzy',en:'Dizziness / imbalance',flag:1,next:'d1'},{t:'ألم بالأذن',ic:'pain',en:'Ear pain',flag:1,next:'pn1'},{t:'إفرازات من الأذن',ic:'drop',en:'Ear discharge',flag:1,next:'dc1'},{t:'كتمة أو انسداد بالأذن',ic:'ear',en:'Blocked / full ear',next:'fu1'},{t:'تضايقني الأصوات العالية',ic:'wave',en:'Sound sensitivity (hyperacusis)',next:'hy1'},{t:'فحص قبل أو بعد عملية',ic:'clip',en:'Pre/post-op hearing test',next:'op1'},{t:'محوّل من دكتور',ic:'doc',en:'Referred by a doctor',next:'rf1'},{t:'فحص دوري',ic:'clip',en:'Routine check',next:'h4'},{t:'سبب ثاني',ic:'pen',en:'Other reason',next:'p3o'}]},
 {id:'p3o',ic:'pen',t:'اكتب سبب زيارتك',sub:'بكلماتك، باختصار',en:'Reason (patient wrote)',input:{ph:'سبب الزيارة…',type:'text',next:'NEXTR'},opts:[{t:'تخطّي',ic:'go',en:'Other reason — not written',next:'NEXTR'}]},
+// report: which body is it for (many Deaf patients need it for social-development services)
+{id:'rp1',ic:'doc',t:'التقرير لأي جهة؟',en:'Report — for',opts:[{t:'التنمية الاجتماعية',s:'وزارة الموارد البشرية والتنمية الاجتماعية',ic:'doc',en:'Ministry of Human Resources & Social Development',next:'NEXTR'},{t:'وزارة التعليم',s:'المدرسة أو الجامعة',ic:'doc',en:'Ministry of Education (school / university)',next:'NEXTR'},{t:'جهة ثانية',ic:'pen',en:'Other body',nolog:1,next:'rp1o'},{t:'ما أحتاج تقرير، بس تخطيط سمع',ic:'ear',en:'No report — audiogram only',next:'NEXTR'}]},
+{id:'rp1o',ic:'pen',t:'اكتب اسم الجهة',sub:'مثلاً: جهة العمل أو التأمين',en:'Report — for (patient wrote)',input:{ph:'اسم الجهة…',type:'text',next:'NEXTR'},opts:[{t:'تخطّي',ic:'go',en:'Report — for: other body (not written)',next:'NEXTR'}]},
 // hearing loss → onset, ear, self-rated degree, hearing aid
 {id:'w1',ic:'clock',t:'متى بدأ ضعف السمع؟',en:'Hearing loss — onset',opts:[{t:'من قريب',ic:'clock',en:'Recent',next:'w2'},{t:'من كم شهر',ic:'clock',en:'Months',next:'w2'},{t:'من سنين',ic:'clock',en:'Years',next:'w2'},{t:'من الولادة أو من وأنا صغير',ic:'clock',en:'Since birth / childhood',next:'w2'}]},
 {id:'w2',ic:'ear',t:'بأي أذن؟',sub:'اللي تحس إنها أضعف',en:'Hearing loss — which ear',opts:EARS('w3')},
@@ -417,6 +439,8 @@ const N_=[
 {id:'k9',ic:'pen',t:'اكتب لي اللي تبيه',en:'Patient writes',write:1,quick:1}
 ];
 const M=Object.fromEntries(N_.map(n=>[n.id,n]));
+// v2 codes (before the report question, 2026-12-15): the report reason went straight on
+const M2=Object.assign({},M,{p3:{...M.p3,opts:M.p3.opts.map((o,i)=>i===0?{...o,next:'h4'}:o)}});
 // Handoff codes of version 1 (made 2026-12-12, before the complaint-specific questions) replay on the PTA questions as they were then.
 const M1=Object.assign({},M,Object.fromEntries([
 {id:'p3',ic:'q',multi:1,t:'وش سبب الزيارة؟',sub:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',en:'Reason for visit',opts:[{t:'أحتاج تقرير أو تخطيط سمع',ic:'doc',en:'Report / audiogram',next:'h1'},{t:'ضعف بالسمع',ic:'ear',en:'Hearing loss',next:'w1'},{t:'فقدت سمعي فجأة',ic:'ear',en:'Sudden hearing loss',flag:1,next:'s1'},{t:'عندي طنين أو أسمع صوت في راسي',ic:'wave',en:'Tinnitus',next:'t1'},{t:'دوخة أو عدم اتزان',ic:'dizzy',en:'Dizziness / imbalance',flag:1,next:'h1'},{t:'ألم بالأذن',ic:'pain',en:'Ear pain',flag:1,next:'h1'},{t:'إفرازات من الأذن',ic:'drop',en:'Ear discharge',flag:1,next:'h1'},{t:'كتمة أو انسداد بالأذن',ic:'ear',en:'Blocked / full ear',next:'h1'},{t:'تضايقني الأصوات العالية',ic:'wave',en:'Sound sensitivity (hyperacusis)',next:'h1'},{t:'فحص قبل أو بعد عملية',ic:'clip',en:'Pre/post-op hearing test',next:'op1'},{t:'محوّل من دكتور',ic:'doc',en:'Referred by a doctor',next:'h1'},{t:'فحص دوري',ic:'clip',en:'Routine check',next:'h1'},{t:'سبب ثاني',ic:'pen',en:'Other reason',next:'p3o'}]},
@@ -631,14 +655,15 @@ const AV=(()=>{
 })();
 
 // BUILD changes with every release: QR links carry it so a scanning phone never opens an old cached copy
-const BUILD='2026-12-13g';
+const BUILD='2026-12-15b';
 let log=[],cur=null,scen=null,signs={},local=false,db=null,assets=null,stepN=0;
 
 // Home: the live steps in order (1 reception → 2 booth), then a quiet "coming soon" row
 const NUM=['١','٢','٣','٤'];
-const MODE=new URLSearchParams(location.search).get('m')==='ha'?'ha':'pta';
-const LIVE=SC.filter(s=>!s.soon&&s.id===MODE);
-$('start').innerHTML=LIVE.map((s,i)=>`<button class="stp s-${s.id}" data-s="${s.id}">${s.k||s.draft?`<span class="row1"><span class="k">${s.k||''}</span>${s.draft?'<span class="soonb">مسودة للمراجعة</span>':''}</span>`:''}<span class="ic">${I(s.ic)}</span><b>${s.t} <span style="color:var(--mute);font-weight:400">· ${s.q}</span></b>${s.d?`<small>${s.d}</small>`:''}<span class="go">ابدأ ${I('go')}</span></button>`).join('');
+const QM=new URLSearchParams(location.search).get('m');let MODE=QM==='ha'?'ha':'pta';
+function renderStart(){const LIVE=SC.filter(s=>!s.soon&&s.id===MODE);
+$('start').innerHTML=LIVE.map((s,i)=>`<button class="stp s-${s.id}" data-s="${s.id}">${s.k||s.draft?`<span class="row1"><span class="k">${s.k||''}</span>${s.draft?'<span class="soonb">مسودة للمراجعة</span>':''}</span>`:''}<span class="ic">${I(s.ic)}</span><b>${s.t} <span style="color:var(--mute);font-weight:400">· ${s.q}</span></b>${s.d?`<small>${s.d}</small>`:''}<span class="go">ابدأ ${I('go')}</span></button>`).join('');}
+renderStart();
 $('scen').innerHTML=SC.filter(s=>s.soon).map(s=>`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I(s.ic)}</span><b>${s.t}</b><span class="soonb">قريباً</span></button>`).join('')
   +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('hand')}</span><b>لغة الإشارة السعودية</b><span class="soonb">قريباً</span></button>`
   +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('phone')}</span><b>جلسة بجوالين</b><span class="soonb">قريباً</span></button>`;
@@ -652,10 +677,12 @@ function logRow(l){const t=l.s,k=l.k||'';
   // value repeats the question ("Aural fullness — YES") → keep just "YES"
   let v=t.slice(i+2);const lab=t.slice(0,i).replace(/\?$/,'');if(i>0&&v.startsWith(lab+' — '))v=v.slice(lab.length+3);
   return i>0?`<li class="${k}"><b>${esc(t.slice(0,i+1))}</b><span class="v">${esc(v)}</span>${img}</li>`:`<li class="${k}">${esc(t)}${img}</li>`}
+function flagList(){return [...new Set(log.filter(l=>l.k==='f'&&!/^Patient wrote/.test(l.s)).map(l=>l.s))]}
+function flagsHTML(){const f=flagList();return f.length?`<li class="rf"><b>⚑ Red flags (${f.length}) — check before testing</b><small>علامات خطر — تحتاج انتباه قبل الاختبار</small><ul>${f.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></li>`:''}
 function renderLog(){
   // mirror into the specialist's summary box on the patient screen
-  const sl=$('sumList');if(sl){sl.innerHTML=log.map(logRow).join('');$('sumN').textContent=log.filter(l=>l.k!=='h').length;$('sumEmpty').style.display=log.length?'none':'';const bx=$('sumBox');bx.scrollTop=bx.scrollHeight}
-  $('log').innerHTML=log.map(logRow).join('');
+  const sl=$('sumList');if(sl){sl.innerHTML=log.map(logRow).join('')+flagsHTML();$('sumN').textContent=log.filter(l=>l.k!=='h').length;$('sumEmpty').style.display=log.length?'none':'';const bx=$('sumBox');bx.scrollTop=bx.scrollHeight}
+  $('log').innerHTML=log.map(logRow).join('')+flagsHTML();
   $('logEmpty').style.display=log.length?'none':'';
 }
 function push(s,k){log.push({s,k});renderLog()}
@@ -782,7 +809,7 @@ function encodeSession(sc,list,when=new Date()){
     else if('w' in a){st+=B32[MARK_WRITE];texts.push(String(a.w).slice(0,120))}
   }
   const slot=when.getHours()*4+Math.floor(when.getMinutes()/15);
-  const body='2'+B32[SC.indexOf(sc)]+B32[when.getDate()]+B32[slot>>5]+B32[slot&31]+st;
+  const body='3'+B32[SC.indexOf(sc)]+B32[when.getDate()]+B32[slot>>5]+B32[slot&31]+st;
   return {code:body+ck(body),texts};
 }
 const prettyCode=c=>c.match(/.{1,4}/g).join('-');
@@ -792,7 +819,7 @@ function decodeSession(raw,texts=[]){
   const c=cleanCode(raw);
   if(c.length<7||[...c].some(x=>bv(x)<0))return {err:'الكود ناقص أو فيه حروف غلط'};
   const body=c.slice(0,-1);if(ck(body)!==c.slice(-1))return {err:'الكود غلط. تأكد إنك كتبته صح'};
-  const ver=body[0];if(ver!=='1'&&ver!=='2')return {err:'هذا الكود من نسخة ثانية من رفيق'};const G=ver==='1'?M1:M,dflt=ver==='1'?'h1':'h4';
+  const ver=body[0];if(!'123'.includes(ver))return {err:'هذا الكود من نسخة ثانية من رفيق'};const G=ver==='1'?M1:ver==='2'?M2:M,dflt=ver==='1'?'h1':'h4';
   const sc=SC[bv(body[1])];if(!sc)return {err:'الكود غلط'};
   const day=bv(body[2]),slot=bv(body[3])*32+bv(body[4]),hh=String(Math.floor(slot/4)).padStart(2,'0'),mm=String(slot%4*15).padStart(2,'0');
   const lines=[{s:`— ${sc.en} —`,k:'h'},{s:`Recorded: day ${day}, ~${hh}:${mm} (from handoff code ${prettyCode(c)})`,k:''}];
@@ -819,16 +846,18 @@ function openCode(raw,texts){const r=decodeSession(raw,texts);if(r.err){$('decE'
   log=r.lines;ans=[];renderLog();$('decE').textContent='';
   $('ready').innerHTML=I('yes')+`<span style="flex:1">ملخص من الكود <bdi dir="ltr">${esc(prettyCode(r.code))}</bdi><small class="hnote">انسخه للنظام (Copy for EMR)، وبعدها «جلسة جديدة» يمسحه.</small></span>`;
   $('ready').classList.add('on');requestAnimationFrame(()=>$('ready').scrollIntoView({block:'start',behavior:'smooth'}));return true}
+let hist=[];const snap=()=>{if(cur&&scen)hist.push({id:cur.id,rq:rq.slice(),rqAfter,log:log.length,ans:ans.length,step:stepN})};
+function goBack(){const h=hist.pop();if(!h)return;log.length=h.log;ans.length=h.ans;rq=h.rq;rqAfter=h.rqAfter;stepN=h.step-1;renderLog();show(h.id)}
 let rq=[],rqAfter='h4';const nx=t=>t==='NEXTR'?(rq.length?rq.shift():rqAfter):t;
 const H={
-  opt(i){if(!cur||!cur.opts||!cur.opts[i])return;const o=cur.opts[i];if(scen)ans.push(i);
+  opt(i){if(!cur||!cur.opts||!cur.opts[i])return;const o=cur.opts[i];snap();if(scen)ans.push(i);
     if(!o.nolog)push(`${cur.en}: ${o.en}`,o.flag?'f':'');
     if(o.next==='END')finish(o.done,o.cont);else if(o.next==='BACK')back();else show(nx(o.next));},
   // several reasons at once: one summary line, then each chosen reason's questions in order, then the shared questions
-  multi(ix){if(!cur||!cur.multi)return;const os=ix.map(i=>cur.opts[i]).filter(Boolean);if(!os.length)return;if(scen)ans.push({m:ix.filter(i=>cur.opts[i])});
+  multi(ix){if(!cur||!cur.multi)return;const os=ix.map(i=>cur.opts[i]).filter(Boolean);if(!os.length)return;snap();if(scen)ans.push({m:ix.filter(i=>cur.opts[i])});
     push(`${cur.en}: ${os.map(o=>o.en).join(' + ')}`,os.some(o=>o.flag)?'f':'');
     rqAfter=cur.after||'h4';rq=[];os.forEach(o=>{if(o.next&&o.next!==rqAfter&&o.next!=='NEXTR'&&!rq.includes(o.next))rq.push(o.next)});show(nx('NEXTR'));},
-  input(v){if(!cur||!cur.input)return;if(scen)ans.push({t:String(v).slice(0,200)});push(`${cur.en}: ${String(v).slice(0,200)}`);const x=cur.input;if(x.next==='END')finish(x.done,x.cont);else show(nx(x.next));},
+  input(v){if(!cur||!cur.input)return;snap();if(scen)ans.push({t:String(v).slice(0,200)});push(`${cur.en}: ${String(v).slice(0,200)}`);const x=cur.input;if(x.next==='END')finish(x.done,x.cont);else show(nx(x.next));},
   write(v){if(v){push('Patient wrote: '+String(v).slice(0,1000),'f');if(scen)ans.push({w:String(v)})}if(resume){const r=resume;resume=null;stepN--;show(r)}else back();},
   photo(d){if(typeof d==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(d)&&d.length<3e6){log.push({s:'Appointment photo:',k:'h',img:d});renderLog()}}
 };
@@ -836,7 +865,7 @@ const H={
 function toEnd(id,seen=new Set()){const n=M[id];if(!n||seen.has(id))return 0;seen.add(id);let best=1;
   for(let t of (n.opts||[]).map(o=>o.next).concat(n.input?[n.input.next]:[])){if(t==='NEXTR')t=rq[0]||(n.multi&&n.after)||rqAfter;if(M[t])best=Math.max(best,1+toEnd(t,seen))}seen.delete(id);return best}
 function show(id){SND.stop();
-  const n=M[id];cur=n;stepN++;
+  const n=M[id];cur=n;stepN++;$('pback').hidden=!hist.length||id==='k9'||!scen;
   $('stepTxt').textContent=scen?`${scen.t} · خطوة ${stepN}`:'';
   const left=toEnd(id);$('progI').style.width=scen&&left?Math.round(100*stepN/(stepN-1+left))+'%':'0';
   const p=packet(id);
@@ -858,18 +887,19 @@ function back(){SND.stop();$('sumBox').hidden=true;$('sumBtn').setAttribute('ari
 function handoff(sc){try{const {code,texts}=encodeSession(sc,ans);
     const url=location.origin+location.pathname+'?v='+BUILD+'#c='+code+(texts.length?'&t='+b64u(JSON.stringify(texts)):'');
     return `<span class="handoff"><span class="hqr">${qrSVG(url,190)}</span><span class="htx"><b>للأخصائي</b><span>امسح الـQR بكاميرا جوالك، أو اكتب الكود في «رفيق» على كمبيوتر العيادة.</span><code class="hcode" dir="ltr">${prettyCode(code)}</code><small class="hnote">الكود فيه الأجوبة بس، بدون اسم ولا رقم ملف.</small></span></span>`}catch(_){return ''}}
-function finish(msg,cont){push('✓ '+msg,'r');const hand=scen&&!cont?handoff(scen):'';$('ready').innerHTML=I('yes')+'<span style="flex:1">'+esc(msg)+(cont?'<span class="row" style="margin-top:8px">'+SC.filter(s=>!s.soon&&s.id!=='rec').map(s=>`<button class="btn" data-s="${s.id}">كمّل: ${s.t}</button>`).join('')+'</span>':'')+hand+'</span>';$('ready').classList.add('on');scen=null;back();
+function finish(msg,cont){hist=[];push('✓ '+msg,'r');const hand=scen&&!cont?handoff(scen):'';$('ready').innerHTML=I('yes')+'<span style="flex:1">'+esc(msg)+(cont?'<span class="row" style="margin-top:8px">'+SC.filter(s=>!s.soon&&s.id!=='rec').map(s=>`<button class="btn" data-s="${s.id}">كمّل: ${s.t}</button>`).join('')+'</span>':'')+hand+'</span>';$('ready').classList.add('on');scen=null;back();
   // show the result (and «كمّل: داخل البوث») right away instead of leaving it below the fold
   requestAnimationFrame(()=>$('ready').scrollIntoView({block:'center',behavior:'smooth'}))}
 
 const startS=e=>{
   const b=e.target.closest('[data-s]');if(!b)return;
   const sc=SC.find(s=>s.id===b.dataset.s);if(!sc||sc.soon)return;
-  scen=sc;stepN=0;rq=[];rqAfter='h4';ans=[];$('ready').classList.remove('on');
+  scen=sc;stepN=0;rq=[];rqAfter='h4';ans=[];hist=[];$('ready').classList.remove('on');
   push(`— ${scen.en} —`,'h');show(scen.start);
 };
 $('scen').addEventListener('click',startS);$('start').addEventListener('click',startS);$('ready').addEventListener('click',startS);
 $('quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;scen=null;stepN=0;show(b.dataset.q)});
+$('pback').onclick=goBack;
 $('ptx').onclick=()=>{if(scen)push('(stopped by specialist)');scen=null;back()};
 const sumToggle=open=>{const b=$('sumBox');open=open===undefined?b.hidden:open;b.hidden=!open;$('sumBtn').setAttribute('aria-expanded',String(open));if(open)b.scrollTop=b.scrollHeight};
 $('sumBtn').onclick=()=>sumToggle();$('sumX').onclick=()=>sumToggle(false);
@@ -882,18 +912,27 @@ $('decF').onsubmit=e=>{e.preventDefault();if(openCode($('decI').value))$('decI')
 function fromHash(){if(!/^#c=/.test(location.hash))return;const h=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search);
   const P=new URLSearchParams(h);let tx=[];try{tx=P.get('t')?JSON.parse(ub64u(P.get('t'))):[]}catch(_){}openCode(P.get('c')||'',Array.isArray(tx)?tx.map(String):[])}
 const WEL={pta:[['q','نسألك عن سبب زيارتك وأذنك'],['hp','نشرح لك اختبار السمع']],ha:[['hp','نسألك عن سماعتك وكيف تجربتك معها'],['clip','نشرح لك برمجة السماعة']]};
-document.querySelector('#wel .wst').innerHTML=WEL[MODE].map(([ic,t],i)=>`<li><span class="wn">${NUM[i]}</span>${I(ic)}<span>${t}</span></li>`).join('');
-function showWel(){$('wel').hidden=false;document.body.classList.add('welon');setTimeout(()=>$('welOk').focus({preventScroll:true}),60)}
+const PICK=[['pta','ear','تخطيط سمع','فحص السمع'],['ha','hp','برمجة سماعة طبية','ضبط السماعة ومتابعتها']];
+$('pick').innerHTML=PICK.map(([m,ic,t,s])=>`<button class="pk" data-m="${m}">${I(ic)}<span><b>${t}</b><small>${s}</small></span></button>`).join('');
+function setMode(m){MODE=m;renderStart();const P=PICK.find(x=>x[0]===m);$('welT').textContent=P[2];
+  document.querySelector('#wel .wst').innerHTML=WEL[MODE].map(([ic,t],i)=>`<li><span class="wn">${NUM[i]}</span>${I(ic)}<span>${t}</span></li>`).join('')}
+function welView(info){$('welPick').hidden=info;$('welInfo').hidden=!info;setTimeout(()=>(info?$('welOk'):$('pick').querySelector('.pk')).focus({preventScroll:true}),60)}
+$('pick').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;setMode(b.dataset.m);welView(true)};
+$('welBk').onclick=()=>welView(false);
+$('chgM').onclick=()=>showWel(true);
+setMode(MODE);
+// one QR for everything: the patient first picks the visit type (an old ?m=ha QR skips the pick)
+function showWel(pick){$('wel').hidden=false;document.body.classList.add('welon');welView(!(pick||!QM))}
 $('welOk').onclick=()=>{$('wel').hidden=true;document.body.classList.remove('welon');scrollTo(0,0)};
 if(!/^#c=/.test(location.hash))showWel();
 fromHash();addEventListener('hashchange',fromHash);
 // A tab left open for hours keeps old code. When the page comes back into view and nothing is in progress, check for a newer release and reload.
 async function checkFresh(){try{if(document.hidden||scen||log.length)return;const t=await (await fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'})).text();
-  const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!scen&&!log.length&&sessionStorage.getItem('rafeeqGo')!==m[1]){sessionStorage.setItem('rafeeqGo',m[1]);location.replace(location.pathname+'?'+(MODE==='ha'?'m=ha&':'')+'v='+m[1])}}catch(_){}}
+  const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!scen&&!log.length&&sessionStorage.getItem('rafeeqGo')!==m[1]){sessionStorage.setItem('rafeeqGo',m[1]);location.replace(location.pathname+'?'+(QM==='ha'?'m=ha&':'')+'v='+m[1])}}catch(_){}}
 addEventListener('visibilitychange',checkFresh);setTimeout(checkFresh,1500);
 $('clear').onclick=()=>{log=[];ans=[];renderLog();$('ready').classList.remove('on');$('ready').innerHTML='';showWel()};
 $('copy').onclick=async()=>{
-  const txt=log.map(l=>l.s).join('\n');
+  const fl=flagList();const txt=log.map(l=>l.s).join('\n')+(fl.length?'\n\nRED FLAGS:\n'+fl.map(t=>'- '+t).join('\n'):'');
   try{await navigator.clipboard.writeText(txt);$('copy').textContent='انسخ ✓'}catch(_){$('copy').textContent='ما قدرت أنسخ'}
   setTimeout(()=>$('copy').textContent='Copy for EMR · نسخ',1800);
 };
