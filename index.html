@@ -690,7 +690,7 @@ const AV=(()=>{
 })();
 
 // BUILD changes with every release: QR links carry it so a scanning phone never opens an old cached copy
-const BUILD='2026-12-15d';
+const BUILD='2026-12-15e';
 let log=[],cur=null,scen=null,signs={},local=false,db=null,assets=null,stepN=0;
 
 // Home: the live steps in order (1 reception → 2 booth), then a quiet "coming soon" row
@@ -922,14 +922,14 @@ function back(){SND.stop();$('sumBox').hidden=true;$('sumBtn').setAttribute('ari
 function handoff(sc){try{const {code,texts}=encodeSession(sc,ans);
     const url=location.origin+location.pathname+'?v='+BUILD+'#c='+code+(texts.length?'&t='+b64u(JSON.stringify(texts)):'');
     return `<span class="handoff"><span class="hqr">${qrSVG(url,190)}</span><span class="htx"><b>للأخصائي</b><span>امسح الـQR بكاميرا جوالك، أو اكتب الكود في «رفيق» على كمبيوتر العيادة.</span><code class="hcode" dir="ltr">${prettyCode(code)}</code><small class="hnote">الكود فيه الأجوبة بس، بدون اسم ولا رقم ملف.</small></span></span>`}catch(_){return ''}}
-function finish(msg,cont){hist=[];push('✓ '+msg,'r');const hand=scen&&!cont?handoff(scen):'';$('ready').innerHTML=I('yes')+'<span style="flex:1">'+esc(msg)+(cont?'<span class="row" style="margin-top:8px">'+SC.filter(s=>!s.soon&&s.id!=='rec').map(s=>`<button class="btn" data-s="${s.id}">كمّل: ${s.t}</button>`).join('')+'</span>':'')+hand+'</span>';$('ready').classList.add('on');scen=null;back();
+function finish(msg,cont){hist=[];if(scen)usage('finish');push('✓ '+msg,'r');const hand=scen&&!cont?handoff(scen):'';$('ready').innerHTML=I('yes')+'<span style="flex:1">'+esc(msg)+(cont?'<span class="row" style="margin-top:8px">'+SC.filter(s=>!s.soon&&s.id!=='rec').map(s=>`<button class="btn" data-s="${s.id}">كمّل: ${s.t}</button>`).join('')+'</span>':'')+hand+'</span>';$('ready').classList.add('on');scen=null;back();
   // show the result (and «كمّل: داخل البوث») right away instead of leaving it below the fold
   requestAnimationFrame(()=>$('ready').scrollIntoView({block:'center',behavior:'smooth'}))}
 
 const startS=e=>{
   const b=e.target.closest('[data-s]');if(!b)return;
   const sc=SC.find(s=>s.id===b.dataset.s);if(!sc||sc.soon)return;
-  scen=sc;stepN=0;rq=[];rqAfter='h4';ans=[];hist=[];$('ready').classList.remove('on');
+  scen=sc;stepN=0;rq=[];rqAfter='h4';ans=[];hist=[];$('ready').classList.remove('on');SID=Math.random().toString(36).slice(2,8);usage('start');
   push(`— ${scen.en} —`,'h');show(scen.start);
 };
 $('scen').addEventListener('click',startS);$('start').addEventListener('click',startS);$('ready').addEventListener('click',startS);
@@ -966,6 +966,11 @@ async function checkFresh(){try{if(document.hidden||scen||log.length)return;cons
   const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!scen&&!log.length&&sessionStorage.getItem('rafeeqGo')!==m[1]){sessionStorage.setItem('rafeeqGo',m[1]);location.replace(location.pathname+'?'+(QM==='ha'?'m=ha&':'')+'v='+m[1])}}catch(_){}}
 addEventListener('visibilitychange',checkFresh);setTimeout(checkFresh,1500);
 // Feedback: our own form in the page; the answer is posted quietly to a Google Form, and Google files it in the «آراء رفيق» sheet.
+// Anonymous session counter for the control room: event, visit type, red-flag count, answers count. Never the answers.
+let SID='';
+const UL={url:'https://docs.google.com/forms/d/e/1FAIpQLScvgPiBOEHjKN21FVJtcTOGIVWUqNKZOYigot-xod-VU9aOyw/formResponse',ev:'entry.613034069',mode:'entry.989370330',flags:'entry.1934400048',build:'entry.1065692957',sid:'entry.962097736',steps:'entry.1571331218'};
+function usage(ev){if(/^(localhost|127\.)/.test(location.hostname)&&!/[?&]logtest/.test(location.search))return;
+  try{fetch(UL.url,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({[UL.ev]:ev,[UL.mode]:MODE,[UL.flags]:String(ev==='finish'?flagList().length:''),[UL.build]:BUILD,[UL.sid]:SID,[UL.steps]:String(ev==='finish'?ans.length:'')})}).catch(()=>{})}catch(_){}}
 const FB={url:'https://docs.google.com/forms/d/e/1FAIpQLSfS21z0RbyDJSMJbp_Cd7-Ajczperw6PNbgITLYsdIbuyITIg/formResponse',role:'entry.1290551568',rate:'entry.104313830',text:'entry.694337258',page:'entry.2014897590'};
 const fbS={role:'',rate:''};
 $('fbRole').innerHTML=['مريض','مرافق','أخصائي','متدرب','غير ذلك'].map(t=>`<button type="button" aria-pressed="false" data-v="${t}">${t}</button>`).join('');
