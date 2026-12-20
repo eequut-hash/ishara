@@ -320,7 +320,7 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
 </section>
 
 <!-- two-phone mode libraries (PeerJS, qrcodejs) are not loaded while TWO_PHONE=false; see versions/two-phones-2026-12-10.html -->
-<script src="clinician.js?v=1"></script>
+<script src="clinician.js?v=2"></script>
 <script>
 {
 const P={
@@ -691,7 +691,7 @@ const AV=(()=>{
 })();
 
 // BUILD changes with every release: QR links carry it so a scanning phone never opens an old cached copy
-const BUILD='2026-12-20k';
+const BUILD='2026-12-20m';
 let log=[],cur=null,scen=null,signs={},local=false,db=null,assets=null,stepN=0;
 
 // Home: the live steps in order (1 reception → 2 booth), then a quiet "coming soon" row
@@ -931,7 +931,7 @@ const startS=e=>{
   const b=e.target.closest('[data-s]');if(!b)return;
   const sc=SC.find(s=>s.id===b.dataset.s);if(!sc||sc.soon)return;
   scen=sc;stepN=0;rq=[];rqAfter='h4';ans=[];hist=[];$('ready').classList.remove('on');SID=Math.random().toString(36).slice(2,8);usage('start');
-  push(`— ${scen.en} —`,'h');RFQ.askFile((f,a)=>{push('File number: '+f);push('Age: '+a);show(scen.start)});
+  push(`— ${scen.en} —`,'h');RFQ.askFile((f,a)=>{push('File number: '+f);show(scen.start)});
 };
 $('scen').addEventListener('click',startS);$('start').addEventListener('click',startS);$('ready').addEventListener('click',startS);
 $('quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;scen=null;stepN=0;show(b.dataset.q)});
