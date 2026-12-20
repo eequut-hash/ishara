@@ -4,455 +4,1105 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>رفيق — تواصل مع المريض</title>
-<meta name="claude:search" content="محاكاة لأداة رفيق للتواصل مع المرضى في عيادة السمعيات. المريض يدخل رقم ملفه ويجاوب على أسئلة الزيارة بأزرار مصوّرة، وفي النهاية يظهر رقم الملف كرمز QR. الأخصائي يدخل بكلمة مرور، ويفتح الزيارة، ويدخل قيم الأوديوقرام ليكتب سطر PTA والتقرير. Clinic intake and audiology report prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#F2F5F4">
 <style>
-:root{color-scheme:light;--bg:#F2F5F4;--card:#FCFDFD;--ink:#1D2B33;--mute:#56656C;--line:#DCE4E5;--pri:#2D5F74;--pri-d:#1E4152;--pri2:#E2ECEF;--acc:#C88A7E;--acc-d:#94493F;--acc2:#F5E6E2;--moss-d:#476554;--moss2:#E3EDE7;--sh:0 1px 2px rgba(29,43,51,.06),0 10px 28px -14px rgba(29,43,51,.22);--r:22px}
+/* VOICE: a kind clinic helper — calm, warm, unmistakable for a Deaf patient.
+   LOOK: calm & easy on the eyes — soft grey-green ground (no pure white glare), slate ink instead of pure black
+         (text contrast stays ≥ 7:1, WCAG AAA), muted blue-teal for action, sage for yes/progress, soft clay for flags.
+         Low-saturation cool hues (blue/green) are the ones studies tie to lower arousal; red is kept for real flags only.
+   TYPE: Apple system Arabic (SF Arabic) on iPhone/Mac, IBM Plex Sans Arabic elsewhere. */
+:root{color-scheme:light;
+  --bg:#F2F5F4;--card:#FCFDFD;--ink:#1D2B33;--mute:#56656C;--line:#DCE4E5;
+  --pri:#2D5F74;--pri-d:#1E4152;--pri2:#E2ECEF;
+  --acc:#C88A7E;--acc-d:#94493F;--acc2:#F5E6E2;--moss:#7C9E8A;--moss-d:#476554;--moss2:#E3EDE7;
+  --ok:#476554;--ok2:#E3EDE7;--no:#A9544A;--no2:#F5E6E2;
+  --sum:#EDF1F4;--navy:#1E3350;
+  --sh:0 1px 2px rgba(29,43,51,.06),0 10px 28px -14px rgba(29,43,51,.22);--r:22px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"SF Arabic","IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;overflow-x:clip}
-button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"SF Arabic","SF Pro Text","IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;overflow-x:clip;position:relative}
+body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(10px)}
+body::before{width:62vmax;height:62vmax;top:-26vmax;inset-inline-start:-18vmax;background:radial-gradient(closest-side,#DDE8E2,transparent)}
+body::after{width:48vmax;height:48vmax;bottom:-22vmax;inset-inline-end:-16vmax;background:radial-gradient(closest-side,#E3EAF0,transparent)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.en{direction:ltr;unicode-bidi:isolate}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;gap:12px;padding:18px max(5vw,18px) 6px;max-width:1180px;margin:auto}
+.logo{width:50px;height:50px;border-radius:17px;background:linear-gradient(140deg,var(--pri),var(--pri-d));color:#fff;display:grid;place-items:center;font-size:30px;box-shadow:0 10px 20px -10px var(--pri)}
+.brand b{display:block;font-size:24px;line-height:1.1;font-weight:700}
+.brand span{font-size:13px;color:var(--mute)}
+.pill{margin-inline-start:auto;font-size:12px;font-weight:600;color:var(--acc-d);background:var(--acc2);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.top{flex-wrap:wrap}.brand{flex:1}
+@media(max-width:520px){.brand{flex:1 1 calc(100% - 64px)}.pill{order:3;margin-inline-start:62px;margin-top:-4px}}
+
+/* ---------- home ---------- */
+.wrap{max-width:1180px;margin:auto;padding:6px max(5vw,18px) 48px;display:grid;gap:24px}
+.hero h1{font-size:clamp(26px,4vw,38px);margin:10px 0 4px;line-height:1.3;font-weight:700}
+.hero p{margin:0;color:var(--mute);font-size:16px}
+.journey{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:stretch}
+.journey .arrow{align-self:center;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--pri);font-size:24px;box-shadow:var(--sh)}
+.journey{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))!important}
+.stp.s-ha{--tint:var(--moss2);--deep:var(--moss-d)}.stp.s-ci{--tint:var(--acc2);--deep:var(--acc-d)}
+.credit{text-align:center;color:var(--mute);font-size:14px;padding:26px 16px 34px;line-height:1.8}.credit b{color:var(--ink);font-weight:700}.credit span{display:block;font-size:12.5px;letter-spacing:.04em;color:var(--moss-d)}
+@media(max-width:760px){.journey{grid-template-columns:minmax(0,1fr)}.journey .arrow{justify-self:center;transform:rotate(-90deg)}}
+.stp{position:relative;border:0;text-align:start;border-radius:28px;padding:24px;display:grid;gap:12px;background:var(--card);box-shadow:var(--sh);transition:transform .18s,box-shadow .18s;overflow:hidden}
+.stp:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(29,43,51,.07),0 18px 36px -16px rgba(29,43,51,.34)}
+.stp::after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:var(--tint);opacity:.7}
+.stp .row1{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.stp .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;background:var(--tint);color:var(--deep)}
+.stp .k{font-size:13px;font-weight:600;color:var(--deep);letter-spacing:.02em}
+.stp .ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:36px;background:var(--tint);color:var(--deep);position:relative;z-index:1}
+.stp b{font-size:clamp(24px,3vw,30px);line-height:1.2;position:relative;z-index:1}
+.stp small{font-size:15px;color:var(--mute);position:relative;z-index:1}
+.stp .go{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#fff;background:var(--deep);border-radius:14px;padding:11px 18px;width:max-content;margin-top:4px;position:relative;z-index:1}
+.stp.s-rec{--tint:var(--acc2);--deep:var(--acc-d)}
+.stp.s-pta{--tint:var(--pri2);--deep:var(--pri-d)}
+
+.wel{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;padding:24px 18px;overflow:auto}
+.wel[hidden]{display:none}
+body.welon{overflow:hidden}
+.welc{max-width:500px;width:100%;display:grid;gap:18px;justify-items:center}
+.welp{width:150px;height:150px;object-fit:contain}
+.bub{position:relative;background:var(--card);border-radius:26px;padding:22px 22px 20px;box-shadow:var(--sh);width:100%}
+.bub h2{margin:0 0 14px;font-size:30px}
+.bub p{margin:0 0 14px;color:var(--mute);font-size:18px}
+.wst{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.wst li{display:flex;align-items:center;gap:12px;font-size:clamp(18px,4.6vw,21px);font-weight:600;background:var(--bg);border-radius:16px;padding:12px 14px}
+.wst .wn{width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:16px;flex:none}
+.wst svg{width:28px;height:28px;color:var(--pri);flex:none}
+.wok{width:100%;min-height:64px;font-size:24px;border-radius:20px}
+.welc[hidden]{display:none}
+.fbq{margin:16px 0 8px;font-size:19px;font-weight:700}
+.fbr{display:flex;flex-wrap:wrap;gap:8px}
+.fbr button{min-height:52px;padding:0 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px}
+.fbr button[aria-pressed=true]{border-color:var(--pri);background:var(--pri);color:#fff}
+.fbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.fbs button{padding:0;font-size:22px;font-weight:600;direction:ltr;font-variant-numeric:tabular-nums}
+.fbl{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-top:4px}
+#fbT{width:100%;min-height:120px;border-radius:16px;border:2px solid var(--line);background:var(--card);padding:12px 14px;font-size:18px;font-family:inherit;color:var(--ink)}
+#fbT:focus{border-color:var(--pri);outline:0}
+.fbn{color:var(--mute);font-size:15px;margin:8px 0 0}
+.fbe{color:#A61B12;font-size:15px;min-height:1.2em;margin:8px 0 0}
+.fbb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:28px;min-height:60px;border-radius:20px;border:2px dashed var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:700}
+.fbb svg{width:26px;height:26px;color:var(--pri)}
+.pick{display:grid;gap:12px}
+.pk{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:14px;text-align:start;border:2px solid var(--line);background:var(--bg);border-radius:20px;padding:16px;min-height:88px;color:var(--ink)}
+.pk:hover,.pk:focus-visible{border-color:var(--pri);outline:0}
+.pk svg{width:48px;height:48px;color:var(--pri)}.pk b{display:block;font-size:clamp(21px,5.4vw,25px)}.pk small{display:block;color:var(--mute);font-size:16px;font-weight:400;margin-top:2px}
+.wbk{background:none;border:0;color:var(--mute);font-size:17px;min-height:44px;text-decoration:underline}
+.chg{justify-self:start;margin-top:10px}
+.log li.rf{background:#FBE9E7;border:2px solid #C0392B;color:#5B1A12;margin-top:6px}.log li.rf>b{font-size:18px;color:#A61B12}.log li.rf>small{display:block;direction:rtl;text-align:left;font-weight:700;color:#A61B12}
+.log li.rf ul{margin:8px 0 0;padding-left:20px}.log li.rf ul li{background:none;padding:2px 0;color:#5B1A12;border-radius:0}
+.forstaff{margin:26px 0 10px;font-size:14px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:10px}.forstaff::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+h2{font-size:19px;margin:0 0 12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-weight:700}
+h2 small{font-weight:400;color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;background:var(--pri2);color:var(--pri-d);border-radius:999px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:400;transition:background .15s}
+.chip:hover{background:#D3E2E7}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.empty{color:var(--mute);font-size:15px;margin:0}
+.sumtab{display:inline-flex;align-items:baseline;gap:10px;background:var(--navy);color:#fff;border-radius:14px 14px 14px 4px;padding:8px 16px;font-size:19px;direction:ltr}.sumtab small{color:#C9D6E3;font-weight:400;font-size:13px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15.5px;direction:ltr;text-align:left;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
+.log li{unicode-bidi:plaintext;padding:10px 14px;border-radius:12px;background:var(--sum);color:var(--navy);line-height:1.45}
+.log li b{display:block;font-weight:700;font-size:15.5px}.log li .v{display:block;color:#2E3D4F}
+.log li.h{background:transparent;padding:6px 2px 10px;display:flex;align-items:center;gap:14px;border-bottom:1.5px solid var(--line);border-radius:0;margin-bottom:2px}
+.log li.h .hic{width:42px;height:42px;flex:none;color:var(--navy)}.log li.h .hic svg{width:100%;height:100%}
+.log li.h .ht{border-inline-start:2px solid var(--navy);padding-inline-start:14px}.log li.h b{font-size:24px;line-height:1.1;font-weight:800}.log li.h small{display:block;font-size:15px;color:#3C4C60}
+.log li.f{background:var(--acc2);border-left:4px solid var(--acc)}.log li.f .v{color:var(--acc-d);font-weight:700}
+.log li.r{background:#DCE6F2;display:flex;align-items:center;gap:16px;padding:14px 18px}.log li.r .ck{width:40px;height:40px;flex:none;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center}.log li.r .ck svg{width:22px;height:22px}
+.log li.r .rt{border-inline-start:2px solid var(--navy);padding-inline-start:14px}.log li.r b{font-size:18px}.log li.r .ar{display:block;direction:rtl;text-align:left;font-weight:700;font-size:17px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{border:0;border-radius:14px;padding:10px 18px;min-height:46px;background:var(--pri);color:#fff;font-weight:600;transition:background .15s}
+.btn:hover{background:var(--pri-d)}
+.btn.g{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.ready{display:none;margin-bottom:14px;padding:16px 18px;border-radius:18px;background:var(--ok2);color:var(--ok);font-size:18px;font-weight:700;align-items:flex-start;gap:12px}
+.ready.on{display:flex}
+.handoff{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;padding:14px;background:var(--card);border-radius:16px;color:var(--ink);font-weight:400}
+.hqr{flex:none;background:#fff;border-radius:12px;padding:6px;line-height:0;box-shadow:0 0 0 1px var(--line)}.hqr svg{width:190px;height:190px}
+.htx{flex:1 1 200px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-size:15px}.htx b{font-size:17px}
+.hcode{font:700 clamp(22px,3vw,28px)/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;color:var(--navy);background:var(--sum);border-radius:10px;padding:8px 12px;justify-self:start;max-width:100%;overflow-wrap:anywhere;word-break:break-all}
+@media(max-width:520px){.hcode{font-size:19px}.handoff{justify-content:center}.hqr svg{width:200px;height:200px}}
+.hnote{display:block;color:var(--mute);font-size:13px;font-weight:400;margin-top:4px}
+.dec{display:grid;gap:6px;margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line)}.dec label{font-weight:600;font-size:15px}
+.decr{display:flex;gap:8px;flex-wrap:wrap}.decr input{flex:1 1 180px;font:600 18px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;text-transform:uppercase;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.decr input:focus{outline:none;border-color:var(--pri)}.dec .err{color:var(--no);font-weight:600;min-height:1em}
+.ready>svg{font-size:28px;margin-top:2px}
+.soonrow{display:flex;flex-wrap:wrap;gap:10px}
+.sc.soon{display:inline-flex;align-items:center;gap:10px;border:1.5px dashed #C9D3D6;background:rgba(252,253,253,.6);border-radius:16px;padding:10px 14px;color:var(--mute);cursor:not-allowed;text-align:start}
+.sc.soon .ic{font-size:22px;color:var(--moss)}
+.sc.soon b{font-weight:400;font-size:15px;color:var(--ink)}
+.soonb{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--acc2);color:var(--acc-d);margin-inline-start:6px;vertical-align:middle}
+
+/* ---------- patient card ---------- */
+#pt{position:fixed;inset:0;background:linear-gradient(180deg,#E8EEEF 0%,#F2F5F4 100%);display:none;flex-direction:column;z-index:5;overflow:auto}
+#pt.on{display:flex}
+.ptbar{display:flex;align-items:center;gap:10px;padding:12px max(3vw,14px);flex-wrap:wrap}
+.prog{flex:1 1 140px;height:10px;background:#DCE4E5;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(270deg,var(--pri),var(--moss));border-radius:99px;transition:width .45s ease}
+.step{font-size:13px;color:var(--mute);background:rgba(252,253,253,.85);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.ptbar .x{background:#fff;border:1px solid var(--line);border-radius:14px;min-height:44px;padding:0 14px;color:var(--mute);font-size:14px;font-weight:400}
+.ptbar .x:hover{color:var(--ink)}
+.stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(16px,3vw,36px);padding:8px max(4vw,16px) 32px;align-items:center;max-width:1300px;width:100%;margin:auto}
+.stage.nov{grid-template-columns:minmax(0,1fr);max-width:880px}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+.q{display:grid;gap:18px;justify-items:start;width:100%}
+.pict{width:clamp(84px,12vw,108px);height:clamp(84px,12vw,108px);border-radius:50%;background:var(--card);color:var(--pri);display:grid;place-items:center;font-size:clamp(44px,6vw,58px);box-shadow:0 0 0 10px rgba(45,95,116,.12),var(--sh);margin:10px 10px 4px}
+.q h3{font-size:clamp(28px,4.6vw,46px);line-height:1.3;margin:4px 0 0;text-wrap:balance;font-weight:700}
+.q .sub{font-size:clamp(18px,2vw,22px);color:var(--mute);margin:-6px 0 0}
+.q ol{margin:0;padding-inline-start:1.2em;font-size:clamp(19px,2.2vw,24px);display:grid;gap:6px}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;width:100%}
+.a{border:2px solid transparent;background:var(--card);border-radius:22px;min-height:88px;padding:14px 16px;display:flex;align-items:center;gap:14px;font-size:clamp(20px,2.4vw,25px);font-weight:600;text-align:start;box-shadow:var(--sh);transition:transform .12s,border-color .12s,background .12s}
+.a>svg{width:48px;height:48px;padding:10px;border-radius:15px;color:var(--pri);background:var(--pri2)}
+.a:hover,.a:focus-visible{border-color:var(--pri);transform:translateY(-2px)}
+.a:active{transform:scale(.98)}
+.a .os.os{display:block;font-size:.72em;font-weight:500;color:var(--mute);margin-top:3px;line-height:1.35}.a.pri .os{color:rgba(255,255,255,.8)}
+.a.y>svg{color:var(--ok);background:var(--ok2)}.a.y:hover{border-color:var(--ok)}
+.a.n>svg{color:var(--no);background:var(--no2)}.a.n:hover{border-color:var(--no)}
+.a.pri{background:var(--pri);color:#fff}.a.pri>svg{color:#fff;background:rgba(255,255,255,.2)}.a.pri:hover{background:var(--pri-d);border-color:transparent}
+.ans.many{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.ans.many .a{min-height:66px;padding:10px 12px;gap:10px;font-size:clamp(17px,2vw,21px)}.ans.many .a>svg{width:38px;height:38px;padding:8px;border-radius:12px}
+@media(max-width:520px){.ans.many{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ans.many .a{min-height:60px;padding:10px 12px;font-size:16.5px;line-height:1.35;border-radius:18px}.ans.many .a>svg{display:none}}
+.a .nb{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:14px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800;font-family:system-ui,sans-serif;direction:ltr}
+.a.lv{min-height:62px}.a[aria-pressed=true] .nb{background:var(--pri)}
+@media(max-width:520px){.a .nb{min-width:38px;height:38px;font-size:21px;border-radius:12px}.ans.numd{grid-template-columns:minmax(0,1fr)!important}.ans.numd .a{min-height:58px;font-size:18px}.ans.numd .ck{display:none}}
+.a .ck{margin-inline-start:auto;flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #C9D3D6;display:grid;place-items:center;color:transparent;transition:.15s}
+.a .ck svg{width:16px;height:16px;stroke-width:3}
+.a[aria-pressed=true]{border-color:var(--pri);background:var(--pri2)}.a[aria-pressed=true] .ck{background:var(--pri);border-color:var(--pri);color:#fff}
+.mnext{position:sticky;bottom:12px;width:100%;justify-content:center;z-index:2;margin-top:12px}.mnext:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.aw{display:flex;gap:8px;align-items:stretch}.aw .a{flex:1}
+.snd{flex:none;width:78px;border-radius:22px;border:0;background:var(--moss2);color:var(--moss-d);display:grid;place-items:center;font-size:26px;box-shadow:var(--sh);transition:background .15s}
+.snd:hover{background:#DDE8E2}.snd.on{background:var(--moss);color:#fff}
+.wr{width:100%;display:grid;gap:12px}
+.wr input.big{width:100%;min-height:72px;border-radius:20px;border:2px solid var(--line);background:var(--card);padding:12px 18px;font-size:28px}
+.wr textarea{width:100%;min-height:170px;border-radius:20px;border:2px solid var(--line);background:var(--card);padding:16px;font-size:24px}
+.wr input.big:focus,.wr textarea:focus{border-color:var(--pri);outline:0}
+.sumb b{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:var(--pri);color:#fff;font-size:13px;margin-inline-start:4px;padding:0 6px}
+.sumb[aria-expanded=true]{background:var(--pri2);color:var(--pri-d);border-color:var(--pri)}
+.sumbox{margin:0 max(3vw,14px) 8px;background:var(--card);border:1.5px solid var(--pri2);border-radius:18px;padding:12px 14px;box-shadow:var(--sh);max-height:42vh;overflow:auto}
+.sumhd{display:flex;align-items:center;gap:8px;margin-bottom:8px;position:sticky;top:-12px;background:var(--card);padding:4px 0}.sumhd small{color:var(--mute);font-size:12px;flex:1}.sumhd .x{min-height:36px;padding:0 10px}
+.waitc{display:grid;place-items:center;text-align:center;gap:14px;min-height:60vh;width:100%}
+.waitc h3{font-size:clamp(26px,4vw,40px);margin:0}
+@media(prefers-reduced-motion:no-preference){.q,.vid{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(10px)}}}
+
+/* ---------- kept for later: sign-language media (TEXT_ONLY) and two-phone mode (TWO_PHONE) ---------- */
+.vid{background:#0c1220;border-radius:22px;aspect-ratio:4/3;overflow:hidden;position:relative;box-shadow:var(--sh)}
+.vid video{width:100%;height:100%;object-fit:contain;display:block}
+.vid.av{aspect-ratio:24/25;background:radial-gradient(110% 80% at 50% 25%,#fff,#e4ebf7)}.vid.av>svg{width:100%;height:100%;display:block}
+.vid .lb{position:absolute;bottom:12px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:#fff;color:var(--ink);border-radius:14px;padding:6px 16px;font-size:clamp(20px,2.6vw,28px);font-weight:700}
+.vid .sp,.vid .rp{position:absolute;bottom:10px;background:#fffd;color:var(--ink);border:0;border-radius:999px;min-height:44px;padding:0 14px;display:flex;gap:6px;align-items:center}
+.vid .sp{inset-inline-end:10px}.vid .rp{inset-inline-start:10px}
+.os{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;color:var(--mute)}.os a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--pri2);color:var(--ink);text-decoration:none}
+.rm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+#qr{background:#fff;padding:10px;border-radius:14px;width:max-content}#qr:empty{display:none}
+.code{font-size:40px;font-weight:700;letter-spacing:.15em;direction:ltr;color:var(--pri)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#aab;margin-inline-end:6px}.dot.ok{background:var(--ok)}.dot.wait{background:var(--acc)}
+.rq{margin-top:12px;padding:14px;border-radius:14px;background:var(--bg);border:1px dashed var(--line)}
+.join{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.join input{width:140px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:20px;direction:ltr;text-align:center}
+body.patient .top,body.patient .wrap{display:none}body.patient #ptx{display:none}
+.vt{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}.vt td{padding:8px 6px;border-top:1px solid var(--line)}
+.up{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}.up input{display:none}
+.has{color:var(--ok)}.no{color:var(--mute)}
+details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;display:flex;align-items:center}
 </style>
 </head>
 <body>
-<style>
-.top{display:flex;align-items:center;gap:12px;padding:18px max(5vw,18px) 6px;max-width:980px;margin:auto;flex-wrap:wrap}
-.logo{width:50px;height:50px;border-radius:17px;background:linear-gradient(140deg,var(--pri),var(--pri-d));color:#fff;display:grid;place-items:center;font-size:28px;box-shadow:0 10px 20px -10px var(--pri)}
-.brand{flex:1}.brand b{display:block;font-size:24px;line-height:1.1}.brand span{font-size:13px;color:var(--mute)}
-.pill{font-size:12px;font-weight:600;color:var(--acc-d);background:var(--acc2);border-radius:999px;padding:5px 12px}
-.chip{font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px}
-main{max-width:980px;margin:auto;padding:10px max(5vw,18px) 120px}
-.mid{max-width:460px;margin:8vh auto 0}
-.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:22px;display:flex;flex-direction:column;gap:14px}
-h1{font-size:clamp(28px,5vw,40px);line-height:1.2;margin:0}h2{font-size:22px;margin:0;line-height:1.3}
-.sub{color:var(--mute);margin:0;font-size:15px}
-.pick{display:flex;align-items:center;gap:14px;text-align:start;border:1px solid var(--line);background:#F3F5F5;border-radius:16px;padding:16px;min-height:72px}
-.pick svg{font-size:30px;color:var(--pri)}.pick b{display:block;font-size:20px}.pick small{color:var(--mute)}
-.ol{display:flex;align-items:center;gap:12px;background:#F3F5F5;border-radius:14px;padding:12px 14px;font-weight:600}
-.ol .n{width:24px;height:24px;border-radius:50%;background:var(--pri);color:#fff;font-size:13px;display:grid;place-items:center;flex:none}
-.btn{min-height:54px;border:0;border-radius:16px;background:var(--pri);color:#fff;font-weight:700;font-size:18px;padding:10px 22px;box-shadow:0 10px 20px -12px var(--pri)}
-.btn:disabled{opacity:.4}
-.btn.ghost{background:var(--card);color:var(--pri);border:1.5px solid var(--line);box-shadow:none}
-.btn.sm{min-height:44px;font-size:15px;padding:6px 14px}
-.link{background:none;border:0;color:var(--mute);min-height:44px;font-size:14px;text-decoration:underline}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>.btn{flex:1 1 150px}
-</style>
+<!-- Welcome: the first thing a patient sees after scanning the clinic QR — a "person" explains in writing what will happen -->
+<div class="wel" id="wel" role="dialog" aria-modal="true" aria-labelledby="welT" hidden>
+  <div class="welc" id="welPick">
+    <div class="bub">
+      <h2>أهلاً فيك</h2>
+      <p>وش جاي تسوي اليوم؟</p>
+      <div class="pick" id="pick"></div>
+    </div>
+  </div>
+  <div class="welc" id="welInfo" hidden>
+    <!-- character slot: the team will send their own character; put it here as <img class="welp" src="…" alt=""> -->
+    <div class="bub">
+      <h2 id="welT"></h2>
+      <p>هذا اللي بنسويه معك:</p>
+      <ol class="wst">
+      </ol>
+    </div>
+    <button class="btn wok" id="welOk">فهمت</button>
+    <button class="wbk" id="welBk">رجوع</button>
+  </div>
+</div>
+<div class="wel" id="fb" role="dialog" aria-modal="true" aria-labelledby="fbH" hidden>
+  <div class="welc" id="fbForm">
+    <div class="bub">
+      <h2 id="fbH">رأيك يهمنا</h2>
+      <p class="fbq">مين أنت؟</p>
+      <div class="fbr" id="fbRole"></div>
+      <p class="fbq">كيف كانت تجربتك مع رفيق؟</p>
+      <div class="fbr fbs" id="fbRate"></div>
+      <div class="fbl"><span>ما عجبتني</span><span>ممتازة</span></div>
+      <p class="fbq"><label for="fbT">وش عجبك؟ ووش نعدّل؟</label></p>
+      <textarea id="fbT" maxlength="1500" placeholder="اكتب رأيك هنا…"></textarea>
+      <p class="fbn">لا تكتب اسمك أو رقم ملفك أو أي معلومة طبية.</p>
+      <p class="fbe" id="fbE" role="alert"></p>
+    </div>
+    <button class="btn wok" id="fbSend">أرسل</button>
+    <button class="wbk" id="fbX">رجوع</button>
+  </div>
+  <div class="welc" id="fbDone" hidden>
+    <div class="bub"><h2>شكراً لك</h2><p style="font-size:20px;color:var(--ink)">وصلنا رأيك، وبنستفيد منه في تطوير رفيق.</p></div>
+    <button class="btn wok" id="fbOk">تمام</button>
+  </div>
+</div>
 <header class="top">
-<div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8a8 8 0 0 0 16 0v-2a2 2 0 0 0-4 0"/></svg></div>
-<div class="brand"><b>رفيق</b><span>تواصل مع المرضى في عيادة السمعيات</span></div>
-<span class="pill">نسخة تجريبية</span>
+  <span class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5a1.5 1.5 0 0 1 3 0v8c0 4-3 8-7 8-3 0-4-2-6-5l-1-2a1.5 1.5 0 0 1 2.5-1.5L8 15"/></svg></span>
+  <div class="brand"><b>رفيق</b><span>تواصل مع المرضى في عيادة السمعيات</span></div>
+  <span class="pill">نسخة تجريبية</span>
 </header>
-<style>
-.qtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-.bar{flex:1 1 160px;height:8px;background:var(--line);border-radius:9px;overflow:hidden}.bar b{display:block;height:100%;background:var(--pri);border-radius:9px}
-.stepT{font-size:12px;color:var(--mute);background:var(--card);border-radius:999px;padding:4px 10px}
-.qicon{width:84px;height:84px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;font-size:38px;color:var(--pri);border:6px solid var(--pri2)}
-.qh{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
-.opt{display:flex;align-items:center;gap:12px;text-align:start;background:var(--card);border:2px solid transparent;border-radius:18px;padding:16px;min-height:76px;box-shadow:var(--sh);font-weight:700;font-size:17px;line-height:1.35}
-.opt .ic{width:34px;height:34px;border-radius:10px;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-size:18px;flex:none}
-.opt .rd{margin-inline-start:auto;width:22px;height:22px;border-radius:50%;border:2px solid #B9C6C9;flex:none}
-.opt[aria-pressed=true]{border-color:var(--pri);background:#F0F6F8}.opt[aria-pressed=true] .rd{border:7px solid var(--pri)}
-.dock{position:fixed;inset-inline:0;bottom:0;padding:12px max(5vw,18px) 18px;background:linear-gradient(transparent,var(--bg) 35%);display:flex;justify-content:center}
-.dock .in{max-width:980px;width:100%;display:flex;gap:10px}.dock .btn{flex:1}
-.num{font-size:30px;letter-spacing:5px;text-align:center;direction:ltr;border:2px solid var(--line);border-radius:14px;padding:12px;background:#fff;width:100%}
-label{font-weight:600;display:flex;flex-direction:column;gap:6px}
-.msg{font-weight:600;margin:0;min-height:1.6em}.msg.bad{color:var(--acc-d)}.msg.good{color:var(--moss-d)}
-.fileqr{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border-radius:22px;padding:18px 24px;box-shadow:var(--sh);border:3px solid var(--pri)}
-.fileqr svg{width:min(230px,60vw);height:auto}
-.big{font-size:clamp(40px,11vw,60px);font-weight:700;letter-spacing:6px;direction:ltr;line-height:1.1;color:var(--pri-d)}
-.explain{display:grid;gap:10px}
-</style>
-<main id="app"></main>
-<style>
-.cl h2{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.flag{background:var(--acc2);color:var(--acc-d);border-radius:14px;padding:12px 14px;font-weight:600}
-.tags{display:flex;flex-wrap:wrap;gap:8px}
-.tag{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;min-height:40px}
-.tag[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
-.k{font-size:13px;color:var(--mute);font-weight:600;margin:4px 0 -6px}
-.ag{width:100%;border-collapse:collapse;direction:ltr;font-size:14px}
-.ag th,.ag td{border:1px solid var(--line);padding:4px;text-align:center}
-.ag th{background:#F3F5F5;font-weight:600}
-.ag input{width:100%;min-width:44px;border:0;background:transparent;text-align:center;font-size:16px;padding:8px 2px}
-.ag .rt th:first-child{color:#B03A2E}.ag .lt th:first-child{color:#2D5F74}
-.scroll{overflow-x:auto;direction:ltr}
-.inp{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font-size:16px;width:100%}
-textarea.inp{min-height:84px;resize:vertical}
-.ptaOut{background:#F0F6F8;border-radius:14px;padding:12px 14px;font-weight:700;direction:ltr;text-align:left}
-.ptaOut small{display:block;font-weight:500;color:var(--acc-d)}
-.vlist{display:grid;gap:8px}
-.vitem{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;text-align:start}
-.chk{flex-direction:row;align-items:center;gap:8px;font-weight:500;font-size:14px}
-.chk input{width:22px;height:22px}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
-.sheetWrap{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#fff}
-.sheet{width:794px;transform-origin:top left;background:#fff;color:#111;font:13px/1.45 Arial,Helvetica,sans-serif;padding:0 0 18px}
-.sh-top{display:flex;justify-content:space-between;background:#1E3A8A;color:#fff;padding:12px 24px;font-weight:700;font-size:17px}
-.sh-info{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 24px;background:#EEF1F5;border-bottom:3px solid #1E3A8A}
-.sh-info small{display:block;color:#555;font-size:11px}.sh-info b{font-size:15px}
-.sh-box{margin:12px 24px;border:1px solid #c9ced6;border-radius:4px;padding:8px 12px}
-.sh-h{font-weight:700;border-bottom:1px solid #c9ced6;padding-bottom:4px;margin-bottom:6px}
-.sl{margin:4px 0}.sl .pta,.pta{font-weight:700}.sl.note{color:#94493F;font-size:12px}
-.sh-charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 24px}
-.band{background:#1E3A8A;color:#fff;font-weight:700;text-align:center;padding:4px;font-size:13px}
-.sh-leg{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:8px 24px;font-weight:700;font-size:12px}
-.sh-foot{text-align:center;color:#666;font-size:11px;padding-top:4px}
 
-</style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<main class="wrap">
+
+  <!-- live flows are rendered from SC (now: booth/PTA only; reception parked for a new idea) -->
+  <section class="journey" id="start" aria-label="خطوات الزيارة"></section>
+  <button class="btn g chg" id="chgM">تغيير نوع الزيارة</button>
+
+  <!-- two-phone session: kept for later (TWO_PHONE=false hides it) -->
+  <section class="panel" id="rband" hidden>
+    <h2>جلسة بجوالين <small>(أنت على جوالك، والمريض على جواله)</small></h2>
+    <div id="rIdle"><p class="note" style="margin-top:0">افتح جلسة، وخل المريض يمسح الكود من جواله. بعدها أي سؤال تبدأه يطلع على جواله، ورده يوصلك هنا.</p>
+      <div class="row"><button class="btn" id="rStart">ابدأ جلسة</button></div>
+      <div class="join"><input id="jCode" inputmode="numeric" maxlength="6" placeholder="الكود"><button class="btn g" id="jGo">أنا المريض — انضم</button></div></div>
+    <div id="rOn" hidden><div class="rm"><div id="qr"></div><div><div class="code" id="rCode"></div><p class="note" id="rStat" style="margin:6px 0"></p><p class="note" style="margin:0;direction:ltr;text-align:right;overflow-wrap:anywhere" id="rLink"></p><div class="row"><button class="btn g" id="rCopy">نسخ الرابط</button><button class="btn g" id="rEnd">أنهِ الجلسة</button></div></div></div>
+      <div class="rq" id="rNow" hidden></div></div>
+  </section>
+
+  <div class="ready" id="ready"></div>
+  <p class="forstaff">للأخصائي</p>
+  <div class="grid2">
+    <section class="panel">
+      <h2 class="sumtab">Visit Summary <small>ملخص الزيارة</small></h2>
+      <ul class="log" id="log"></ul>
+      <p class="empty" id="logEmpty">ما فيه إجابات للحين. الملخص يبقى في هذي الصفحة بس، ويروح إذا سكّرتها.</p>
+      <form class="dec" id="decF" autocomplete="off"><label for="decI">عندك كود من جهاز ثاني؟</label><span class="decr"><input id="decI" dir="ltr" placeholder="1P2C-…" autocapitalize="characters" spellcheck="false" inputmode="text"><button class="btn">افتح الملخص</button></span><small class="err" id="decE" role="alert"></small></form>
+      <div class="row"><button class="btn" id="copy">Copy for EMR · نسخ</button><button class="btn g" id="clear">جلسة جديدة</button><a class="btn g" href="guide.html" target="_blank" rel="noopener">دليل الاستخدام</a></div>
+    </section>
+    <section class="panel">
+      <h2>عبارات سريعة</h2>
+      <div class="chips" id="quick"></div>
+      <p class="note">اضغط أي عبارة وتطلع للمريض على الشاشة كاملة، ويرد عليك.</p>
+    </section>
+  </div>
+
+  <section>
+    <h2>قريباً <small>(Coming soon)</small></h2>
+    <div class="soonrow" id="scen"></div>
+  </section>
+
+  <section class="panel" id="vband">
+    <details class="vids" id="vids">
+      <summary>فيديوهات لغة الإشارة (<span id="vcount">0</span> من <span id="vtotal">0</span> مسجّلة)</summary>
+      <p class="note">صوّر زميل يعرف لغة الإشارة السعودية وهو يقول كل جملة (٣–٨ ثواني، خلفية سادة)، وارفع الفيديو جنب الجملة. الحد ٢٠ ميغا للفيديو.</p>
+      <p class="note" id="vstat"></p>
+      <table class="vt"><tbody id="vrows"></tbody></table>
+    </details>
+  </section>
+  <button class="fbb" id="fbOpen"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>رأيك يهمنا</button>
+</main>
+<footer class="credit" dir="ltr" lang="en">Made by <b>Emad Alharbi</b> &amp; <b>Khalid Alqahtani</b><span>Audiology Interns</span></footer>
+
+<section id="pt" aria-live="polite">
+  <div class="ptbar"><button class="x" id="pback" hidden>→ رجوع</button><span class="step" id="stepTxt"></span><div class="prog" aria-hidden="true"><i id="progI"></i></div><button class="x sumb" id="sumBtn" aria-expanded="false" aria-controls="sumBox">الملخص <b id="sumN">0</b></button><button class="x" id="wbtn">أبي أكتب ✎</button><button class="x" id="ptx">للأخصائي ✕</button></div>
+  <div class="sumbox" id="sumBox" hidden><div class="sumhd"><b>إجابات المريض</b><small>للأخصائي — تتحدّث مع كل جواب</small><button class="x" id="sumX" aria-label="سكّر الملخص">✕</button></div><ul class="log" id="sumList"></ul><p class="empty" id="sumEmpty">ما جاوب على شي للحين.</p></div>
+  <div class="stage" id="stage"></div>
+</section>
+
+<!-- two-phone mode libraries (PeerJS, qrcodejs) are not loaded while TWO_PHONE=false; see versions/two-phones-2026-12-10.html -->
+<script src="clinician.js?v=1"></script>
 <script>
 {
-/* PTA_LINE_START */
-const AF=[250,500,1000,2000,4000,8000], BF=[500,1000,2000,4000];
-const fk=f=>f>=1000?(f/1000)+' kHz':f+' Hz';
-function deg(x){return x<=25?'WNL':x<=40?'mild':x<=55?'moderate':x<=70?'moderately severe':x<=90?'severe':'profound'}
-function earLine(ac,bc,masked){
-  // ac: 6 values (250..8k), bc: 4 values (500..4k) or nulls; masked: bool
-  if(ac.some(v=>v==null||isNaN(v)))return {line:null,note:'needs all AC thresholds'};
-  const [a250,a500,a1k,a2k,a4k,a8k]=ac;
-  if(ac.every(v=>v<=25))return {line:'hearing WNL',note:''};
-  const pta=(a500+a1k+a2k)/3, start=deg(pta);
-  const hi=[a2k,a4k,a8k];
-  const two=(s,e)=>s===e?s:`${s} %CFG% to ${e}`;
-  let cfg,txt,suffix='';
-  if(a4k-a2k>=15&&a4k-a8k>=10){cfg='notch';const e=deg(a4k);txt=(start===e?e:`${start} to ${e}`)+' notch at 4 kHz'}
-  else if((a1k+a2k)/2-a500>=15&&(a1k+a2k)/2-a4k>=15){txt=`${start} cookie-bite`}
-  else if((a250+a500)/2-(a4k+a8k)/2>=15){const e=deg(Math.min(...hi));txt=two(start,e).replace('%CFG%','rising');if(start===e)txt+=' rising'}
-  else if(a2k-a1k>=25||a4k-a2k>=25){const e=deg(Math.max(...hi));txt=two(start,e).replace('%CFG%','precipitously sloping');if(start===e)txt+=' precipitously sloping';if(start==='WNL')suffix=' at high frequencies'}
-  else if(Math.max(...ac)-Math.min(...ac)<=15){txt=`${start} flat`}
-  else {const e=deg(Math.max(...hi));txt=two(start,e).replace('%CFG%','sloping');if(start===e)txt+=' sloping';if(start==='WNL')suffix=' at high frequencies'}
-  // type
-  if(bc.every(v=>v==null||isNaN(v)))return {line:`${txt} ___${suffix}`,note:'needs BC thresholds before the type can be stated'};
-  const acAt=[a500,a1k,a2k,a4k], gaps=bc.map((b,i)=>b==null||isNaN(b)?null:acAt[i]-b);
-  const big=gaps.map((g,i)=>g!=null&&g>=15?i:-1).filter(i=>i>=0);
-  if(big.length&&!masked)return {line:`${txt} ___${suffix}`,note:`needs BC masking at ${big.map(i=>fk(BF[i])).join(', ')} before the type can be stated`};
-  let type='SNHL';
-  if(big.length>=2){const bcv=bc.filter(v=>v!=null);const carhart=bc[2]!=null&&bc[2]>25&&bc[2]<=40&&bc.every((v,i)=>i===2||v==null||v<=25);type=(bcv.every(v=>v<=25)||carhart)?'CHL':'MHL'}
-  return {line:`${txt} ${type}${suffix}`,note:''};
-}
-function ptaLine(ag){
-  const r=earLine(ag.rAC,ag.rBC,ag.rM), l=earLine(ag.lAC,ag.lBC,ag.lM);
-  if(!r.line||!l.line)return {line:'',notes:[r.line?'':'Rt: '+r.note,l.line?'':'Lt: '+l.note].filter(Boolean)};
-  const line=r.line===l.line?`Bil ${r.line}`:`Rt ${r.line}; Lt ${l.line}`;
-  return {line,notes:[r.note&&'Rt: '+r.note,l.note&&'Lt: '+l.note].filter(Boolean)};
-}
-/* PTA_LINE_END */
-
-const $=s=>document.querySelector(s),app=$('#app');
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const P={ear:'<path d="M6 8.5a6 6 0 1 1 12 0c0 3-2 4-3 5.5S14 17 12.5 19a2.5 2.5 0 0 1-4-1"/><path d="M9 9a3 3 0 1 1 5 2"/>',hp:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',wave:'<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2"/>',spin:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9a4 4 0 0 1 0 6"/>',check:'<path d="m5 12 5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
-const ic=(n)=>`<svg class="i" viewBox="0 0 24 24">${P[n]||P.q}</svg>`;
-
-/* ---------- questions ---------- */
-const Q={
-pta:[
- {id:'reason',t:'وش سبب الزيارة؟',s:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',multi:1,ic:'q',o:[['rep','أحتاج تقرير أو تخطيط سمع','doc','Report request'],['hl','ضعف بالسمع','ear','Hearing difficulty'],['sud','فقدت سمعي فجأة','ear','Sudden hearing loss'],['tin','عندي طنين أو أسمع صوت في راسي','wave','Tinnitus'],['diz','دوخة أو عدم اتزان','spin','Dizziness'],['pain','ألم بالأذن','bolt','Ear pain'],['dis','إفرازات من الأذن','drop','Ear discharge'],['full','كتمة أو انسداد بالأذن','ear','Aural fullness'],['loud','تضايقني الأصوات العالية','vol','Sound sensitivity']]},
- {id:'side',t:'أي أذن؟',s:'اختر وحدة',ic:'ear',o:[['r','اليمين','ear','Right'],['l','اليسار','ear','Left'],['b','الثنتين','ear','Bilateral'],['u','مو متأكد','q','Unsure']]},
- {id:'dur',t:'من متى؟',s:'اختر وحدة',ic:'clock',o:[['w','أقل من أسبوع','clock','< 1 week'],['wk','أسابيع','clock','Weeks'],['m','أشهر','clock','Months'],['y','سنة أو أكثر','clock','≥ 1 year']]},
- {id:'tinP',t:'الطنين ينبض مع دقات قلبك؟',s:'اختر وحدة',ic:'wave',when:a=>a.reason?.includes('tin'),o:[['y','إيه','check','Pulsatile'],['n','لا','x','Non-pulsatile']]},
- {id:'dizN',t:'الدوخة معها غثيان؟',s:'اختر وحدة',ic:'spin',when:a=>a.reason?.includes('diz'),o:[['y','إيه','check','With nausea'],['n','لا','x','No nausea']]},
- {id:'self',t:'كيف تحس بسمعك؟',s:'اختر وحدة',ic:'ear',o:[['1','خفيف','ear','Mild'],['2','متوسط','ear','Moderate'],['3','شديد','ear','Severe'],['4','شديد جداً','ear','Profound']]},
-],
-ha:[
- {id:'haEar',t:'بأي أذن تلبس السماعة؟',s:'اختر وحدة',ic:'hp',o:[['r','اليمين','ear','Right'],['l','اليسار','ear','Left'],['b','الثنتين','ear','Bilateral']]},
- {id:'hrs',t:'كم ساعة تلبسها في اليوم؟',s:'اختر وحدة',ic:'clock',o:[['0','ما ألبسها','x','Not using'],['4','أقل من ٤ ساعات','clock','< 4 h/day'],['8','٤ إلى ٨ ساعات','clock','4–8 h/day'],['9','أكثر من ٨ ساعات','clock','> 8 h/day']]},
- {id:'prob',t:'وش المشكلة؟',s:'تقدر تختار أكثر من وحدة',multi:1,ic:'hp',o:[['fu','متابعة بس','check','Routine follow-up'],['low','الصوت واطي','vol','Too soft'],['high','الصوت عالي','vol','Too loud'],['clr','الكلام مو واضح','ear','Speech unclear'],['fb','تصفّر','wave','Feedback/whistling'],['hurt','تألمني','bolt','Discomfort/pain'],['brk','فيها عطل','x','Device fault']]},
- {id:'sat',t:'كم أنت راضي عنها؟',s:'اختر وحدة',ic:'hp',o:[['1','مو راضي','x','Not satisfied'],['2','نوعاً ما','q','Somewhat'],['3','راضي','check','Satisfied']]},
-]};
-const VT={pta:{t:'تخطيط سمع',sub:'فحص السمع',ic:'ear',steps:['نسألك عن سبب زيارتك وأذنك','نشرح لك اختبار السمع'],short:'فحص السمع · PTA'},ha:{t:'برمجة سماعة طبية',sub:'ضبط السماعة ومتابعتها',ic:'hp',steps:['نسألك عن سماعتك وكيف تستخدمها','نشرح لك وش بيصير في البرمجة'],short:'برمجة سماعة'}};
-const EXPL={pta:['بتدخل غرفة هادئة وتلبس سماعات','بتسمع أصوات خفيفة، كل ما سمعت صوت ارفع يدك أو اضغط الزر','حتى لو الصوت خفيف جداً، أشّر'],ha:['الأخصائي يوصّل سماعتك بالجهاز','بيعدّل الصوت وأنت تقول له إذا مرتاح','ممكن يجرب معك أصوات وكلام']};
-const qs=(vt,a)=>Q[vt].filter(q=>!q.when||q.when(a));
-const lbl=(vt,id,k,i=1)=>{const q=Q[vt].find(x=>x.id===id);return (q?.o.find(o=>o[0]===k)||[])[i]||''};
-
-/* ---------- storage (this device only) ---------- */
-const mem={v:new Map(),m:new Map()};let db=null;
-function openDB(){return new Promise(r=>{try{const q=indexedDB.open('rafeeq-sim',1);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('visits',{keyPath:'id'});d.createObjectStore('meta')};q.onsuccess=()=>{db=q.result;r()};q.onerror=()=>r()}catch(e){r()}})}
-function tx(st,mode,fn){return new Promise((res,rej)=>{try{const t=db.transaction(st,mode),r=fn(t.objectStore(st));t.oncomplete=()=>res(r instanceof IDBRequest?r.result:undefined);t.onerror=()=>rej(t.error)}catch(e){rej(e)}})}
-const getM=async k=>db?tx('meta','readonly',s=>s.get(k)):mem.m.get(k);
-const setM=(k,v)=>db?tx('meta','readwrite',s=>s.put(v,k)):mem.m.set(k,v);
-const putV=v=>db?tx('visits','readwrite',s=>s.put(v)):mem.v.set(v.id,v);
-const allV=async()=>(db?await tx('visits','readonly',s=>s.getAll()):[...mem.v.values()])||[];
-const getV=async id=>db?tx('visits','readonly',s=>s.get(id)):mem.v.get(id);
-const delV=id=>db?tx('visits','readwrite',s=>s.delete(id)):mem.v.delete(id);
-const clearV=()=>db?tx('visits','readwrite',s=>s.clear()):mem.v.clear();
-async function purge(){const d=(await getM('keepDays'))||30,c=Date.now()-d*864e5;for(const v of await allV())if(v.created<c)await delV(v.id)}
-
-/* ---------- auth ---------- */
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-const hashPw=async(p,s)=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+':'+p)));
-let authed=false,idle=null;
-function bump(){if(!authed)return;clearTimeout(idle);idle=setTimeout(()=>{authed=false;go('login',{msg:'انتهت الجلسة بعد ١٥ دقيقة بدون نشاط.'})},15*60e3)}
-['pointerdown','keydown'].forEach(e=>addEventListener(e,bump,true));
-
-/* ---------- QR ---------- */
-const qrSvg=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){return ''}};
-let scanLib=null;const loadScan=()=>scanLib||(scanLib=new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js';s.onload=r;s.onerror=j;document.body.append(s)}));
-async function decodeImg(f){try{if('BarcodeDetector'in window){const r=await new BarcodeDetector({formats:['qr_code']}).detect(await createImageBitmap(f));if(r[0])return r[0].rawValue}}catch(e){}
- try{await loadScan();let h=$('#qrtmp');if(!h){h=document.createElement('div');h.id='qrtmp';h.hidden=true;document.body.append(h)}const s=new Html5Qrcode('qrtmp');const t=await s.scanFile(f,false);s.clear();return t}catch(e){return null}}
-
-/* ---------- state ---------- */
-let S={sc:'welcome'},D=null;
-function go(sc,x={}){S={sc,...x};render();scrollTo(0,0)}
-window.claude?.hot?.snapshot?.(()=>S.sc.startsWith('p')||S.sc==='welcome'?{sc:S.sc,D,qi:S.qi}:{sc:'welcome'});
-
-function flags(v){const a=v.ans,f=[];if(v.vt==='pta'){if(a.reason?.includes('sud'))f.push('Sudden hearing loss');if(a.tinP==='y')f.push('Pulsatile tinnitus');if(a.dizN==='y')f.push('Dizziness with nausea');if(a.reason?.includes('dis'))f.push('Ear discharge');if(a.reason?.includes('pain'))f.push('Ear pain');if(['3','4'].includes(a.self))f.push('Self-rated severe hearing loss')}else{if(['0','4'].includes(a.hrs))f.push('Low hearing aid use');if(a.prob?.includes('hurt'))f.push('Hearing aid discomfort');if(a.prob?.includes('brk'))f.push('Device fault');if(a.sat==='1')f.push('Not satisfied with hearing aid')}return f}
-const fmt=t=>new Date(t).toLocaleString('en-GB',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
-const en=(v,id)=>{const x=v.ans[id];if(x==null||x==='')return '—';return Array.isArray(x)?x.map(k=>lbl(v.vt,id,k,3)).join(', ')||'—':lbl(v.vt,id,x,3)||'—'};
-function report(v){const c=v.find||{},f=flags(v),L=[];
- L.push(`Rafeeq visit — File ${v.file}${v.age?`, Age ${v.age}`:''}`,`Visit: ${v.vt==='pta'?'Hearing assessment (PTA)':'Hearing aid programming'} · ${fmt(v.created)}`,'');
- if(v.vt==='pta'){L.push(`Chief complaint: ${en(v,'reason')}`,`Side: ${en(v,'side')}`,`Duration: ${en(v,'dur')}`);if(v.ans.reason?.includes('tin'))L.push(`Tinnitus: ${en(v,'tinP')}`);if(v.ans.reason?.includes('diz'))L.push(`Dizziness: ${en(v,'dizN')}`);L.push(`Self-rated hearing: ${en(v,'self')}`)}
- else L.push(`Hearing aid ear: ${en(v,'haEar')}`,`Daily use: ${en(v,'hrs')}`,`Concerns: ${en(v,'prob')}`,`Satisfaction: ${en(v,'sat')}`);
- L.push(`Red flags: ${f.join(', ')||'None reported'}`,'',`Otoscopy: ${c.oto||'—'}`,`Tympanometry: ${c.tymp||'—'}`,`PTA: ${c.pta||'—'}`);
- if(c.ptaNotes)L.push(c.ptaNotes);if(c.notes)L.push('',`Clinician notes: ${c.notes}`);return L.join('\n')}
-
-/* ---------- views ---------- */
-const optBtn=(o,on,act)=>`<button class="opt" data-a="${act}" data-k="${o[0]}" aria-pressed="${on}"><span class="ic">${ic(o[2])}</span><span>${o[1]}</span><span class="rd"></span></button>`;
-const AFl=['250','500','1k','2k','4k','8k'],BFl=['500','1k','2k','4k'];
-const agRow=(id,cls,lab,n,vals)=>`<tr class="${cls}"><th>${lab}</th>${Array.from({length:6},(_,i)=>{const bc=n===4;if(bc&&(i===0||i===5))return '<td></td>';const j=bc?i-1:i;return `<td><input inputmode="numeric" id="${id}${j}" value="${esc(vals?.[j]??'')}" aria-label="${lab} ${bc?BFl[j]:AFl[i]}"></td>`}).join('')}</tr>`;
-const V={
-welcome:()=>`<div class="mid card"><h1 style="font-size:28px">أهلاً فيك</h1><p class="sub">وش جاي تسوي اليوم؟</p>
-${['pta','ha'].map(k=>`<button class="pick" data-a="vt" data-k="${k}">${ic(VT[k].ic)}<span><b>${VT[k].t}</b><small>${VT[k].sub}</small></span></button>`).join('')}</div>
-<p style="text-align:center"><button class="link" data-a="fb">رأيك يهمنا</button> · <button class="link" data-a="clin">${ic('lock')} دخول الأخصائي</button></p>`,
-fb:()=>`<div class="mid card"><h2>رأيك يهمنا</h2><p class="k">مين أنت؟</p><div class="tags">${['مريض','مرافق','أخصائي','متدرب','غير ذلك'].map(t=>`<button class="tag" data-a="fbRole" data-k="${t}" aria-pressed="${S.role===t}">${t}</button>`).join('')}</div><p class="k">كيف كانت تجربتك مع رفيق؟ (١ ما عجبتني · ٥ ممتازة)</p><div class="tags">${[1,2,3,4,5].map(n=>`<button class="tag" data-a="fbRate" data-k="${n}" aria-pressed="${S.rate==n}">${n}</button>`).join('')}</div><label>وش عجبك؟ ووش نعدّل؟<textarea id="fbT" class="inp" maxlength="1500" placeholder="اكتب رأيك هنا…">${esc(S.fbt||'')}</textarea></label><p class="sub">لا تكتب اسمك أو رقم ملفك أو أي معلومة طبية.</p><p class="msg bad">${esc(S.msg||'')}</p><div class="row"><button class="btn ghost" data-a="home">رجوع</button><button class="btn" data-a="fbSend">أرسل</button></div></div>`,
-fbdone:()=>`<div class="mid card" style="text-align:center"><h2>شكراً لك</h2><p class="sub">وصلنا رأيك.</p><button class="btn" data-a="home">تمام</button></div>`,
-pintro:()=>{const t=VT[D.vt];return `<div class="mid"><div class="card"><h2 style="font-size:28px">${t.t}</h2><p class="sub">هذا اللي بنسويه معك:</p>${['نكتب رقم ملفك',...t.steps].map((s,i)=>`<div class="ol"><span class="n">${i+1}</span>${s}</div>`).join('')}</div>
-<div class="row" style="margin-top:14px"><button class="btn" data-a="toFile">فهمت</button></div><p style="text-align:center"><button class="link" data-a="home">رجوع</button></p></div>`},
-pfile:()=>{const a=D.file,b=D.file2,m=/^\d{3,12}$/.test(a)&&a===b;return `<div class="mid card"><div class="qicon" style="align-self:center">${ic('doc')}</div><h2 style="text-align:center">اكتب رقم ملفك</h2><p class="sub" style="text-align:center">تلقاه في ورقة الموعد أو رسالة المستشفى. أرقام بس.</p>
-<label>رقم الملف<input id="f1" class="num" inputmode="numeric" autocomplete="off" maxlength="12" value="${esc(a)}"></label>
-<label>اكتبه مرة ثانية للتأكيد<input id="f2" class="num" inputmode="numeric" autocomplete="off" maxlength="12" value="${esc(b)}"></label>
-<label>عمرك<input id="age" class="num" inputmode="numeric" maxlength="3" value="${esc(D.age)}" style="font-size:22px"></label>
-<p id="fm" class="msg ${m?'good':'bad'}" aria-live="polite">${b?(m?'الرقمين متطابقين ✓':'الرقمين مو متطابقين'):''}</p>
-<div class="row"><button class="btn ghost" data-a="back">رجوع</button><button class="btn" id="fgo" data-a="toQ" ${m&&D.age?'':'disabled'}>التالي</button></div></div>`},
-pq:()=>{const list=qs(D.vt,D.ans),q=list[S.qi],v=D.ans[q.id],ok=q.multi?(v||[]).length>0:!!v;return `<div class="qtop"><span class="stepT">${VT[D.vt].short} · خطوة ${S.qi+1}</span><div class="bar"><b style="width:${(S.qi+1)/(list.length+1)*100}%"></b></div></div>
-<div class="qh"><div class="qicon">${ic(q.ic)}</div><h1>${q.t}</h1><p class="sub">${q.s}</p></div>
-<div class="grid">${q.o.map(o=>optBtn(o,q.multi?(v||[]).includes(o[0]):v===o[0],'ans')).join('')}</div>
-<div class="dock"><div class="in"><button class="btn ghost" data-a="qback" style="flex:0 0 auto">رجوع</button><button class="btn" data-a="qnext" ${ok?'':'disabled'}>التالي ←</button></div></div>`},
-pexp:()=>`<div class="qtop"><span class="stepT">${VT[D.vt].short} · الشرح</span><div class="bar"><b style="width:100%"></b></div></div>
-<div class="qh"><div class="qicon">${ic(VT[D.vt].ic)}</div><h1>${D.vt==='pta'?'كيف يصير اختبار السمع':'وش بيصير في البرمجة'}</h1></div>
-<div class="explain">${EXPL[D.vt].map((s,i)=>`<div class="ol" style="background:var(--card);box-shadow:var(--sh);padding:16px"><span class="n">${i+1}</span>${s}</div>`).join('')}</div>
-<div class="dock"><div class="in"><button class="btn ghost" data-a="qback" style="flex:0 0 auto">رجوع</button><button class="btn" data-a="save">فهمت، خلصت ✓</button></div></div>`,
-pdone:()=>`<div class="mid" style="display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;margin-top:4vh"><div class="fileqr">${qrSvg(S.payload||S.file)}<div class="big">${esc(S.file)}</div><span class="sub">رقم ملفك</span></div>
-<h1 style="font-size:30px">شكراً لك</h1><p class="sub">اعرض هذي الشاشة على الأخصائي</p><button class="btn ghost" data-a="home" style="width:100%">إنهاء</button><button class="link" data-a="fb">رأيك يهمنا</button></div>`,
-login:()=>`<div class="mid card" dir="ltr" lang="en"><h2>${ic('lock')} Clinician sign-in</h2><label>Clinician code<input id="pw" class="inp" type="password" inputmode="numeric" autocomplete="off"></label>
-<p class="msg bad">${esc(S.msg||'')}</p><div class="row"><button class="btn ghost" data-a="home">Back</button><button class="btn" data-a="login">Sign in</button></div>
-</div>`,
-clin:()=>`<div class="cl" dir="ltr" lang="en" style="display:grid;gap:16px;max-width:620px;margin:auto"><div class="card"><h2>Open a visit</h2><p class="sub">Scan the QR on the patient's phone, or type the file number.</p>
-<button class="btn" data-a="cam">Scan QR with camera</button><div id="reader" style="display:none;border-radius:14px;overflow:hidden"></div>
-<label class="btn ghost" style="flex-direction:row;justify-content:center;align-items:center">Or choose a photo of the QR<input id="scan" type="file" accept="image/*" hidden></label>
-<label>File number<input id="fno" class="num" inputmode="numeric" maxlength="12" value="${esc(S.q||'')}"></label><p class="msg bad">${esc(S.msg||'')}</p><button class="btn" data-a="open">Open</button></div>
-<div class="card"><h2>Settings</h2><label>Keep visits for (days)<input id="keep" class="inp" type="number" min="1" max="365" value="${S.keep||30}"></label>
-<div class="row"><button class="btn ghost sm" data-a="keep">Save</button><button class="btn ghost sm" data-a="clear" style="color:var(--acc-d)">${S.cc?'Sure? Tap again':'Clear all visits'}</button></div><p class="msg good">${esc(S.info||'')}</p>
-<button class="btn ghost sm" data-a="logout">Sign out</button></div></div>`,
-list:()=>`<div class="card" dir="ltr" lang="en" style="max-width:620px;margin:auto"><h2>Visits for file ${esc(S.file)}</h2><div class="vlist">${S.vs.map(v=>`<button class="vitem" data-a="visit" data-k="${esc(v.id)}"><span>${v.vt==='pta'?'Hearing assessment':'Hearing aid programming'}</span><span>${esc(fmt(v.created))}</span></button>`).join('')}</div><button class="btn ghost" data-a="toClin">Back</button></div>`,
-visit:()=>{const v=S.v,c=v.find||{},ag=c.ag||{},f=flags(v),dis=c.dis||{},fromImg=!!c.agFromImg;const cell=(id,vals,i)=>`<input inputmode="numeric" id="${id}${i}" value="${esc(vals?.[i]??'')}" ${dis[id+i]?'style="background:#FBE3D2;font-weight:700"':''} aria-label="${id} ${i}">`;
- const row=(id,lab,n,vals)=>`<tr><th>${lab}</th>${Array.from({length:6},(_,i)=>{if(n===4&&(i===0||i===5))return '<td></td>';return `<td>${cell(id,vals,n===4?i-1:i)}</td>`}).join('')}</tr>`;
- return `<div class="cl" dir="ltr" lang="en" style="display:grid;gap:16px">
-<div class="card"><h2>File ${esc(v.file)}${v.age?`<span class="sub">Age ${esc(v.age)}</span>`:''}</h2><p class="sub">${v.vt==='pta'?'Hearing assessment (PTA)':'Hearing aid programming'} · ${esc(fmt(v.created))}</p>
-${f.length?`<div class="flag">Red flags: ${esc(f.join(', '))}</div>`:''}
-<p class="sub">Patient answers — tap to correct:</p>
-${Q[v.vt].filter(q=>!q.when||q.when(v.ans)).map(q=>`<p class="k">${QEN[q.id]}</p><div class="tags">${q.o.map(o=>`<button class="tag" data-a="vans" data-q="${q.id}" data-k="${o[0]}" aria-pressed="${q.multi?(v.ans[q.id]||[]).includes(o[0]):v.ans[q.id]===o[0]}">${o[3]}</button>`).join('')}</div>`).join('')}</div>
-<div class="card"><h2>Audiogram</h2><p class="sub">Photograph the audiogram, or type the thresholds (dB HL).</p>
-<div class="row"><label class="btn" style="flex-direction:row;justify-content:center;align-items:center">Photograph audiogram<input id="agimg" type="file" accept="image/*" capture="environment" hidden></label></div>
-${S.imgUrl?`<img src="${S.imgUrl}" alt="Audiogram photo" style="width:100%;max-height:420px;object-fit:contain;border-radius:14px;border:1px solid var(--line);background:#fff">`:''}
-${S.agMsg?`<p class="msg ${S.agBad?'bad':'good'}" aria-live="polite">${esc(S.agMsg)}</p>`:''}
-${c.disList?.length?`<div class="flag">Double check — the two readings disagree here, check against the photo:<br>${esc(c.disList.join(' · '))}</div>`:''}
-<div class="scroll"><table class="ag"><thead><tr><th></th>${AFl.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>
-${row('rA','Rt AC',6,ag.rAC)}${row('rB','Rt BC',4,ag.rBC)}${row('lA','Lt AC',6,ag.lAC)}${row('lB','Lt BC',4,ag.lBC)}</tbody></table></div>
-<div class="row"><label class="chk"><input type="checkbox" id="rM" ${ag.rM?'checked':''}> Rt BC masked</label><label class="chk"><input type="checkbox" id="lM" ${ag.lM?'checked':''}> Lt BC masked</label></div>
-${fromImg?`<label class="chk" style="font-weight:700"><input type="checkbox" id="agOk" ${c.agOk?'checked':''}> I checked every value against the photo</label>`:''}
-<button class="btn" data-a="pta">Write PTA line</button>
-${c.pta?`<div class="ptaOut">${esc(c.pta)}${c.ptaNotes?`<small>${esc(c.ptaNotes).replace(/\n/g,'<br>')}</small>`:''}</div>`:(c.ptaNotes?`<div class="ptaOut"><small>${esc(c.ptaNotes).replace(/\n/g,'<br>')}</small></div>`:'')}</div>
-<div class="card"><h2>Findings &amp; report</h2>
-<div class="two"><label>Otoscopy — Rt<input id="otoR" class="inp" value="${esc(c.otoR)}" placeholder="e.g. wax semi occluded"></label><label>Otoscopy — Lt<input id="otoL" class="inp" value="${esc(c.otoL)}" placeholder="e.g. clear"></label>
-<label>Tympanometry — Rt<input id="tymR" class="inp" value="${esc(c.tymR)}" placeholder="e.g. Type A"></label><label>Tympanometry — Lt<input id="tymL" class="inp" value="${esc(c.tymL)}"></label></div>
-<label>Tester<input id="tester" class="inp" value="${esc(c.tester??S.tester??'')}" placeholder="Clinician name"></label>
-<label>PTA<input id="ptaI" class="inp" value="${esc(c.pta)}"></label>
-<button class="btn" data-a="gen" ${S.busy?'disabled':''}>${S.busy==='rep'?'Writing…':'Write report'}</button>
-<label>Report<textarea id="rep" class="inp" style="min-height:260px">${esc(v.report||'')}</textarea></label>
-<label>Additions<textarea id="notes" class="inp" placeholder="e.g. Recommend HA fitting, review in 3 months">${esc(c.notes)}</textarea></label>
-<button class="btn ghost" data-a="addsave" ${S.busy?'disabled':''}>Save additions &amp; update report</button>
-<p class="msg good" aria-live="polite">${esc(S.info||'')}</p></div>
-<div class="card"><h2>Report preview</h2><p class="sub">This is the PDF that is saved. Save stores the visit and downloads the PDF.</p>
-<div class="sheetWrap" id="sw">${sheet(v)}</div>
-<p class="msg ${S.pdfBad?'bad':'good'}" aria-live="polite">${esc(S.pdfMsg||'')}</p>
-<div class="row"><button class="btn" data-a="vsave" ${S.busy?'disabled':''}>${S.busy==='pdf'?'Making PDF…':'Save &amp; download PDF'}</button><button class="btn ghost" data-a="copy">Copy for EMR</button></div>
-<button class="btn ghost sm" data-a="toClin">Back</button></div></div>`},
+const P={
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+yes:'<path d="M5 12l5 5 9-10"/>',
+no:'<path d="M6 6l12 12M18 6L6 18"/>',
+q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5V14M12 17h.01"/>',
+door:'<path d="M5 21V4h10l4 2v15M3 21h18M13 13h.01"/>',
+bag:'<path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
+ear:'<path d="M7 9a5 5 0 1 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0"/><path d="M10 9a2 2 0 1 1 4 0c0 1.5-2 2-2 3.5"/>',
+wave:'<path d="M4 12h1M8 8v8M12 5v14M16 8v8M20 12h-1"/>',
+dizzy:'<circle cx="12" cy="12" r="9"/><path d="M12 8a4 4 0 1 1-4 4 2 2 0 1 1 2 2"/>',
+pain:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+drop:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 12h6M9 16h4"/>',
+hp:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/>',
+hand:'<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5a1.5 1.5 0 0 1 3 0v8c0 4-3 8-7 8-3 0-4-2-6-5l-1-2a1.5 1.5 0 0 1 2.5-1.5L8 15"/>',
+eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+fast:'<path d="M7 3v18M5 3v5a2 2 0 0 0 4 0V3M16 3c-2 1-3 4-3 7h3v11"/>',
+neck:'<circle cx="12" cy="7" r="4"/><path d="M10 11v3h4v-3M6 21c0-4 3-6 6-6s6 2 6 6"/>',
+moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',
+gog:'<path d="M3 10h18v5a2 2 0 0 1-2 2h-4l-3-3-3 3H5a2 2 0 0 1-2-2z"/>',
+dot:'<circle cx="12" cy="12" r="3"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',
+safe:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+wait:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/>',
+pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+chair:'<path d="M7 3v9h10V3M5 12h14M7 12v9M17 12v9"/>',
+go:'<path d="M5 12h14M11 6l-6 6 6 6"/>',
+cup:'<path d="M6 4h12l-2 17H8zM7 9h10"/>',
+left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',both:'<path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/>',
+doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>',
+fam:'<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 21v-3a5 5 0 0 1 10 0v3M13 21v-2a4 4 0 0 1 8 0v2"/>',
+replay:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>',
+play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>'
 };
-const QEN={reason:'Reason for visit',side:'Ear',dur:'Duration',tinP:'Tinnitus',dizN:'Dizziness',self:'Self-rated hearing',haEar:'Hearing aid ear',hrs:'Daily use',prob:'Concerns',sat:'Satisfaction'};
-function render(){const y=scrollY;app.innerHTML=(V[S.sc]||V.welcome)();fitSheet();if(S.keepY)scrollTo(0,y)}
-const rerender=()=>{S.keepY=1;render();S.keepY=0};
+const I=(k)=>`<svg class="i" viewBox="0 0 24 24">${P[k]||P.q}</svg>`;
+const Y={t:'إيه',ic:'yes',c:'y',en:'Yes'},N={t:'لا',ic:'no',c:'n',en:'No'};
+const EARS=next=>[{t:'اليمين',ic:'right',en:'Right',next},{t:'اليسار',ic:'left',en:'Left',next},{t:'الثنتين',ic:'both',en:'Both',next}];
+// self-rated degree in plain functional words (patient-reported, NOT the audiogram result)
+const DEG=next=>[{t:'خفيف',s:'أسمع الكلام العادي، بس يفوتني الهمس أو الكلام من بعيد',ic:'ear',en:'Mild (misses whispers / distant speech)',next},{t:'متوسط',s:'أحتاج الناس يرفعون صوتهم أو يعيدون الكلام',ic:'ear',en:'Moderate (needs raised voice / repetition)',next},{t:'شديد',s:'ما أسمع إلا إذا أحد صرخ قريب مني',ic:'ear',en:'Severe (hears only shouting, close by)',flag:1,next},{t:'شديد جداً',s:'ما أسمع الكلام حتى بالصراخ',ic:'ear',en:'Profound (no speech even when shouted)',flag:1,next}];
+const OK=(next)=>[{t:'فهمت',ic:'yes',c:'pri',en:'understood',next,nolog:1}];
 
-/* ---------- Claude: audiogram reading + report ---------- */
-let sampleP=null;const getSample=()=>sampleP||(sampleP=Promise.resolve(window.claude?.use?.('sample')).catch(()=>null));
-const AG_PROMPT=`You read pure-tone audiograms from a photo. Return JSON only, no prose:
-{"rAC":[250,500,1000,2000,4000,8000 Hz values],"rBC":[500,1000,2000,4000],"lAC":[6 values],"lBC":[4 values],"rMasked":bool,"lMasked":bool,"unclear":["Rt AC 8k", ...]}
-Values are dB HL numbers or null. Conventions: right AC = red O (masked: triangle), left AC = blue X (masked: square), right BC = < (masked [), left BC = > (masked ]). rMasked/lMasked = true only if that ear's BC uses masked symbols. If a printed threshold table exists, use it. If a symbol is missing or you cannot read it, use null and list it in "unclear". Never guess.`;
-const AG_CHECK=`Independently re-read this audiogram. Work one frequency column at a time: find the column on the x-axis, then read each symbol's level on the y-axis (dB HL, steps of 5). Same JSON format as follows, JSON only:
-{"rAC":[6],"rBC":[4],"lAC":[6],"lBC":[4],"rMasked":bool,"lMasked":bool,"unclear":[]}
-Right AC red O/triangle, left AC blue X/square, right BC < or [, left BC > or ]. null when absent or unreadable.`;
-const fixArr=(a,n)=>Array.from({length:n},(_,i)=>{const x=a?.[i];return x==null||x===''||isNaN(Number(x))?null:Number(x)});
-async function readAudiogram(file){
- const s=await getSample();if(!s){S.agMsg='Photo reading is not available here. Type the values from the photo.';S.agBad=1;return rerender()}
- S.agMsg='Reading the audiogram… (reading 1 of 2)';S.agBad=0;rerender();
- try{const [a,b]=await Promise.all([s.json(AG_PROMPT,{images:[file],modelTier:'default'}),s.json(AG_CHECK,{images:[file],modelTier:'complex'})]);
-  const v=S.v;v.find=v.find||{};const A={rAC:fixArr(a.rAC,6),rBC:fixArr(a.rBC,4),lAC:fixArr(a.lAC,6),lBC:fixArr(a.lBC,4)},B={rAC:fixArr(b.rAC,6),rBC:fixArr(b.rBC,4),lAC:fixArr(b.lAC,6),lBC:fixArr(b.lBC,4)};
-  const ids={rAC:'rA',rBC:'rB',lAC:'lA',lBC:'lB'},names={rAC:'Rt AC',rBC:'Rt BC',lAC:'Lt AC',lBC:'Lt BC'},fq={6:['250','500','1k','2k','4k','8k'],4:['500','1k','2k','4k']};
-  const dis={},list=[];for(const key in A){A[key].forEach((x,i)=>{const y=B[key][i];if(x!==y){dis[ids[key]+i]=1;list.push(`${names[key]} ${fq[A[key].length][i]}: ${x??'—'} vs ${y??'—'}`)}})}
-  (a.unclear||[]).concat(b.unclear||[]).forEach(u=>{if(typeof u==='string'&&!list.some(l=>l.startsWith(u)))list.push(`${u}: unclear`)});
-  v.find.ag={...A,rM:!!a.rMasked,lM:!!a.lMasked};if(!!a.rMasked!==!!b.rMasked)list.push('Rt BC masking: readings disagree');if(!!a.lMasked!==!!b.lMasked)list.push('Lt BC masking: readings disagree');
-  Object.assign(v.find,{dis,disList:list,agFromImg:true,agOk:false,pta:'',ptaNotes:''});
-  S.agMsg=list.length?`Read twice. ${list.length} value(s) to check (highlighted).`:'Read twice — both readings match. Still glance at the photo before confirming.';S.agBad=list.length?1:0;
- }catch(e){S.agMsg=e?.code==='not_granted'?'Permission to ask Claude was not given. Type the values instead.':'Could not read the photo. Try a clearer, straight photo, or type the values.';S.agBad=1}
- rerender()}
-const REP_RULES=`You write audiology clinic reports in English for the EMR. Use ONLY the data given. Never invent findings, diagnoses, test results or recommendations.
-Keep the PTA line EXACTLY as given, character for character (it comes from the clinic's own rules). If PTA notes are given, put them on the line under it.
-Format, plain text, no markdown, no bullet symbols:
-Patient: File <n>, Age <age>
-Visit: <visit type>, <date>
-Case history: <1–3 short clinical sentences from the patient answers, e.g. "Patient reports bilateral hearing difficulty for months with pulsatile tinnitus.">
-Red flags: <list, or "None reported">
-Otoscopy: <finding or "Not documented">
-Tympanometry: <finding or "Not documented">
-PTA: <line verbatim, or "Not documented">
-Then, only if the clinician wrote additions: work findings into the matching lines above, and put plans or recommendations they wrote under "Plan:".`;
-function repData(v){const c=v.find||{};const a={};for(const q of Q[v.vt])if(!q.when||q.when(v.ans))a[QEN[q.id]]=en(v,q.id);
- return {file:v.file,age:v.age||null,visit:v.vt==='pta'?'Hearing assessment (PTA)':'Hearing aid programming',date:fmt(v.created),patient_answers:a,red_flags:flags(v),otoscopy:c.oto||null,tympanometry:c.tymp||null,pta_line:c.pta||null,pta_notes:c.ptaNotes||null,clinician_additions:c.notes||null}}
-async function writeReport(withCurrent){
- const s=await getSample(),v=S.v;if(!s){v.report=report(v);S.info='Claude is not available here — a template report was filled in.';return rerender()}
- S.busy='rep';S.info='';rerender();
- const input=`${REP_RULES}\n\nVisit data (JSON):\n${JSON.stringify(repData(v))}${withCurrent&&v.report?`\n\nCurrent report (the clinician may have edited it; keep their edits unless the additions change them):\n${v.report}`:''}\n\nWrite the report now.`;
- try{const r=await s(input,{modelTier:'default',onText:({text})=>{const t=$('#rep');if(t)t.value=text}});v.report=r.text.trim();await putV(v);S.info='Report written and saved. Check it before copying.'}
- catch(e){S.info=e?.code==='not_granted'?'Permission to ask Claude was not given.':'Could not write the report. Try again.'}
- S.busy=0;rerender()}
+// Node: id, ic, t (Arabic for patient), en (staff gloss), sub, list, opts[{t,ic,en,next,flag,c}], done (ready message)
+const N_=[
+// Reception
+{id:'r2',ic:'cal',t:'عندك موعد اليوم؟',en:'Do you have an appointment?',opts:[{...Y,next:'r3'},{...N,next:'r5',flag:1,en:'No appointment'}]},
+{id:'r3',ic:'clock',t:'الساعة كم موعدك؟',en:'Appointment time',opts:[{t:'٨ – ١٠ الصبح',ic:'clock',en:'8–10 AM',next:'r3b'},{t:'١٠ – ١٢ الظهر',ic:'clock',en:'10–12',next:'r3b'},{t:'١٢ – ٢ الظهر',ic:'clock',en:'12–2 PM',next:'r3b'},{t:'بعد ٢ العصر',ic:'clock',en:'After 2 PM',next:'r3b'},{t:'ما أدري',ic:'q',en:'Not sure',next:'r3b'}]},
+{id:'r3b',ic:'pen',t:'إيش اسم الأخصائي اللي موعدك عنده؟',sub:'اكتب الاسم، أو اضغط «ما أدري»',en:'Specialist name',input:{ph:'اسم الأخصائي',type:'text',next:'r4'},opts:[{t:'ما أدري',ic:'q',en:'Unknown',next:'r4'}]},
+{id:'r4',ic:'phone',t:'ورّ الأخصائي رسالة الموعد أو صورة الموعد',sub:'افتحها في جوالك ووجّهه للأخصائي، أو صوّرها وارفقها هنا',en:'Appointment SMS / photo',photo:1,opts:[{t:'ورّيته الرسالة',ic:'yes',c:'pri',en:'Shown on phone',next:'r4b'},{t:'ما عندي رسالة',ic:'no',en:'No SMS',flag:1,next:'r4b'}]},
+{id:'r4b',ic:'doc',t:'اكتب رقم ملفك',sub:'تلقاه في رسالة الموعد أو بطاقة المستشفى',en:'File number (MRN)',input:{ph:'رقم الملف',type:'num',next:'END',cont:1,done:'عنده موعد — شيك البيانات وكمّل الإجراءات'},opts:[{t:'ما أعرف رقم ملفي',ic:'q',en:'Unknown',flag:1,next:'END',cont:1,done:'عنده موعد (بدون رقم ملف) — كمّل الإجراءات'}]},
+{id:'r5',ic:'go',t:'ما عندك موعد؟ روح للاستقبال واحجز من هناك',sub:'وبعدين تقدر تحجز بنفسك كذا:',list:['الاستقبال يحجز لك موعد اليوم','أو من تطبيق المستشفى أو تطبيق صحتي','اختر عيادة السمعيات (Audiology)'],en:'No appointment — referred to reception, booking explained',opts:[{t:'فهمت، بروح للاستقبال',ic:'yes',c:'pri',en:'Going to reception',next:'END',done:'ما عنده موعد — تحوّل للاستقبال وانشرح له كيف يحجز'},{t:'أبي أحد يوديني',ic:'hand',en:'Needs someone to walk him to reception',flag:1,next:'END',done:'ما عنده موعد — يحتاج أحد يوديه للاستقبال'}]},
+// PTA
+// PTA case history. The patient picks complaints in p3; ONLY the picked complaints get their own descriptive questions
+// (nothing is asked — or written in the summary — about a complaint the patient did not raise). All branches end at h4 → p6.
+{id:'p3',ic:'q',multi:1,after:'h4',t:'وش سبب الزيارة؟',sub:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',en:'Reason for visit',opts:[{t:'أحتاج تقرير أو تخطيط سمع',ic:'doc',en:'Report / audiogram',next:'rp1'},{t:'ضعف بالسمع',ic:'ear',en:'Hearing loss',next:'w1'},{t:'فقدت سمعي فجأة',ic:'ear',en:'Sudden hearing loss',flag:1,next:'s1'},{t:'عندي طنين أو أسمع صوت في راسي',ic:'wave',en:'Tinnitus',next:'t1'},{t:'دوخة أو عدم اتزان',ic:'dizzy',en:'Dizziness / imbalance',flag:1,next:'d1'},{t:'ألم بالأذن',ic:'pain',en:'Ear pain',flag:1,next:'pn1'},{t:'إفرازات من الأذن',ic:'drop',en:'Ear discharge',flag:1,next:'dc1'},{t:'كتمة أو انسداد بالأذن',ic:'ear',en:'Blocked / full ear',next:'fu1'},{t:'تضايقني الأصوات العالية',ic:'wave',en:'Sound sensitivity (hyperacusis)',next:'hy1'},{t:'فحص قبل أو بعد عملية',ic:'clip',en:'Pre/post-op hearing test',next:'op1'},{t:'محوّل من دكتور',ic:'doc',en:'Referred by a doctor',next:'rf1'},{t:'فحص دوري',ic:'clip',en:'Routine check',next:'h4'},{t:'سبب ثاني',ic:'pen',en:'Other reason',next:'p3o'}]},
+{id:'p3o',ic:'pen',t:'اكتب سبب زيارتك',sub:'بكلماتك، باختصار',en:'Reason (patient wrote)',input:{ph:'سبب الزيارة…',type:'text',next:'NEXTR'},opts:[{t:'تخطّي',ic:'go',en:'Other reason — not written',next:'NEXTR'}]},
+// report: which body is it for (many Deaf patients need it for social-development services)
+{id:'rp1',ic:'doc',t:'التقرير لأي جهة؟',en:'Report — for',opts:[{t:'التنمية الاجتماعية',s:'وزارة الموارد البشرية والتنمية الاجتماعية',ic:'doc',en:'Ministry of Human Resources & Social Development',next:'NEXTR'},{t:'وزارة التعليم',s:'المدرسة أو الجامعة',ic:'doc',en:'Ministry of Education (school / university)',next:'NEXTR'},{t:'جهة ثانية',ic:'pen',en:'Other body',nolog:1,next:'rp1o'},{t:'ما أحتاج تقرير، بس تخطيط سمع',ic:'ear',en:'No report — audiogram only',next:'NEXTR'}]},
+{id:'rp1o',ic:'pen',t:'اكتب اسم الجهة',sub:'مثلاً: جهة العمل أو التأمين',en:'Report — for (patient wrote)',input:{ph:'اسم الجهة…',type:'text',next:'NEXTR'},opts:[{t:'تخطّي',ic:'go',en:'Report — for: other body (not written)',next:'NEXTR'}]},
+// hearing loss → onset, ear, self-rated degree, hearing aid
+{id:'w1',ic:'clock',t:'متى بدأ ضعف السمع؟',en:'Hearing loss — onset',opts:[{t:'من قريب',ic:'clock',en:'Recent',next:'w2'},{t:'من كم شهر',ic:'clock',en:'Months',next:'w2'},{t:'من سنين',ic:'clock',en:'Years',next:'w2'},{t:'من الولادة أو من وأنا صغير',ic:'clock',en:'Since birth / childhood',next:'w2'}]},
+{id:'w2',ic:'ear',t:'بأي أذن؟',sub:'اللي تحس إنها أضعف',en:'Hearing loss — which ear',opts:EARS('w3')},
+{id:'w3',ic:'ear',t:'كيف تسمع الكلام؟',sub:'اختر الأقرب لحالك',en:'Self-rated hearing loss',opts:DEG('w4')},
+{id:'w4',ic:'hp',t:'تلبس سماعة طبية؟',en:'Hearing aid use',opts:[{t:'إيه، ألبسها',ic:'yes',c:'y',en:'Wears hearing aid(s)',next:'NEXTR'},{t:'عندي بس ما ألبسها',ic:'q',en:'Has hearing aid(s) — not using',next:'NEXTR'},{t:'لا',ic:'no',c:'n',en:'No hearing aid',next:'NEXTR'}]},
+// sudden loss → onset, ER, ear, self-rated degree
+{id:'s1',ic:'clock',t:'متى بدأ فقدان السمع؟',en:'Sudden loss — onset',opts:[{t:'أقل من ٣ أيام',ic:'clock',en:'< 3 days — URGENT',flag:1,next:'s2'},{t:'من أسبوع تقريباً',ic:'clock',en:'~1 week',flag:1,next:'s2'},{t:'من شهر أو أكثر',ic:'clock',en:'≥ 1 month',flag:1,next:'s2'}]},
+{id:'s2',ic:'go',t:'رحت للطوارئ؟',en:'Went to the ER for the sudden loss?',opts:[{...Y,en:'ER — yes',next:'s3'},{...N,en:'ER — NO',flag:1,next:'s3'}]},
+{id:'s3',ic:'ear',t:'بأي أذن؟',sub:'الأذن اللي راح سمعها فجأة',en:'Sudden loss — which ear',opts:EARS('s4')},
+{id:'s4',ic:'ear',t:'كيف تسمع الكلام الحين؟',sub:'بالأذن اللي تأثرت',en:'Self-rated hearing loss',opts:DEG('NEXTR')},
+// tinnitus → type (with sound samples), ear, pattern
+{id:'t1',ic:'wave',t:'وش نوع الطنين اللي تسمعه؟',sub:'اضغط زر التشغيل جنب كل نوع وتسمع صوته، واختر الأقرب للي في أذنك',en:'Tinnitus type',opts:[{t:'نابض (مع دقات القلب)',ic:'wave',en:'Pulsatile tinnitus — refer ENT',flag:1,snd:'pulse',next:'t2'},{t:'وشّة (نويز)',ic:'wave',en:'Broadband noise tinnitus',snd:'noise',next:'t2'},{t:'صوت حاد ضيّق (ناروباند)',ic:'wave',en:'Narrowband noise tinnitus',snd:'narrow',next:'t2'},{t:'نوع ثاني',ic:'pen',en:'Other tinnitus',next:'t1o'}]},
+{id:'t1o',ic:'pen',t:'وصّف الطنين اللي تسمعه',sub:'وش يشبه؟ مثل صفير، وزّة، صوت ماء أو هواء… اكتبه بكلماتك',en:'Tinnitus — patient description',input:{ph:'يشبه…',type:'text',next:'t2'},opts:[{t:'ما أعرف أوصفه',ic:'q',en:'Tinnitus — could not describe',next:'t2'}]},
+{id:'t2',ic:'ear',t:'وين تسمع الطنين؟',en:'Tinnitus — side',opts:[...EARS('t3'),{t:'داخل راسي',ic:'q',en:'In the head',next:'t3'}]},
+{id:'t3',ic:'clock',t:'الطنين دايم ولا يجي ويروح؟',en:'Tinnitus — pattern',opts:[{t:'دايم، طول الوقت',ic:'clock',en:'Constant',next:'NEXTR'},{t:'يجي ويروح',ic:'clock',en:'Intermittent',next:'NEXTR'}]},
+// dizziness → what it feels like, duration, positional, nausea
+{id:'d1',ic:'dizzy',t:'وش تحس فيه بالضبط؟',sub:'اختر الأقرب لإحساسك',en:'Dizziness — character',opts:[{t:'الدنيا تلف حولي',s:'دوران',ic:'dizzy',en:'Spinning (vertigo)',flag:1,next:'d2'},{t:'أحس إني بطيح أو بيغمى علي',s:'خفة راس',ic:'dizzy',en:'Light-headed / pre-syncope',flag:1,next:'d2'},{t:'ما أقدر أمشي مستقيم',s:'عدم اتزان',ic:'go',en:'Unsteady / imbalance when walking',flag:1,next:'d2'}]},
+{id:'d2',ic:'clock',t:'الدوخة كم تستمر؟',en:'Dizziness — duration',opts:[{t:'ثواني',ic:'clock',en:'Seconds',next:'d3'},{t:'دقايق',ic:'clock',en:'Minutes',next:'d3'},{t:'ساعات',ic:'clock',en:'Hours',flag:1,next:'d3'},{t:'أيام',ic:'clock',en:'Days',flag:1,next:'d3'}]},
+{id:'d3',ic:'moon',t:'لو انقلبت على السرير أو رفعت راسك، تجيك الدوخة؟',en:'Dizziness — positional (rolling in bed / looking up)',opts:[{...Y,en:'Positional — YES',flag:1,next:'d4'},{...N,en:'Not positional',next:'d4'}]},
+{id:'d4',ic:'q',t:'مع الدوخة يجيك غثيان أو استفراغ؟',en:'Dizziness — nausea / vomiting',opts:[{...Y,en:'With nausea / vomiting',flag:1,next:'NEXTR'},{...N,en:'No nausea',next:'NEXTR'}]},
+// ear pain → ear, severity, since when
+{id:'pn1',ic:'ear',t:'أي أذن توجعك؟',en:'Ear pain — which ear',opts:EARS('pn2')},
+{id:'pn2',ic:'pain',t:'الألم قد إيش؟',en:'Ear pain — severity',opts:[{t:'خفيف',ic:'pain',en:'Mild',next:'pn3'},{t:'متوسط',ic:'pain',en:'Moderate',next:'pn3'},{t:'شديد',ic:'pain',en:'Severe',flag:1,next:'pn3'}]},
+{id:'pn3',ic:'clock',t:'من متى الألم؟',en:'Ear pain — duration',opts:[{t:'من أيام',ic:'clock',en:'Days',next:'NEXTR'},{t:'من أسابيع',ic:'clock',en:'Weeks',next:'NEXTR'},{t:'من شهور، أو يروح ويرجع',ic:'clock',en:'Months / recurrent',flag:1,next:'NEXTR'}]},
+// discharge → ear, appearance, smell, since when
+{id:'dc1',ic:'ear',t:'من أي أذن تنزل الإفرازات؟',en:'Discharge — which ear',opts:EARS('dc2')},
+{id:'dc2',ic:'drop',t:'وش شكل الإفرازات؟',sub:'اختر الأقرب',en:'Discharge — appearance',opts:[{t:'شفافة مثل الماء',ic:'drop',en:'Clear / watery',next:'dc3'},{t:'بيضاء أو صفراء وثقيلة',s:'مثل الصديد',ic:'drop',en:'White-yellow, thick (purulent)',flag:1,next:'dc3'},{t:'فيها دم',ic:'drop',en:'Blood-stained',flag:1,next:'dc3'},{t:'بنية أو مثل الشمع الذايب',ic:'drop',en:'Brown / wax-like',next:'dc3'}]},
+{id:'dc3',ic:'q',t:'لها ريحة مو حلوة؟',en:'Discharge — odour',opts:[{...Y,en:'Foul-smelling',flag:1,next:'dc4'},{...N,en:'No odour',next:'dc4'}]},
+{id:'dc4',ic:'clock',t:'من متى تنزل؟',en:'Discharge — duration',opts:[{t:'من أيام',ic:'clock',en:'Days',next:'NEXTR'},{t:'من أسابيع',ic:'clock',en:'Weeks',flag:1,next:'NEXTR'},{t:'من شهور، أو تروح وترجع',ic:'clock',en:'Months / recurrent (chronic)',flag:1,next:'NEXTR'}]},
+// fullness → ear, pattern
+{id:'fu1',ic:'ear',t:'أي أذن فيها الكتمة؟',en:'Fullness — which ear',opts:EARS('fu2')},
+{id:'fu2',ic:'clock',t:'الكتمة كيف تجيك؟',en:'Fullness — pattern',opts:[{t:'دايم',ic:'clock',en:'Constant',next:'NEXTR'},{t:'تجي وتروح',ic:'clock',en:'Comes and goes',next:'NEXTR'},{t:'بعد الطيارة أو الغوص',ic:'go',en:'After flying / diving',next:'NEXTR'},{t:'مع الزكام أو الحساسية',ic:'q',en:'With a cold / allergy',next:'NEXTR'}]},
+// sound sensitivity
+{id:'hy1',ic:'wave',t:'الأصوات العالية وش تسوي فيك؟',en:'Sound sensitivity — effect',opts:[{t:'تضايقني بس',ic:'wave',en:'Discomfort only',next:'NEXTR'},{t:'توجعني في أذني',ic:'pain',en:'Pain with loud sound',flag:1,next:'NEXTR'},{t:'أصوات معينة بس',s:'مثل صوت الأكل أو التنفس',ic:'q',en:'Specific sounds only (misophonia?)',next:'NEXTR'}]},
+// referral
+{id:'rf1',ic:'doc',t:'مين الدكتور اللي حوّلك؟',en:'Referred by',opts:[{t:'دكتور أنف وأذن وحنجرة',ic:'ear',en:'ENT',next:'NEXTR'},{t:'طبيب أسرة أو عام',ic:'doc',en:'Family / GP',next:'NEXTR'},{t:'دكتور أطفال',ic:'fam',en:'Paediatrics',next:'NEXTR'},{t:'دكتور ثاني',ic:'q',en:'Other doctor',next:'NEXTR'}]},
+// surgery (pre/post-op hearing test)
+{id:'op1',ic:'clip',t:'الفحص قبل العملية ولا بعدها؟',en:'Surgery — timing',opts:[{t:'قبل العملية',ic:'clock',en:'Pre-op hearing test',next:'op2'},{t:'بعد العملية',ic:'yes',en:'Post-op hearing test',next:'op2'}]},
+{id:'op2',ic:'clip',t:'وش نوع العملية؟',en:'Surgery — type',opts:[{t:'اللحمية',ic:'neck',en:'Adenoidectomy',next:'NEXTR'},{t:'أنابيب الأذن (للزبدة / السوائل ورا الطبلة)',ic:'ear',en:'Ventilation tubes (glue ear / OME)',next:'op3'},{t:'اللحمية + أنابيب الأذن',ic:'ear',en:'Adenoidectomy + ventilation tubes',next:'op3'},{t:'ترقيع طبلة الأذن',ic:'ear',en:'Tympanoplasty',next:'op3'},{t:'عملية ثانية',ic:'pen',en:'Other surgery',next:'op2o'}]},
+{id:'op2o',ic:'pen',t:'اكتب اسم العملية',sub:'أو وش سوّوا لك فيها',en:'Surgery (patient wrote)',input:{ph:'اسم العملية…',type:'text',next:'op3'},opts:[{t:'ما أعرف',ic:'q',en:'Surgery type unknown',next:'op3'}]},
+{id:'op3',ic:'ear',t:'بأي أذن؟',sub:'الأذن اللي فيها العملية',en:'Surgery — which ear',opts:EARS('NEXTR')},
+{id:'h4',ic:'cal',t:'عندك موعد مع الأنف والأذن والحنجرة؟',en:'ENT appointment booked?',opts:[{...Y,en:'ENT appointment — yes',next:'p6'},{...N,en:'ENT appointment — no',next:'p6'}]},
+{id:'p6',ic:'hp',t:'بنلبسك سماعة على أذنك',sub:'بتسمع أصوات صفير، بعضها واطي مرة',en:'Explain: headphones + tones',opts:OK('p7')},
+{id:'p7',ic:'hand',t:'أول ما تسمع أي صوت، حتى لو واطي: ارفع يدك أو اضغط الزر',en:'Explain: raise hand / press button',opts:OK('p8')},
+{id:'p8',ic:'q',t:'فهمت طريقة الاختبار؟',en:'Understood the PTA instructions?',opts:[{...Y,next:'END',done:'Patient ready for PTA — المريض جاهز للاختبار'},{...N,en:'Not understood — re-explained',flag:1,next:'p6'}]},
+// ===== Hearing-aid programming / follow-up (own link: ?m=ha). Same idea as PTA: experience first, then today's problem —
+// each problem the patient picks gets its own short question — then where it's hard, benefit, satisfaction, and the programming explanation.
+{id:'ha1',ic:'ear',t:'بأي أذن تلبس السماعة؟',en:'Hearing aid — side',opts:EARS('ha2')},
+{id:'ha2',ic:'clock',t:'كم صار لك تستخدم السماعة؟',en:'HA experience',opts:[{t:'توني استلمتها',s:'أقل من شهر',ic:'clock',en:'New user (< 1 month)',next:'ha3'},{t:'من شهر إلى ٦ شهور',ic:'clock',en:'1–6 months',next:'ha3'},{t:'من ٦ شهور إلى سنة',ic:'clock',en:'6–12 months',next:'ha3'},{t:'أكثر من سنة',ic:'clock',en:'> 1 year',next:'ha3'}]},
+{id:'ha3',ic:'clock',t:'كم ساعة تلبسها في اليوم؟',en:'HA use — hours per day',opts:[{t:'طول اليوم',s:'أكثر من ٨ ساعات',ic:'yes',c:'y',en:'> 8 h/day',next:'ha5'},{t:'من ٤ إلى ٨ ساعات',ic:'clock',en:'4–8 h/day',next:'ha5'},{t:'أقل من ٤ ساعات',ic:'clock',en:'< 4 h/day',flag:1,next:'ha3w'},{t:'ما ألبسها',ic:'no',c:'n',en:'Not wearing it',flag:1,next:'ha3w'}]},
+{id:'ha3w',ic:'q',multi:1,after:'ha5',t:'وش اللي يخليك ما تلبسها أكثر؟',sub:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',en:'Reasons for low use',opts:[{t:'الصوت عالي أو مزعج',ic:'wave',en:'Too loud / annoying',next:'NEXTR'},{t:'ما أحس إنها تفيدني',ic:'ear',en:'No perceived benefit',next:'NEXTR'},{t:'تألمني أو تضايق أذني',ic:'pain',en:'Discomfort / pain',next:'NEXTR'},{t:'ما تعوّدت عليها أو أنساها',ic:'q',en:'Not used to it / forgets',next:'NEXTR'},{t:'البطارية تخلص بسرعة',ic:'fast',en:'Battery runs out',next:'NEXTR'},{t:'أستحي ألبسها',ic:'eye',en:'Cosmetic / embarrassed',next:'NEXTR'},{t:'سبب ثاني',ic:'pen',en:'Other reason',next:'ha3o'}]},
+{id:'ha3o',ic:'pen',t:'اكتب السبب',sub:'بكلماتك، باختصار',en:'Low use — patient wrote',input:{ph:'السبب…',type:'text',next:'NEXTR'},opts:[{t:'تخطّي',ic:'go',en:'Not written',next:'NEXTR'}]},
+{id:'ha5',ic:'hp',multi:1,after:'ha6',t:'وش سبب زيارتك اليوم؟',sub:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',en:'Visit reason',opts:[{t:'متابعة أو برمجة دورية',ic:'clip',en:'Routine follow-up / reprogramming',next:'ha6'},{t:'الصوت واطي',ic:'ear',en:'Too soft',next:'ha6'},{t:'الصوت عالي أو مزعج',ic:'wave',en:'Too loud / uncomfortable',next:'hl1'},{t:'أسمع الكلام بس مو واضح',ic:'ear',en:'Speech not clear',next:'ha6'},{t:'الزحمة والضجيج يضايقوني',ic:'fam',en:'Trouble in noise',next:'ha6'},{t:'صوتي أسمعه غريب أو مكتوم',ic:'q',en:'Own voice odd / boomy (occlusion)',next:'ha6'},{t:'تصفّر',ic:'wave',en:'Feedback / whistling',next:'hf1'},{t:'تألمني أو ما تركب زين',ic:'pain',en:'Fit / comfort problem',flag:1,next:'hfit1'},{t:'فيها عطل أو مشكلة بطارية',ic:'no',en:'Device fault / battery',flag:1,next:'hx1'},{t:'الجوال أو البلوتوث',ic:'phone',en:'Phone / Bluetooth',next:'ha6'},{t:'أبي أغيّر السماعة',ic:'hp',en:'Wants a new device',next:'ha6'},{t:'سبب ثاني',ic:'pen',en:'Other reason',next:'hao'}]},
+{id:'hl1',ic:'wave',t:'وش الأصوات اللي تزعجك أكثر؟',en:'Uncomfortable sounds',opts:[{t:'صوتي أنا',ic:'q',en:'Own voice',next:'NEXTR'},{t:'الأصوات القوية',s:'مثل الأبواب والصحون',ic:'wave',en:'Sudden loud sounds (doors, dishes)',next:'NEXTR'},{t:'الزحمة والضجيج',ic:'fam',en:'Crowds / noise',next:'NEXTR'},{t:'كل الأصوات',ic:'ear',en:'Everything',next:'NEXTR'}]},
+{id:'hf1',ic:'wave',t:'متى تصفّر السماعة؟',en:'Feedback — when',opts:[{t:'لما أحطها أو أطلّعها',ic:'hand',en:'When inserting / removing',next:'NEXTR'},{t:'لما أتكلم أو آكل',ic:'q',en:'When talking / chewing',next:'NEXTR'},{t:'لما أقرّب الجوال أو يدي',ic:'phone',en:'Phone / hand near the ear',next:'NEXTR'},{t:'طول الوقت',ic:'clock',en:'Constant',flag:1,next:'NEXTR'}]},
+{id:'hfit1',ic:'pain',t:'وش تحس في أذنك من السماعة؟',en:'Fit problem',opts:[{t:'ألم',ic:'pain',en:'Pain',flag:1,next:'NEXTR'},{t:'حكة أو حساسية',ic:'hand',en:'Itch / irritation',next:'NEXTR'},{t:'تطيح أو ما تثبت',ic:'ear',en:'Falls out / loose',next:'NEXTR'},{t:'ثقيلة أو مضايقة',ic:'q',en:'Heavy / uncomfortable',next:'NEXTR'}]},
+{id:'hx1',ic:'no',t:'وش المشكلة في السماعة؟',en:'Device problem',opts:[{t:'ما تشتغل أبداً',ic:'no',en:'Dead',flag:1,next:'NEXTR'},{t:'تقطع، تشتغل وتطفي',ic:'wave',en:'Intermittent',next:'NEXTR'},{t:'البطارية أو الشحن يخلص بسرعة',ic:'fast',en:'Battery / charge drains fast',next:'NEXTR'},{t:'الصوت فيه خشخشة',ic:'wave',en:'Distorted / crackling',next:'NEXTR'},{t:'دخلها ماء أو طاحت',ic:'drop',en:'Water / drop damage',next:'NEXTR'}]},
+{id:'hao',ic:'pen',t:'اكتب سبب زيارتك',sub:'بكلماتك، باختصار',en:'Visit reason — patient wrote',input:{ph:'السبب…',type:'text',next:'NEXTR'},opts:[{t:'تخطّي',ic:'go',en:'Other reason — not written',next:'NEXTR'}]},
+{id:'ha6',ic:'fam',multi:1,after:'ha7',t:'وين تحس إن السمع صعب حتى مع السماعة؟',sub:'تقدر تختار أكثر من مكان',en:'Difficult situations',opts:[{t:'البيت',ic:'door',en:'Home',next:'NEXTR'},{t:'السيارة أو الشارع',ic:'go',en:'Car / street',next:'NEXTR'},{t:'التجمعات والمطاعم',ic:'fam',en:'Gatherings / restaurants',next:'NEXTR'},{t:'المسجد',ic:'safe',en:'Mosque',next:'NEXTR'},{t:'الشغل أو المدرسة',ic:'doc',en:'Work / school',next:'NEXTR'},{t:'المكالمات',ic:'phone',en:'Phone calls',next:'NEXTR'},{t:'التلفزيون',ic:'eye',en:'TV',next:'NEXTR'},{t:'ما عندي صعوبة',ic:'yes',en:'No difficulty',next:'NEXTR'}]},
+{id:'ha7',ic:'ear',t:'السماعة ساعدتك قد إيش؟',en:'Benefit',opts:[{t:'ساعدتني كثير',ic:'yes',c:'y',en:'A lot',next:'ha8'},{t:'ساعدتني شوي',ic:'q',en:'A little',next:'ha8'},{t:'ما ساعدتني',ic:'no',c:'n',en:'None',flag:1,next:'ha8'}]},
+{id:'ha8',ic:'q',t:'كيف رضاك عن السماعة؟',en:'Satisfaction',opts:[{t:'راضي',ic:'yes',c:'y',en:'Satisfied',next:'ha9'},{t:'نوعاً ما',ic:'q',en:'Somewhat',next:'ha9'},{t:'مو راضي',ic:'no',c:'n',en:'Not satisfied',flag:1,next:'ha9'}]},
+{id:'ha9',ic:'clip',t:'الحين بنبرمج السماعة',sub:'الأخصائي بيوصّلها بالكمبيوتر ويعدّل الصوت شوي شوي',en:'Explain: programming on the computer',opts:OK('ha10')},
+{id:'ha10',ic:'ear',t:'بعد كل تعديل، قل للأخصائي كيف تسمع',sub:'إذا الصوت عالي أو واطي أو مو واضح',en:'Explain: give feedback after each change',opts:OK('ha11')},
+{id:'ha11',ic:'q',t:'فهمت وش بنسوي؟',en:'Understood the programming steps?',opts:[{...Y,next:'END',done:'Ready for hearing-aid programming — جاهز لبرمجة السماعة'},{...N,en:'Not understood — re-explained',flag:1,next:'ha9'}]},
+// Vestibular
+{id:'v1',ic:'fast',t:'أنت صايم من ٤ ساعات أو أكثر؟',en:'Fasting ≥ 4 hours?',opts:[{...Y,next:'v2'},{...N,en:'NOT fasting 4h',flag:1,next:'v2'}]},
+{id:'v2',ic:'neck',t:'عندك ألم في رقبتك الحين؟',en:'Neck pain now?',opts:[{...Y,en:'Neck pain — YES',flag:1,next:'v3'},{...N,next:'v3'}]},
+{id:'v3',ic:'gog',t:'بنلبسك نظارة فيها كاميرا تصوّر حركة عيونك',en:'Explain: goggles',opts:OK('v4')},
+{id:'v4',ic:'eye',t:'لازم تخلي عيونك مفتوحة طول الاختبار',en:'Explain: keep eyes open',opts:OK('v5')},
+{id:'v5',ic:'safe',t:'ممكن تحس بدوخة شوي، وهذا طبيعي ويروح. الاختبار آمن',en:'Explain: may feel dizzy, test is safe',opts:OK('v6')},
+{id:'v6',ic:'hand',t:'إذا تعبت أو جاك غثيان، ارفع يدك ونوقف',en:'Explain: raise hand to stop',opts:OK('v7')},
+{id:'v7',ic:'q',t:'فهمت طريقة الاختبار؟',en:'Understood vestibular instructions?',opts:[{...Y,next:'END',done:'Patient ready for vestibular testing — المريض جاهز'},{...N,en:'Not understood — re-explained',flag:1,next:'v3'}]},
+// ABR
+{id:'a1',ic:'moon',t:'نمت أمس عادي؟ ولا مواصل؟',en:'Slept last night or sleep-deprived?',opts:[{t:'مواصل (ما نمت)',ic:'eye',en:'Sleep-deprived (good for ABR)',next:'a2'},{t:'نمت عادي',ic:'moon',en:'Slept normally',flag:1,next:'a2'}]},
+{id:'a2',ic:'neck',t:'عندك ألم في رقبتك الحين؟',en:'Neck pain now?',opts:[{...Y,en:'Neck pain — YES',flag:1,next:'a3'},{...N,next:'a3'}]},
+{id:'a3',ic:'dot',t:'بنحط لصقات صغيرة على راسك وورا أذنك',en:'Explain: electrodes',opts:OK('a4')},
+{id:'a4',ic:'hp',t:'بتسمع أصوات طقطقة، وما تحتاج ترد أو تسوي شي',en:'Explain: clicks, no response needed',opts:OK('a5')},
+{id:'a5',ic:'moon',t:'استرخِ وغمّض عيونك وحاول تنام',sub:'كل ما كنت مرتاح أكثر، طلعت النتيجة أدق',en:'Explain: relax and sleep',opts:OK('a6')},
+{id:'a6',ic:'safe',t:'الاختبار آمن وما يوجع',en:'Explain: safe, painless',opts:OK('a7')},
+{id:'a7',ic:'q',t:'فهمت طريقة الاختبار؟',en:'Understood ABR instructions?',opts:[{...Y,next:'END',done:'Patient ready for ABR — المريض جاهز'},{...N,en:'Not understood — re-explained',flag:1,next:'a3'}]},
+// Quick phrases
+{id:'k1',ic:'wait',t:'انتظر شوي لو سمحت',en:'Please wait',opts:OK('BACK'),quick:1},
+{id:'k2',ic:'go',t:'تعال معي',en:'Come with me',opts:OK('BACK'),quick:1},
+{id:'k3',ic:'chair',t:'تفضل اجلس هنا',en:'Sit here',opts:OK('BACK'),quick:1},
+{id:'k4',ic:'ear',t:'تلبس سماعة طبية؟',en:'Wears a hearing aid?',opts:[{...Y,next:'BACK'},{...N,next:'BACK'}],quick:1},
+{id:'k5',ic:'hand',t:'تحتاج شي؟',en:'Need anything?',opts:[{t:'ماء',ic:'cup',en:'Water',next:'BACK'},{t:'دورة المياه',ic:'door',en:'Restroom',next:'BACK'},{t:'لا، شكراً',ic:'no',en:'No, thanks',next:'BACK'}],quick:1},
+{id:'k6',ic:'q',t:'تحس بأي تعب أو ألم الحين؟',en:'Any discomfort now?',opts:[{...Y,flag:1,next:'BACK'},{...N,next:'BACK'}],quick:1},
+{id:'k7',ic:'yes',t:'خلصنا الاختبار، شكراً لك',en:'Test finished',opts:OK('BACK'),quick:1},
+{id:'k8',ic:'doc',t:'الدكتور بيشرح لك النتيجة',en:'Doctor will explain results',opts:OK('BACK'),quick:1},
+{id:'k9',ic:'pen',t:'اكتب لي اللي تبيه',en:'Patient writes',write:1,quick:1}
+];
+const M=Object.fromEntries(N_.map(n=>[n.id,n]));
+// v2 codes (before the report question, 2026-12-15): the report reason went straight on
+const M2=Object.assign({},M,{p3:{...M.p3,opts:M.p3.opts.map((o,i)=>i===0?{...o,next:'h4'}:o)}});
+// Handoff codes of version 1 (made 2026-12-12, before the complaint-specific questions) replay on the PTA questions as they were then.
+const M1=Object.assign({},M,Object.fromEntries([
+{id:'p3',ic:'q',multi:1,t:'وش سبب الزيارة؟',sub:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',en:'Reason for visit',opts:[{t:'أحتاج تقرير أو تخطيط سمع',ic:'doc',en:'Report / audiogram',next:'h1'},{t:'ضعف بالسمع',ic:'ear',en:'Hearing loss',next:'w1'},{t:'فقدت سمعي فجأة',ic:'ear',en:'Sudden hearing loss',flag:1,next:'s1'},{t:'عندي طنين أو أسمع صوت في راسي',ic:'wave',en:'Tinnitus',next:'t1'},{t:'دوخة أو عدم اتزان',ic:'dizzy',en:'Dizziness / imbalance',flag:1,next:'h1'},{t:'ألم بالأذن',ic:'pain',en:'Ear pain',flag:1,next:'h1'},{t:'إفرازات من الأذن',ic:'drop',en:'Ear discharge',flag:1,next:'h1'},{t:'كتمة أو انسداد بالأذن',ic:'ear',en:'Blocked / full ear',next:'h1'},{t:'تضايقني الأصوات العالية',ic:'wave',en:'Sound sensitivity (hyperacusis)',next:'h1'},{t:'فحص قبل أو بعد عملية',ic:'clip',en:'Pre/post-op hearing test',next:'op1'},{t:'محوّل من دكتور',ic:'doc',en:'Referred by a doctor',next:'h1'},{t:'فحص دوري',ic:'clip',en:'Routine check',next:'h1'},{t:'سبب ثاني',ic:'pen',en:'Other reason',next:'p3o'}]},
+{id:'p3o',ic:'pen',t:'اكتب سبب زيارتك',sub:'بكلماتك، باختصار',en:'Reason (patient wrote)',input:{ph:'سبب الزيارة…',type:'text',next:'NEXTR'},opts:[{t:'تخطّي',ic:'go',en:'Other reason — not written',next:'NEXTR'}]},
+{id:'t1',ic:'wave',t:'وش نوع الطنين اللي تسمعه؟',sub:'اضغط زر التشغيل جنب كل نوع وتسمع صوته، واختر الأقرب للي في أذنك',en:'Tinnitus type',opts:[{t:'نابض (مع دقات القلب)',ic:'wave',en:'Pulsatile tinnitus — refer ENT',flag:1,snd:'pulse',next:'NEXTR'},{t:'وشّة (نويز)',ic:'wave',en:'Broadband noise tinnitus',snd:'noise',next:'NEXTR'},{t:'صوت حاد ضيّق (ناروباند)',ic:'wave',en:'Narrowband noise tinnitus',snd:'narrow',next:'NEXTR'},{t:'نوع ثاني',ic:'pen',en:'Other tinnitus',next:'t1o'}]},
+{id:'t1o',ic:'pen',t:'وصّف الطنين اللي تسمعه',sub:'وش يشبه؟ مثل صفير، وزّة، صوت ماء أو هواء… اكتبه بكلماتك',en:'Tinnitus — patient description',input:{ph:'يشبه…',type:'text',next:'NEXTR'},opts:[{t:'ما أعرف أوصفه',ic:'q',en:'Tinnitus — could not describe',next:'NEXTR'}]},
+{id:'s1',ic:'clock',t:'متى بدأ فقدان السمع؟',en:'Sudden loss — onset',opts:[{t:'أقل من ٣ أيام',ic:'clock',en:'< 3 days — URGENT',flag:1,next:'s2'},{t:'من أسبوع تقريباً',ic:'clock',en:'~1 week',flag:1,next:'s2'},{t:'من شهر أو أكثر',ic:'clock',en:'≥ 1 month',flag:1,next:'s2'}]},
+{id:'s2',ic:'go',t:'رحت للطوارئ؟',en:'Went to the ER for the sudden loss?',opts:[{...Y,en:'ER — yes',next:'NEXTR'},{...N,en:'ER — NO',flag:1,next:'NEXTR'}]},
+{id:'w1',ic:'clock',t:'متى بدأ ضعف السمع؟',en:'Hearing loss — onset',opts:[{t:'من قريب',ic:'clock',en:'Recent',next:'w2'},{t:'من كم شهر',ic:'clock',en:'Months',next:'w2'},{t:'من سنين',ic:'clock',en:'Years',next:'w2'}]},
+{id:'w2',ic:'ear',t:'بأي أذن؟',sub:'اللي تحس إنها أضعف',en:'Hearing loss — which ear',opts:[{t:'اليمين',ic:'right',en:'Right',next:'NEXTR'},{t:'اليسار',ic:'left',en:'Left',next:'NEXTR'},{t:'الثنتين',ic:'both',en:'Both',next:'NEXTR'}]},
+// surgery (pre/post-op hearing test)
+{id:'op1',ic:'clip',t:'الفحص قبل العملية ولا بعدها؟',en:'Surgery — timing',opts:[{t:'قبل العملية',ic:'clock',en:'Pre-op hearing test',next:'op2'},{t:'بعد العملية',ic:'yes',en:'Post-op hearing test',next:'op2'}]},
+{id:'op2',ic:'clip',t:'وش نوع العملية؟',en:'Surgery — type',opts:[{t:'اللحمية',ic:'neck',en:'Adenoidectomy',next:'NEXTR'},{t:'أنابيب الأذن (للزبدة / السوائل ورا الطبلة)',ic:'ear',en:'Ventilation tubes (glue ear / OME)',next:'op3'},{t:'اللحمية + أنابيب الأذن',ic:'ear',en:'Adenoidectomy + ventilation tubes',next:'op3'},{t:'ترقيع طبلة الأذن',ic:'ear',en:'Tympanoplasty',next:'op3'},{t:'عملية ثانية',ic:'pen',en:'Other surgery',next:'op2o'}]},
+{id:'op2o',ic:'pen',t:'اكتب اسم العملية',sub:'أو وش سوّوا لك فيها',en:'Surgery (patient wrote)',input:{ph:'اسم العملية…',type:'text',next:'op3'},opts:[{t:'ما أعرف',ic:'q',en:'Surgery type unknown',next:'op3'}]},
+{id:'op3',ic:'ear',t:'بأي أذن؟',sub:'الأذن اللي فيها العملية',en:'Surgery — which ear',opts:[{t:'اليمين',ic:'right',en:'Right',next:'NEXTR'},{t:'اليسار',ic:'left',en:'Left',next:'NEXTR'},{t:'الثنتين',ic:'both',en:'Both',next:'NEXTR'}]},
+{id:'h1',ic:'ear',t:'تحس بامتلاء (كتمة) في أذنك؟',en:'Aural fullness?',opts:[{...Y,en:'Aural fullness — YES',flag:1,next:'h2'},{...N,next:'h2'}]},
+{id:'h2',ic:'dizzy',t:'عندك دوخة؟',en:'Dizziness?',opts:[{...Y,en:'Dizziness — YES',flag:1,next:'h2b'},{...N,next:'h3'}]},
+{id:'h2b',ic:'moon',t:'لو انقلبت على السرير على الجهة الثانية، تجيك الدوخة؟',en:'Dizziness when rolling over in bed?',opts:[{...Y,en:'Positional (rolling in bed) — YES',flag:1,next:'h2c'},{...N,next:'h2c'}]},
+{id:'h2c',ic:'clock',t:'الدوخة كم تستمر؟',en:'Dizziness duration',opts:[{t:'ثواني',ic:'clock',en:'Seconds',next:'h3'},{t:'دقايق',ic:'clock',en:'Minutes',next:'h3'},{t:'ساعات',ic:'clock',en:'Hours',flag:1,next:'h3'},{t:'أيام',ic:'clock',en:'Days',flag:1,next:'h3'}]},
+{id:'h3',ic:'drop',t:'فيه إفرازات أو سوائل تنزل من أذنك؟',en:'Ear discharge?',opts:[{...Y,en:'Discharge — YES',flag:1,next:'h3e'},{...N,next:'h4'}]},
+{id:'h3e',ic:'ear',t:'من أي أذن؟',sub:'اللي تنزل منها الإفرازات',en:'Discharge — which ear',opts:[{t:'اليمين',ic:'right',en:'Right',next:'h4'},{t:'اليسار',ic:'left',en:'Left',next:'h4'},{t:'الثنتين',ic:'both',en:'Both',next:'h4'}]}
+].map(n=>[n.id,n])));
+const SC=[
+{id:'rec',soon:1,ic:'cal',t:'الاستقبال',q:'عندك موعد؟',en:'Reception — appointment check',start:'r2',d:'الساعة، الأخصائي، رسالة الموعد ورقم الملف. وإذا ما عنده موعد يتحوّل للاستقبال يحجز.'},
+{id:'pta',ic:'hp',k:'',t:'فحص السمع',q:'PTA',en:'Booth — pure-tone audiometry',start:'p3',d:''},
+{id:'ves',soon:1,ic:'gog',t:'Vestibular',en:'VNG / vestibular testing',start:'v1',d:'الصيام، الرقبة، العيون مفتوحة، آمن'},
+{id:'abr',soon:1,ic:'dot',t:'ABR',en:'Auditory brainstem response',start:'a1',d:'مواصل؟ الرقبة، استرخِ ونم، الشرح'},
+{id:'ha',ic:'hp',k:'',t:'برمجة سماعة طبية',q:'HA',en:'Hearing aid — programming / follow-up',start:'ha1',d:''}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+// ===== Animated signer (iconic gestures) =====
+const G={
+hello:[{r:[78,92,'open'],d:450,f:{m:'smile'}},{r:[96,84,'open'],d:250,f:{m:'smile'}},{r:[78,92,'open'],d:250,f:{m:'smile'}},{r:[96,84,'open'],d:250,f:{m:'smile'}}],
+scan:[{r:[135,180,'fist'],p:'phone',d:500},{r:[135,228,'fist'],p:'phone',d:650},{r:[135,180,'fist'],p:'phone',d:650}],
+q:[{r:[70,235,'open'],l:[230,235,'open'],d:450,f:{b:1,t:7}},{r:[62,226,'open'],l:[238,226,'open'],d:350,f:{b:1,t:7}}],
+cal:[{l:[185,218,'flat'],r:[150,200,'point'],d:450},{l:[185,218,'flat'],r:[178,210,'point'],d:350},{l:[185,218,'flat'],r:[178,222,'point'],d:300}],
+time:[{l:[180,226,'fist'],r:[150,212,'point'],d:450},{l:[180,226,'fist'],r:[172,220,'point'],d:250},{l:[180,226,'fist'],r:[160,212,'point'],d:200},{l:[180,226,'fist'],r:[172,220,'point'],d:250}],
+phone:[{r:[130,165,'fist'],p:'phone',d:500,f:{b:1}},{r:[122,152,'fist'],p:'phone',d:700,f:{b:1}}],
+yes:[{r:[115,195,'thumb'],d:400,f:{m:'smile',n:6}},{r:[115,195,'thumb'],d:250,f:{m:'smile'}},{r:[115,195,'thumb'],d:250,f:{m:'smile',n:6}}],
+no:[{r:[112,165,'point'],d:400,f:{s:-6}},{r:[98,165,'point'],d:220,f:{s:6}},{r:[112,165,'point'],d:220,f:{s:-6}},{r:[98,165,'point'],d:220,f:{s:6}}],
+enter:[{r:[110,200,'open'],d:400},{r:[45,185,'open'],d:600,f:{t:-6}}],
+come:[{r:[75,185,'open'],d:400},{r:[108,195,'fist'],d:300},{r:[75,185,'open'],d:300},{r:[108,195,'fist'],d:300}],
+bag:[{r:[85,255,'fist'],p:'bag',d:500},{r:[110,215,'fist'],p:'bag',d:650},{r:[110,215,'fist'],l:[172,226,'open'],p:'bag',d:450}],
+ear:[{r:[106,104,'point'],d:450},{r:[98,104,'point'],d:200},{r:[106,104,'point'],d:200}],
+dizzy:[{r:[100,70,'point'],d:400,f:{t:5,e:'swirl'}},{r:[86,82,'point'],d:200,f:{t:-5,e:'swirl'}},{r:[100,94,'point'],d:200,f:{t:5,e:'swirl'}},{r:[114,82,'point'],d:200,f:{t:-5,e:'swirl'}},{r:[100,70,'point'],d:200,f:{t:5,e:'swirl'}}],
+pain:[{r:[106,104,'open'],d:450,f:{m:'wince',b:-1,e:'squint'}},{r:[103,108,'open'],d:450,f:{m:'wince',b:-1,e:'squint'}}],
+ring:[{r:[100,100,'open'],d:400},{r:[92,96,'open'],d:150},{r:[100,100,'open'],d:150},{r:[92,96,'open'],d:150}],
+hp:[{r:[104,100,'open'],l:[196,100,'open'],d:600,f:{m:'smile'}},{r:[104,100,'open'],l:[196,100,'open'],d:600,p:'hp',f:{m:'smile'}}],
+raise:[{r:[100,40,'open'],d:600,f:{t:-4}},{r:[96,32,'open'],d:350,f:{t:-4}}],
+press:[{r:[140,225,'point'],d:400},{r:[142,242,'point'],d:250},{r:[140,225,'point'],d:250}],
+eat:[{r:[148,128,'fist'],d:450},{r:[138,152,'fist'],d:250},{r:[148,128,'fist'],d:250}],
+four:[{r:[110,150,'four'],d:550},{r:[110,146,'four'],d:400}],
+neck:[{r:[142,152,'open'],d:500,f:{m:'wince',b:-1}},{r:[140,157,'open'],d:450,f:{m:'wince',b:-1}}],
+gog:[{r:[134,98,'c'],l:[166,98,'c'],d:600},{r:[131,96,'c'],l:[169,96,'c'],d:450,p:'gog'}],
+eyes:[{r:[128,90,'point'],d:450,f:{e:'wide',b:1}},{r:[128,90,'point'],d:450,f:{e:'wide',b:1}}],
+safe:[{r:[110,200,'thumb'],l:[190,200,'thumb'],d:500,f:{m:'smile'}},{r:[110,194,'thumb'],l:[190,194,'thumb'],d:400,f:{m:'smile'}}],
+sleep:[{r:[104,128,'flat'],l:[110,136,'flat'],d:650,f:{t:14,e:'closed'}},{r:[104,128,'flat'],l:[110,136,'flat'],d:750,f:{t:16,e:'closed'}}],
+awake:[{r:[128,90,'point'],d:400,f:{e:'wide'}},{r:[128,90,'point'],d:300,f:{e:'wide',s:-5}},{r:[128,90,'point'],d:200,f:{e:'wide',s:5}}],
+stick:[{r:[150,54,'point'],d:450},{r:[110,112,'point'],d:500},{l:[190,112,'point'],d:500}],
+relax:[{r:[100,200,'flat'],l:[200,200,'flat'],d:500,f:{e:'closed',m:'smile'}},{r:[100,252,'flat'],l:[200,252,'flat'],d:1000,f:{e:'closed',m:'smile'}}],
+wait:[{r:[120,165,'open'],d:500},{r:[116,158,'open'],d:450}],
+sit:[{r:[105,222,'flat'],l:[195,222,'flat'],d:450},{r:[105,262,'flat'],l:[195,262,'flat'],d:550}],
+water:[{r:[146,130,'c'],d:500,f:{t:-6}},{r:[146,125,'c'],d:450,f:{t:-9}}],
+done:[{r:[122,200,'open'],l:[178,200,'open'],d:400},{r:[68,225,'open'],l:[232,225,'open'],d:550,f:{m:'smile'}}],
+write:[{l:[180,232,'flat'],r:[150,222,'point'],d:400},{l:[180,232,'flat'],r:[170,226,'point'],d:300},{l:[180,232,'flat'],r:[152,229,'point'],d:300}],
+think:[{r:[112,80,'point'],d:450,f:{b:1}},{r:[112,80,'point'],d:350,f:{b:1}}],
+doctor:[{r:[58,190,'point'],d:450},{r:[110,210,'open'],l:[190,210,'open'],d:400},{r:[100,200,'open'],l:[200,222,'open'],d:300}],
+drop:[{r:[106,104,'point'],d:400},{r:[112,150,'open'],d:500},{r:[112,174,'open'],d:350}],
+help:[{r:[150,215,'thumb'],l:[150,234,'flat'],d:500},{r:[150,198,'thumb'],l:[150,217,'flat'],d:450}]
+};
+const OS={salam:['السلام عليكم','14/4857'],mawid:['موعد','53/11839'],hajz:['حجز موعد','53/11823'],saa:['ساعة','37/12089'],akhs:['أخصائية','38/10606'],tabib:['طبيب','35/12594'],risala:['رسالة','24/3969'],jawal:['رقم الجوال','52/11796'],malaf:['رقم الملف','53/11825'],iaqa:['إعاقة سمعية','13/5469'],uthn:['أذن','26/1543'],hassa:['حاسة السمع','26/1982'],dawkha:['دوار - دوخة','13/5522'],alam:['ألم','35/8370'],sammaa:['سماعة أذن','13/5535'],amaliya:['عملية جراحية','13/5559'],usra:['أسرة','15/6115'],yamin:['اليمين','3/5777'],yasar:['اليسار','3/5778'],fahs:['فحص','53/11833'],natija:['نتيجة التحليل','53/11840'],lamafham:['لم أفهم','14/4939'],taal:['تعال معي','14/5004'],hammam:['أين دورة المياه؟','14/5000'],maa:['أريد كوباً من الماء','14/4896'],shukran:['شكراً','14/5018'],uktub:['لو سمحت أكتب اسمك','14/4911'],siyam:['الصيام','23/1234'],nawm:['النوم','23/1347']};
+const SIGNS={r2:['salam','mawid'],r3:['saa'],r3b:['akhs','tabib'],r4:['risala','jawal'],r4b:['malaf'],r5:['hajz'],
+ch1:['uthn','hassa'],ch1e:['yamin','yasar','uthn'],ch2:['uthn'],ch2e:['yamin','yasar'],ch3:['alam','uthn'],ch3e:['yamin','yasar'],ch4:['dawkha'],p4:['dawkha','saa'],p4b:['dawkha','nawm'],ch5:['uthn'],ch5e:['yamin','yasar'],ch6:['uthn','yamin','yasar'],ch8:['usra','iaqa'],ch9:['sammaa','amaliya'],
+p6:['sammaa','fahs'],p7:['fahs'],p8:['lamafham'],v1:['siyam','saa'],v2:['alam'],v3:['fahs'],v4:['fahs'],v7:['lamafham'],a1:['nawm'],a2:['alam'],a3:['fahs'],a5:['nawm'],a7:['lamafham'],
+k2:['taal'],k5:['maa','hammam'],k6:['alam'],k7:['shukran'],k8:['tabib','natija'],k9:['uktub']};
+const SEQ={r2:['hello','cal','q'],r3:['time','q'],r3b:['doctor','write','q'],r4:['phone'],r4b:['write','q'],r5:['enter','cal','phone'],
+p1:['enter'],p2:['bag'],p3:['think','q'],p3r:['write','q'],ch1:['ear','no','q'],ch1b:['time','q'],ch1e:['ear','q'],ch2:['drop','q'],ch2e:['ear','q'],ch3:['pain','q'],ch3e:['ear','q'],ch4:['dizzy','q'],p4:['dizzy','time','q'],p4b:['dizzy','sleep','q'],ch5:['ring','q'],ch5e:['ear','q'],ch6:['ear','q'],ch7:['ring','ear','q'],ch8:['think','q'],ch9:['ear','q'],p6:['hp'],p7:['ear','raise','press'],p8:['think','q'],
+v1:['eat','no','four','q'],v2:['neck','q'],v3:['gog'],v4:['eyes'],v5:['dizzy','safe'],v6:['raise','wait'],v7:['think','q'],
+a1:['sleep','awake','q'],a2:['neck','q'],a3:['stick'],a4:['ring','no'],a5:['relax','sleep'],a6:['safe'],a7:['think','q'],
+k1:['wait'],k2:['come'],k3:['sit'],k4:['ear','q'],k5:['help','water','q'],k6:['pain','q'],k7:['done'],k8:['doctor'],k9:['write']};
+const AV=(()=>{
+  const SK='#d39a71',SKD='#8a5536',SH='#2a62a6',SHD='#143766';
+  const RS=[110,172],LS=[190,172],A=62,B=58;
+  const REST={r:[132,244,'flat'],l:[168,247,'flat'],f:{},d:500};
+  const svg=`<svg viewBox="28 18 244 254" aria-label="رفيق يشرح بالإيماءات"><defs><radialGradient id="gS" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="#e6ad84"/><stop offset="1" stop-color="#b97a52"/></radialGradient><linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fbe"/><stop offset="1" stop-color="#1d4a8c"/></linearGradient></defs>
+<g id="avB"><path d="M58 300 C62 214 90 184 118 172 L182 172 C210 184 238 214 242 300Z" fill="url(#gC)" stroke="#143766" stroke-width="2.5"/><path d="M131 172 L150 210 L169 172Z" fill="#143766"/><path d="M137 172 L150 198 L163 172Z" fill="url(#gS)"/><path d="M118 178 C120 200 122 230 120 300 M182 178 C180 200 178 230 180 300" stroke="#143766" stroke-width="1.6" opacity=".45" fill="none"/><rect x="164" y="214" width="34" height="26" rx="4" fill="none" stroke="#143766" stroke-width="2"/><path d="M190 206 v16" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="104" y="190" width="44" height="18" rx="5" fill="#fff" stroke="#143766" stroke-width="1.5"/><text x="126" y="203.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4a8c" font-family="IBM Plex Sans Arabic,sans-serif">رفيق</text></g>
+<rect x="137" y="134" width="26" height="42" rx="10" fill="url(#gS)" stroke="#8a5536" stroke-width="1.5"/><ellipse cx="150" cy="146" rx="15" ry="5" fill="#8a5536" opacity=".35"/>
+<g id="avH"><ellipse cx="105" cy="104" rx="8" ry="12" fill="url(#gS)" stroke="#8a5536" stroke-width="1.5"/><ellipse cx="195" cy="104" rx="8" ry="12" fill="url(#gS)" stroke="#8a5536" stroke-width="1.5"/><path d="M106 96 C106 58 128 46 150 46 C172 46 194 58 194 96 C194 132 176 154 150 154 C124 154 106 132 106 96Z" fill="url(#gS)" stroke="#8a5536" stroke-width="1.8"/>
+<path d="M110 114 C114 142 134 154 150 154 C166 154 186 142 190 114 C184 132 170 142 150 142 C130 142 116 132 110 114Z" fill="#2a1b14" opacity=".55"/><path d="M137 117 Q150 110 163 117 Q150 115 137 117Z" fill="#2a1b14" opacity=".85"/>
+<path d="M104 94 C100 56 126 40 152 40 C180 40 200 58 196 94 C190 74 178 64 160 66 C146 58 124 64 114 80 C110 86 106 90 104 94Z" fill="#2a1b14"/>
+<path d="M150 98 Q145 110 149 113 Q153 115 157 111" fill="none" stroke="#8a5536" stroke-width="2" stroke-linecap="round"/><ellipse cx="124" cy="116" rx="8" ry="5" fill="#e0786a" opacity=".25"/><ellipse cx="176" cy="116" rx="8" ry="5" fill="#e0786a" opacity=".25"/>
+<g id="avBr" stroke="#2a1b14" stroke-width="5" stroke-linecap="round" fill="none"></g><g id="avE"></g><g id="avM" fill="none" stroke="#6b2a22" stroke-width="3.5" stroke-linecap="round"></g></g>
+<g id="avX"></g><g id="avT"></g><g id="avP"></g><g id="avA" stroke-linecap="round" stroke-linejoin="round" fill="none"></g></svg>`;
+  const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
+  function ik(S,T,out){
+    let dx=T[0]-S[0],dy=T[1]-S[1],d=Math.hypot(dx,dy);d=Math.max(Math.abs(A-B)+2,Math.min(A+B-1,d));
+    const ph=Math.atan2(dy,dx),al=Math.acos((A*A+d*d-B*B)/(2*A*d));
+    const e1=[S[0]+A*Math.cos(ph+al),S[1]+A*Math.sin(ph+al)],e2=[S[0]+A*Math.cos(ph-al),S[1]+A*Math.sin(ph-al)];
+    const E=(out<0?(e1[0]<e2[0]):(e1[0]>e2[0]))?e1:e2;
+    const H=[E[0]+B*Math.cos(Math.atan2(T[1]-E[1],T[0]-E[0])),E[1]+B*Math.sin(Math.atan2(T[1]-E[1],T[0]-E[0]))];
+    return {E,H,ang:Math.atan2(H[1]-E[1],H[0]-E[0])*180/Math.PI};
+  }
+  function hand(H,ang,sh){
+    const fg=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${SKD}" stroke-width="8.5"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${SK}" stroke-width="5.5"/>`;
+    let s='',w='';
+    if(sh==='open')s=`<ellipse cx="7" cy="0" rx="10" ry="10" fill="${SK}" stroke="${SKD}" stroke-width="1.6"/>`+fg(12,-7,26,-11)+fg(14,-2,29,-3)+fg(14,3,28,5)+fg(12,7,24,11)+fg(4,-9,8,-19);
+    else if(sh==='four')s=`<ellipse cx="7" cy="0" rx="10" ry="10" fill="${SK}" stroke="${SKD}" stroke-width="1.6"/>`+fg(12,-7,27,-13)+fg(14,-2,30,-4)+fg(14,3,30,5)+fg(12,7,26,13);
+    else if(sh==='point')s=`<circle cx="6" cy="0" r="9" fill="${SK}" stroke="${SKD}" stroke-width="1.6"/>`+fg(10,-2,25,-2);
+    else if(sh==='flat')s=`<ellipse cx="12" cy="0" rx="17" ry="7" fill="${SK}" stroke="${SKD}" stroke-width="1.6"/>`;
+    else if(sh==='c')s=`<path d="M4 -10 a12 12 0 1 1 0 20" stroke="${SK}" stroke-width="7" fill="none"/>`;
+    else s=`<circle cx="6" cy="0" r="10" fill="${SK}" stroke="${SKD}" stroke-width="1.6"/>`;
+    if(sh==='thumb')w=fg(H[0],H[1]-8,H[0],H[1]-30);
+    return `<g transform="translate(${H[0].toFixed(1)} ${H[1].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(1.7)">${s}</g>${w}`;
+  }
+  function arm(S,T,sh,out){
+    const {E,H,ang}=ik(S,T,out);
+    const s=`x1="${S[0]}" y1="${S[1]}" x2="${E[0].toFixed(1)}" y2="${E[1].toFixed(1)}"`,f=`x1="${E[0].toFixed(1)}" y1="${E[1].toFixed(1)}" x2="${H[0].toFixed(1)}" y2="${H[1].toFixed(1)}"`;
+    return `<line ${s} stroke="${SHD}" stroke-width="28"/><line ${s} stroke="${SH}" stroke-width="23"/><line ${f} stroke="${SKD}" stroke-width="19"/><line ${f} stroke="${SK}" stroke-width="15"/>`+hand(H,ang,sh);
+  }
+  function face(f,blink){
+    const q=id=>document.getElementById(id);if(!q('avH'))return;
+    const b=f.b||0,by=b>0?-6:0;
+    q('avBr').innerHTML=b<0?'<path d="M124 82 L140 87M176 82 L160 87"/>':`<path d="M124 ${84+by} Q132 ${80+by} 141 ${84+by}M159 ${84+by} Q168 ${80+by} 176 ${84+by}"/>`;
+    const e=blink&&f.e!=='closed'?'closed':(f.e||'open');
+    q('avE').innerHTML=e==='closed'?'<path d="M126 100 q7 5 14 0M160 100 q7 5 14 0" stroke="#2b1d16" stroke-width="3" fill="none"/>'
+      :e==='squint'?'<path d="M126 99 l14 2M160 101 l14 -2" stroke="#2b1d16" stroke-width="3.5"/>'
+      :e==='swirl'?'<path d="M133 99 m-6 0 a6 6 0 1 1 6 6 a3 3 0 1 1 -3 -3M167 99 m-6 0 a6 6 0 1 1 6 6 a3 3 0 1 1 -3 -3" stroke="#2b1d16" stroke-width="2.4" fill="none"/>'
+      :e==='wide'?'<circle cx="133" cy="99" r="7.5" fill="#fff"/><circle cx="167" cy="99" r="7.5" fill="#fff"/><circle cx="133" cy="99" r="4" fill="#2b1d16"/><circle cx="167" cy="99" r="4" fill="#2b1d16"/>'
+      :'<ellipse cx="133" cy="99" rx="7" ry="8" fill="#fff" stroke="#8a5536" stroke-width="1"/><ellipse cx="167" cy="99" rx="7" ry="8" fill="#fff" stroke="#8a5536" stroke-width="1"/><circle cx="134" cy="100" r="4.6" fill="#3a2418"/><circle cx="166" cy="100" r="4.6" fill="#3a2418"/><circle cx="134" cy="100" r="2" fill="#000"/><circle cx="166" cy="100" r="2" fill="#000"/><circle cx="135.6" cy="98.2" r="1.4" fill="#fff"/><circle cx="167.6" cy="98.2" r="1.4" fill="#fff"/>';
+    const m=f.m||'n';
+    q('avM').innerHTML=m==='o'?'<ellipse cx="150" cy="126" rx="6.5" ry="5.5" fill="#6b2a22" stroke="none"/>':m==='n2'?'<path d="M141 124 Q150 131 159 124 Q150 127 141 124Z" fill="#6b2a22"/>':m==='smile'?'<path d="M137 122 Q150 134 163 122"/>':m==='wince'?'<path d="M138 127 Q150 120 162 127"/>':'<path d="M140 124 Q150 129 160 124"/>';
+  }
+  function prop(p,R){
+    if(p==='phone')return `<rect x="${R[0]-9}" y="${R[1]-30}" width="18" height="30" rx="3" fill="#1b2235"/><rect x="${R[0]-6}" y="${R[1]-27}" width="12" height="21" rx="1" fill="#8fd3ff"/>`;
+    if(p==='bag')return `<path d="M${R[0]-16} ${R[1]+6} h32 l-4 34 h-24z" fill="#f3f0e6" stroke="#bdb6a3" stroke-width="2"/>`;
+    if(p==='hp')return '<path d="M104 96 C104 40 196 40 196 96" stroke="#1b2235" stroke-width="7" fill="none"/><rect x="96" y="90" width="14" height="26" rx="6" fill="#1b2235"/><rect x="190" y="90" width="14" height="26" rx="6" fill="#1b2235"/>';
+    if(p==='gog')return '<rect x="118" y="88" width="64" height="24" rx="10" fill="#1b2235cc"/><path d="M118 96 h-12M182 96 h12" stroke="#1b2235" stroke-width="5"/>';
+    return '';
+  }
+  const LBL={hello:'مرحبا',scan:'امسح الباركود',q:'؟',cal:'موعد',time:'الساعة',phone:'رسالة الجوال',yes:'إيه',no:'لا',enter:'ادخل',come:'تعال معي',bag:'الكيس',ear:'الأذن',dizzy:'دوخة',pain:'ألم',ring:'أصوات طقطقة',hp:'سماعة',raise:'ارفع يدك',press:'اضغط الزر',eat:'أكل',four:'٤ ساعات',neck:'الرقبة',gog:'نظارة',eyes:'عيونك مفتوحة',safe:'آمن',sleep:'نوم',awake:'مواصل (ما نمت)',stick:'لصقات',relax:'استرخِ',wait:'انتظر',sit:'اجلس',water:'ماء',done:'خلصنا',write:'اكتب',think:'فهمت؟',doctor:'الدكتور',help:'مساعدة',drop:'إفرازات'};
+  const bub=(c,inner)=>`<g transform="translate(232 58)"><circle r="27" fill="#fff" stroke="${c}" stroke-width="4"/>${inner}</g>`;
+  const wv=(x,y,dir)=>`<path d="M${x} ${y-10} q${8*dir} 10 0 20M${x+9*dir} ${y-18} q${13*dir} 18 0 36" stroke="#ff7a2f" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  const OV={
+    q:bub('#1546c8','<text y="13" text-anchor="middle" font-size="38" font-weight="700" fill="#1546c8">?</text>'),
+    think:bub('#1546c8','<text y="13" text-anchor="middle" font-size="38" font-weight="700" fill="#1546c8">?</text>'),
+    help:bub('#1546c8','<text y="13" text-anchor="middle" font-size="38" font-weight="700" fill="#1546c8">?</text>'),
+    yes:bub('#127a4a','<path d="M-12 0l8 9 16-18" stroke="#127a4a" stroke-width="6" fill="none" stroke-linecap="round"/>'),
+    done:bub('#127a4a','<path d="M-12 0l8 9 16-18" stroke="#127a4a" stroke-width="6" fill="none" stroke-linecap="round"/>'),
+    safe:bub('#127a4a','<path d="M0 -16l13 5v8c0 8-6 12-13 14-7-2-13-6-13-14v-8z" fill="#127a4a"/><path d="M-5 0l4 4 7-8" stroke="#fff" stroke-width="3" fill="none"/>'),
+    no:bub('#d1342b','<path d="M-11 -11l22 22M11 -11l-22 22" stroke="#d1342b" stroke-width="6" stroke-linecap="round"/>'),
+    eat:bub('#d1342b','<path d="M-5 -14v28M-10 -14v8a5 5 0 0 0 10 0v-8M8 -14c-4 2-5 8-5 13h5v15" stroke="#555" stroke-width="2.5" fill="none"/><path d="M-16 -16l32 32" stroke="#d1342b" stroke-width="4"/>'),
+    time:bub('#1546c8','<circle r="15" fill="none" stroke="#1546c8" stroke-width="3.5"/><path d="M0 -9v9l7 4" stroke="#1546c8" stroke-width="3.5" fill="none" stroke-linecap="round"/>'),
+    cal:bub('#1546c8','<rect x="-14" y="-12" width="28" height="25" rx="3" fill="none" stroke="#1546c8" stroke-width="3"/><path d="M-14 -4h28M-7 -16v7M7 -16v7" stroke="#1546c8" stroke-width="3"/>'),
+    four:bub('#1546c8','<text y="14" text-anchor="middle" font-size="38" font-weight="700" fill="#1546c8">4</text>'),
+    sleep:'<text x="205" y="58" font-size="26" font-weight="700" fill="#1546c8">Z<tspan font-size="20" dy="-12">z</tspan><tspan font-size="15" dy="-10">z</tspan></text>',
+    relax:'<text x="205" y="58" font-size="26" font-weight="700" fill="#1546c8">Z<tspan font-size="20" dy="-12">z</tspan><tspan font-size="15" dy="-10">z</tspan></text>',
+    awake:bub('#ff7a2f','<path d="M-15 0s6-10 15-10 15 10 15 10-6 10-15 10-15-10-15-10z" fill="none" stroke="#ff7a2f" stroke-width="3"/><circle r="4.5" fill="#ff7a2f"/>'),
+    eyes:bub('#1546c8','<path d="M-15 0s6-10 15-10 15 10 15 10-6 10-15 10-15-10-15-10z" fill="none" stroke="#1546c8" stroke-width="3"/><circle r="4.5" fill="#1546c8"/>'),
+    gog:bub('#1546c8','<path d="M-15 0s6-10 15-10 15 10 15 10-6 10-15 10-15-10-15-10z" fill="none" stroke="#1546c8" stroke-width="3"/><circle r="4.5" fill="#1546c8"/>'),
+    ear:wv(84,105,-1), hp:wv(84,105,-1)+wv(216,105,1), ring:wv(80,100,-1)+'<path d="M60 70l6 6-6 6 6 6" stroke="#ff7a2f" stroke-width="3" fill="none"/>',
+    pain:'<path d="M78 80l-12 14h9l-4 14 14-18h-9l6-10z" fill="#d1342b"/>',
+    neck:'<path d="M182 140l-12 14h9l-4 14 14-18h-9l6-10z" fill="#d1342b"/>',
+    dizzy:'<path d="M118 40a32 10 0 1 0 64 0a32 10 0 1 0 -64 0" fill="none" stroke="#ff7a2f" stroke-width="3.5" stroke-dasharray="10 7"/>',
+    raise:'<path d="M60 70v-36m-11 11l11-11 11 11" stroke="#ff7a2f" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    press:'<circle cx="150" cy="268" r="14" fill="#d1342b" stroke="#7a1a14" stroke-width="3"/>',
+    sit:'<path d="M240 200v40m-11-11l11 11 11-11" stroke="#ff7a2f" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    enter:'<path d="M100 250h-60m12-12l-12 12 12 12" stroke="#ff7a2f" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    come:'<path d="M40 250h60m-12-12l12 12-12 12" stroke="#ff7a2f" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    stick:'<circle cx="150" cy="56" r="6" fill="#ff7a2f"/><circle cx="104" cy="118" r="6" fill="#ff7a2f"/><circle cx="196" cy="118" r="6" fill="#ff7a2f"/>',
+    wait:bub('#ff7a2f','<path d="M-9 -14h18M-9 14h18M-8 -14c0 9 16 9 16 14s-16 5-16 14M8 -14c0 9-16 9-16 14" stroke="#ff7a2f" stroke-width="3" fill="none"/>'),
+    drop:bub('#1546c8','<path d="M0 -16s11 12 11 19a11 11 0 0 1-22 0c0-7 11-19 11-19z" fill="#1546c8"/>'),
+    water:bub('#1546c8','<path d="M0 -16s11 12 11 19a11 11 0 0 1-22 0c0-7 11-19 11-19z" fill="#1546c8"/>'),
+    hello:wv(58,80,-1)
+  };
+  let seq=[],i=0,t0=0,raf=0,hold=0,blinkAt=0,trR=[],trL=[],lastL='';
+  const fill=(k,g)=>({r:k.r||REST.r,l:k.l||REST.l,f:k.f||{},d:(k.d||400)*1.25,p:k.p||'',g:g||''});
+  function frame(now){
+    raf=requestAnimationFrame(frame);
+    const sp=api.slow?1.7:1;
+    if(!document.getElementById('avA')){return}
+    let a=seq[i],b=seq[i+1];
+    if(!b){if(!hold)hold=now;if(now-hold>1100*sp){i=0;t0=now;hold=0}a=b=seq[seq.length-1]}
+    let p=b===a?1:Math.min(1,(now-t0)/(b.d*sp));
+    if(p>=1&&b!==a){i++;t0=now;p=0;a=seq[i];b=seq[i+1]||a}
+    const e=ease(p),L=(x,y)=>x+(y-x)*e;
+    const R=[L(a.r[0],b.r[0]),L(a.r[1],b.r[1])],Lf=[L(a.l[0],b.l[0]),L(a.l[1],b.l[1])];
+    const fa=a.f,fb=b.f,F=p>.35?fb:fa;
+    const t=L(fa.t||0,fb.t||0),n=L(fa.n||0,fb.n||0),s=L(fa.s||0,fb.s||0);
+    document.getElementById('avH').setAttribute('transform',`translate(${s.toFixed(1)} ${n.toFixed(1)}) rotate(${t.toFixed(1)} 150 150)`);
+    if(now>blinkAt+3200)blinkAt=now;
+    const cgN=(p>.35?b:a).g, ph=Math.floor(now/170)%3;
+    face((cgN&&!F.m&&F.e!=='closed')?Object.assign({},F,{m:ph===0?'o':ph===1?'n2':'n'}):F,now-blinkAt<140);
+    const bb=document.getElementById('avB');if(bb)bb.setAttribute('transform',`translate(0 ${(Math.sin(now/700)*1.2).toFixed(2)})`);
+    const sh=p>.5?b:a, pp=(p>.5?b:a).p;
+    document.getElementById('avP').innerHTML=prop(pp,R);
+    document.getElementById('avA').innerHTML=arm(RS,R,sh.r[2],-1)+arm(LS,Lf,sh.l[2],1);
+    const cg=(p>.35?b:a).g;
+    trR.push(R);trL.push(Lf);if(trR.length>16){trR.shift();trL.shift()}
+    const tr=pts=>pts.map((q,j)=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(2+j*0.35).toFixed(1)}" fill="#ff7a2f" opacity="${(j/pts.length*0.6).toFixed(2)}"/>`).join('');
+    document.getElementById('avT').innerHTML='';
+    document.getElementById('avX').innerHTML=OV[cg]||'';
+    const lb=document.getElementById('avL');
+    if(lb&&cg!==lastL){lastL=cg;lb.textContent=LBL[cg]||'';lb.style.visibility=cg?'visible':'hidden'}
+  }
+  const api={svg,slow:false,
+    play(names){const ks=[fill(REST)];names.forEach(n=>{const g=G[n]||[];g.forEach(k=>{const f=fill(k,n);ks.push(f);ks.push(Object.assign({},f,{d:230}))});if(g.length)ks.push(fill(g[g.length-1],n))});ks.push(fill(REST));seq=ks;i=0;t0=performance.now();hold=0;trR=[];trL=[];lastL='';
+      if(!raf)raf=requestAnimationFrame(frame)},
+    stop(){cancelAnimationFrame(raf);raf=0}};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){/* still animate: the motion carries meaning */}
+  return api;
+})();
 
-/* ---------- clinic-style report sheet + PDF ---------- */
-const FQ=[125,250,500,750,1000,1500,2000,3000,4000,6000,8000],MAJ=[125,250,500,1000,2000,4000,8000];
-function chartSvg(side,ag){const W=360,H=356,x0=44,x1=348,y0=26,y1=318,col=side==='r'?'#C0392B':'#1F4FA8';
- const fx=f=>x0+(Math.log2(f/125)/6)*(x1-x0),fy=d=>y0+((d+10)/130)*(y1-y0);
- let g='';for(let d=-10;d<=120;d+=10){g+=`<line x1="${x0}" y1="${fy(d)}" x2="${x1}" y2="${fy(d)}" stroke="#d9dde3" stroke-width="${d===0?1.4:.8}"/><text x="${x0-6}" y="${fy(d)+4}" font-size="11" text-anchor="end" fill="#333">${d}</text>`}
- FQ.forEach(f=>{const maj=MAJ.includes(f);g+=`<line x1="${fx(f)}" y1="${y0}" x2="${fx(f)}" y2="${y1}" stroke="#d9dde3" stroke-width=".8" ${maj?'':'stroke-dasharray="3 3"'}/>`;g+=maj?`<text x="${fx(f)}" y="${y0-8}" font-size="11" text-anchor="middle" fill="#333">${f>=1000?f/1000+'k':f}</text>`:`<text x="${fx(f)}" y="${y1+14}" font-size="10" text-anchor="middle" fill="#666">${f>=1000?f/1000+'k':f}</text>`});
- const ac=(side==='r'?ag.rAC:ag.lAC)||[],bc=(side==='r'?ag.rBC:ag.lBC)||[],m=side==='r'?ag.rM:ag.lM,AFq=[250,500,1000,2000,4000,8000],BFq=[500,1000,2000,4000];
- const pts=AFq.map((f,i)=>ac[i]==null?null:[fx(f),fy(ac[i])]);let line='',prev=null;pts.forEach(p=>{if(p&&prev)line+=`<line x1="${prev[0]}" y1="${prev[1]}" x2="${p[0]}" y2="${p[1]}" stroke="${col}" stroke-width="1.6"/>`;if(p)prev=p});
- const sym=pts.map(p=>!p?'':side==='r'?`<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="#fff" stroke="${col}" stroke-width="2"/>`:`<path d="M${p[0]-5} ${p[1]-5}l10 10M${p[0]+5} ${p[1]-5}l-10 10" stroke="${col}" stroke-width="2.2"/>`).join('');
- const bsym=BFq.map((f,i)=>{if(bc[i]==null)return '';const x=fx(f)+(side==='r'?-12:12),y=fy(bc[i]);
-  if(side==='r')return m?`<path d="M${x+4} ${y-7}h-6v14h6" fill="none" stroke="${col}" stroke-width="2"/>`:`<path d="M${x+4} ${y-6}l-8 6 8 6" fill="none" stroke="${col}" stroke-width="2"/>`;
-  return m?`<path d="M${x-4} ${y-7}h6v14h-6" fill="none" stroke="${col}" stroke-width="2"/>`:`<path d="M${x-4} ${y-6}l8 6-8 6" fill="none" stroke="${col}" stroke-width="2"/>`}).join('');
- return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif"><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="#fff" stroke="${col}" stroke-width="1.6"/>${g}<text x="12" y="${(y0+y1)/2}" font-size="11" fill="#333" transform="rotate(-90 12 ${(y0+y1)/2})" text-anchor="middle">Hearing level (dB HL)</text>${line}${sym}${bsym}<text x="${(x0+x1)/2}" y="${H-4}" font-size="11" text-anchor="middle" fill="${col}">Frequency (Hz) ${side==='r'?'Right':'Left'}</text></svg>`}
-function repParts(v){const out={},lab=['Case history','Red flags','Plan'];let cur=null;(v.report||'').split('\n').forEach(l=>{const m=l.match(/^(Case history|Red flags|Plan|Patient|Visit|Otoscopy|Tympanometry|PTA)\s*:\s*(.*)$/i);if(m){cur=lab.find(x=>x.toLowerCase()===m[1].toLowerCase())||null;if(cur)out[cur]=m[2]}else if(cur&&l.trim())out[cur]+=' '+l.trim()});
- if(!out['Red flags']){const f=flags(v);out['Red flags']=f.join(', ')||'None reported'}return out}
-function sheet(v){const c=v.find||{},ag=c.ag||{},p=repParts(v),d=new Date(v.created);const ds=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
- const line=(k,val)=>val?`<div class="sl"><b>${k}:</b> ${esc(val)}</div>`:'';
- return `<div id="sheet" class="sheet"><div class="sh-top"><span>Audiology Report</span><span>Audiology Clinic</span></div>
-<div class="sh-info"><div><small>Medical record number</small><b>${esc(v.file)}</b></div><div><small>Age</small><b>${esc(v.age||'—')}</b></div><div><small>Report date</small><b>${ds}</b></div><div><small>Tester</small><b>${esc(c.tester||S.tester||'—')}</b></div></div>
-<div class="sh-box"><div class="sh-h">Report Comments</div>
-<div class="sl"><b>Assessment result:</b> <span class="pta">${esc(c.pta||'—')}</span></div>${c.ptaNotes&&c.pta?`<div class="sl note">${esc(c.ptaNotes)}</div>`:''}
-<div class="sl"><b>Otoscopy:</b><br>Rt: ${esc(c.otoR||'—')}<br>Lt: ${esc(c.otoL||'—')}</div>
-<div class="sl"><b>Tympanometry:</b><br>Rt: ${esc(c.tymR||'—')}<br>Lt: ${esc(c.tymL||'—')}</div>
-${line('Case history',p['Case history'])}${line('Red flags',p['Red flags'])}${line('Plan',p['Plan'])}</div>
-<div class="sh-charts"><div><div class="band">RIGHT ${ds}</div>${chartSvg('r',ag)}</div><div><div class="band">LEFT ${ds}</div>${chartSvg('l',ag)}</div></div>
-<div class="sh-leg"><span style="color:#C0392B">O Right AC</span><span style="color:#1F4FA8">X Left AC</span><span style="color:#C0392B">&lt; Right BC · [ masked</span><span style="color:#1F4FA8">&gt; Left BC · ] masked</span></div>
-<div class="sh-foot">${v.vt==='pta'?'Hearing assessment (PTA)':'Hearing aid programming'} · Rafeeq prototype</div></div>`}
-function fitSheet(){const w=$('#sw'),s=$('#sheet');if(!w||!s)return;const k=Math.min(1,w.clientWidth/794);s.style.transform=`scale(${k})`;w.style.height=(s.offsetHeight*k)+'px'}
-addEventListener('resize',fitSheet);
-const libs={};const lib=(u)=>libs[u]||(libs[u]=new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.body.append(s)}));
-async function savePdf(){const v=S.v;S.busy='pdf';S.pdfMsg='';S.pdfBad=0;rerender();
- try{await lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');await lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-  const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:794px';host.innerHTML=sheet(v);document.body.append(host);
-  const cv=await html2canvas(host.firstElementChild,{scale:2,backgroundColor:'#ffffff'});host.remove();
-  const pdf=new window.jspdf.jsPDF({unit:'pt',format:'a4'}),pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();
-  let w=pw,h=cv.height*pw/cv.width;if(h>ph){h=ph;w=cv.width*ph/cv.height}
-  pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',(pw-w)/2,0,w,h);const blob=pdf.output('blob');
-  const d=new Date(v.created),name=`Audiology_${v.file}_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.pdf`;
-  const dl=await Promise.resolve(window.claude?.use?.('downloads')).catch(()=>null);
-  if(!dl){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);S.pdfMsg=`Saved ✓ — ${name}`}
-  else{await dl.save({filename:name,data:blob});S.pdfMsg=`Saved ✓ — ${name}`}
- }catch(e){S.pdfMsg=e?.code?'Visit saved. The PDF download was cancelled or refused.':'Visit saved, but the PDF could not be made. Try again.';S.pdfBad=1}
- S.busy=0;rerender()}
+// BUILD changes with every release: QR links carry it so a scanning phone never opens an old cached copy
+const BUILD='2026-12-20k';
+let log=[],cur=null,scen=null,signs={},local=false,db=null,assets=null,stepN=0;
 
+// Home: the live steps in order (1 reception → 2 booth), then a quiet "coming soon" row
+const NUM=['١','٢','٣','٤'];
+const QM=new URLSearchParams(location.search).get('m');let MODE=QM==='ha'?'ha':'pta';
+function renderStart(){const LIVE=SC.filter(s=>!s.soon&&s.id===MODE);
+$('start').innerHTML=LIVE.map((s,i)=>`<button class="stp s-${s.id}" data-s="${s.id}">${s.k||s.draft?`<span class="row1"><span class="k">${s.k||''}</span>${s.draft?'<span class="soonb">مسودة للمراجعة</span>':''}</span>`:''}<span class="ic">${I(s.ic)}</span><b>${s.t} <span style="color:var(--mute);font-weight:400">· ${s.q}</span></b>${s.d?`<small>${s.d}</small>`:''}<span class="go">ابدأ ${I('go')}</span></button>`).join('');}
+renderStart();
+$('scen').innerHTML=SC.filter(s=>s.soon).map(s=>`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I(s.ic)}</span><b>${s.t}</b><span class="soonb">قريباً</span></button>`).join('')
+  +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('hand')}</span><b>لغة الإشارة السعودية</b><span class="soonb">قريباً</span></button>`
+  +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('phone')}</span><b>جلسة بجوالين</b><span class="soonb">قريباً</span></button>`;
+$('quick').innerHTML=N_.filter(n=>n.quick).map(n=>`<button class="chip" data-q="${n.id}">${I(n.ic)}${n.t}</button>`).join('');
 
-/* ---------- site: fixed clinician code, QR transfer, camera, feedback, usage ---------- */
-const PIN={salt:'rfq-7c1e9a',hash:'b4bd20da7468603c0ba21be923a09823d1c92fbd5b5c51df8ff8b334ecb9ff04'};
-const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const ub64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
-const encodeVisit=v=>'RFQ1.'+b64u(JSON.stringify({f:v.file,a:v.age,t:v.vt,c:v.created,v:v.ans}));
-async function gotQR(txt){stopCam();txt=(txt||'').trim();
- if(txt.startsWith('RFQ1.')){try{const o=JSON.parse(ub64(txt.slice(5)));if(!/^\d{3,12}$/.test(o.f)||!['pta','ha'].includes(o.t))throw 0;const id=o.f+'-'+o.c;let v=await getV(id);
-   if(!v){v={id,file:o.f,age:String(o.a||''),vt:o.t,created:Number(o.c)||Date.now(),ans:o.v||{},find:{},report:''};await putV(v)}const t=S.tester;return go('visit',{v,tester:t})}catch(e){return go('clin',{msg:"This QR isn't a valid Rafeeq visit.",keep:S.keep})}}
- const n=txt.replace(/\D/g,'');if(n)return openFile(n);go('clin',{msg:"Couldn't read the QR. Try again or type the number.",keep:S.keep})}
-let cam=null;
-async function startCam(){const box=$('#reader');if(!box)return;box.style.display='block';
- try{await loadScan();cam=new Html5Qrcode('reader');await cam.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},t=>gotQR(t),()=>{})}
- catch(e){box.style.display='none';cam=null;go('clin',{msg:'Camera is not available. Use a photo of the QR or type the number.',keep:S.keep})}}
-function stopCam(){if(cam){const c=cam;cam=null;c.stop().then(()=>c.clear()).catch(()=>{})}}
-const FB={url:'https://docs.google.com/forms/d/e/1FAIpQLSfS21z0RbyDJSMJbp_Cd7-Ajczperw6PNbgITLYsdIbuyITIg/formResponse',role:'entry.1290551568',rate:'entry.104313830',text:'entry.694337258',page:'entry.2014897590'};
-const BUILD='v2-clinician';
-async function sendFb(){const t=$('#fbT').value.trim();if(!S.rate&&!t)return go('fb',{...S,fbt:t,msg:'اختر تقييم أو اكتب رأيك.'});
- try{await fetch(FB.url,{method:'POST',mode:'no-cors',body:new URLSearchParams({[FB.role]:S.role||'',[FB.rate]:S.rate||'',[FB.text]:t.slice(0,1500),[FB.page]:'رفيق · '+BUILD})});go('fbdone')}
- catch(e){go('fb',{...S,fbt:t,msg:'ما قدرنا نرسل. تأكد من الإنترنت وجرّب مرة ثانية.'})}}
-const UL={url:'https://docs.google.com/forms/d/e/1FAIpQLScvgPiBOEHjKN21FVJtcTOGIVWUqNKZOYigot-xod-VU9aOyw/formResponse',ev:'entry.613034069',mode:'entry.989370330',flags:'entry.1934400048',build:'entry.1065692957',sid:'entry.962097736',steps:'entry.1571331218'};
-const SID=Math.random().toString(36).slice(2,10);
-function usage(ev,v){if(/^(localhost|127\.)/.test(location.hostname)||!/github\.io$/.test(location.hostname))return;const vt=v?.vt||D?.vt||'';
- try{fetch(UL.url,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({[UL.ev]:ev,[UL.mode]:vt,[UL.flags]:ev==='finish'?String(flags(v).length):'',[UL.build]:BUILD,[UL.sid]:SID,[UL.steps]:ev==='finish'?String(Object.keys(v.ans).length):''})}).catch(()=>{})}catch(e){}}
-/* ---------- actions ---------- */
-const num=id=>{const x=$('#'+id)?.value.trim();return x===''||x==null?null:Number(x)};
-function readV(){const v=S.v;if(!$('#otoR'))return;v.find=v.find||{};const ag={rAC:[0,1,2,3,4,5].map(i=>num('rA'+i)),lAC:[0,1,2,3,4,5].map(i=>num('lA'+i)),rBC:[0,1,2,3].map(i=>num('rB'+i)),lBC:[0,1,2,3].map(i=>num('lB'+i)),rM:$('#rM').checked,lM:$('#lM').checked};
- const g=id=>$('#'+id).value.trim(),lr=(r,l)=>r||l?`Rt: ${r||'—'}; Lt: ${l||'—'}`:'';Object.assign(v.find,{ag,otoR:g('otoR'),otoL:g('otoL'),tymR:g('tymR'),tymL:g('tymL'),tester:g('tester'),pta:g('ptaI'),notes:$('#notes').value});v.find.oto=lr(v.find.otoR,v.find.otoL);v.find.tymp=lr(v.find.tymR,v.find.tymL);if(v.find.tester){S.tester=v.find.tester;setM('tester',v.find.tester)}if($('#agOk'))v.find.agOk=$('#agOk').checked;v.report=$('#rep').value}
-const tog=(a=[],k)=>a.includes(k)?a.filter(x=>x!==k):[...a,k];
-async function openFile(f){if(!/^\d{3,12}$/.test(f))return go('clin',{msg:'Enter a valid file number (digits only).',keep:S.keep});const vs=(await allV()).filter(v=>v.file===f).sort((a,b)=>b.created-a.created);
- if(!vs.length)return go('clin',{msg:'No visit with this file number on this device.',q:f,keep:S.keep});const t=S.tester;if(vs.length===1)return go('visit',{v:vs[0],tester:t});go('list',{file:f,vs,tester:t})}
-const toClin=async(x={})=>{S.tester=S.tester||(await getM('tester'))||'';const t=S.tester;go('clin',{keep:(await getM('keepDays'))||30,...x});S.tester=t};
-
-app.addEventListener('input',e=>{const t=e.target;if(!D||!['f1','f2','age'].includes(t.id))return;t.value=t.value.replace(/\D/g,'');
- if(t.id==='age')D.age=t.value;else D[t.id==='f1'?'file':'file2']=t.value;const m=/^\d{3,12}$/.test(D.file)&&D.file===D.file2,fm=$('#fm');fm.className='msg '+(m?'good':'bad');fm.textContent=D.file2?(m?'الرقمين متطابقين ✓':'الرقمين مو متطابقين'):'';$('#fgo').disabled=!(m&&D.age)});
-app.addEventListener('change',async e=>{const t=e.target,f=t.files?.[0];if(!f)return;
- if(t.id==='agimg'){readV();if(S.imgUrl)URL.revokeObjectURL(S.imgUrl);S.imgUrl=URL.createObjectURL(f);return readAudiogram(f)}
- if(t.id!=='scan')return;const txt=await decodeImg(f);gotQR(txt)});
-app.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m={pw:'login',fno:'open'}[e.target.id];if(m){e.preventDefault();act(m)}});
-app.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)act(b.dataset.a,b)});
-
-async function act(a,b){const k=b?.dataset.k;
- switch(a){
- case 'vt':D={vt:k,file:'',file2:'',age:'',ans:{}};usage('start');return go('pintro');
- case 'home':D=null;return go('welcome');
- case 'toFile':return go('pfile');
- case 'back':return go('pintro');
- case 'toQ':return go('pq',{qi:0});
- case 'ans':{const q=qs(D.vt,D.ans)[S.qi];D.ans[q.id]=q.multi?tog(D.ans[q.id],k):k;if(!q.multi){render();setTimeout(()=>act('qnext'),220);return}return render()}
- case 'qnext':{const n=qs(D.vt,D.ans).length;return S.qi+1<n?go('pq',{qi:S.qi+1}):go('pexp',{qi:n})}
- case 'qback':return S.qi>0?go('pq',{qi:S.qi-1}):go('pfile');
- case 'save':{const list=qs(D.vt,D.ans).map(q=>q.id),ans={};list.forEach(i=>ans[i]=D.ans[i]);const v={id:D.file+'-'+Date.now(),file:D.file,age:D.age,vt:D.vt,created:Date.now(),ans,find:{},report:''};try{await putV(v)}catch(e){}usage('finish',v);D=null;return go('pdone',{file:v.file,payload:encodeVisit(v)})}
- case 'fb':return go('fb',{});
- case 'fbRole':S.role=k;S.fbt=$('#fbT').value;return render();
- case 'fbRate':S.rate=k;S.fbt=$('#fbT').value;return render();
- case 'fbSend':return sendFb();
- case 'clin':if(authed)return toClin();return go('login');
- case 'login':{const lk=(await getM('lock'))||{f:0,u:0};if(Date.now()<lk.u)return go('login',{msg:`Too many tries. Try again in ${Math.ceil((lk.u-Date.now())/60e3)} min.`});const r=PIN;
-  if(await hashPw($('#pw').value,r.salt)===r.hash){await setM('lock',{f:0,u:0});authed=true;bump();await purge();return toClin()}
-  const f=lk.f+1;await setM('lock',f>=5?{f:0,u:Date.now()+5*60e3}:{f,u:0});return go('login',{msg:f>=5?'5 wrong tries. Locked for 5 minutes.':`Wrong password. ${5-f} tries left.`})}
- }
- if(!authed)return go('login',{msg:'Please sign in.'});
- switch(a){
- case 'open':return openFile($('#fno').value.trim());
- case 'cam':return startCam();
- case 'toClin':stopCam();S.imgUrl&&URL.revokeObjectURL(S.imgUrl);return toClin();
- case 'visit':{const t=S.tester;go('visit',{v:await getV(k),tester:t});return}
- case 'keep':{const n=Math.min(365,Math.max(1,parseInt($('#keep').value)||30));await setM('keepDays',n);await purge();return toClin({info:`Visits are kept for ${n} days.`})}
- case 'clear':if(!S.cc)return go('clin',{...S,cc:true,info:''});await clearV();return toClin({info:'All visits cleared from this device.'});
- case 'logout':stopCam();authed=false;clearTimeout(idle);return go('welcome');
- case 'vans':{readV();const q=Q[S.v.vt].find(x=>x.id===b.dataset.q);S.v.ans[q.id]=q.multi?tog(S.v.ans[q.id],k):k;S.info='';return rerender()}
- case 'pta':{readV();const c=S.v.find;if(c.agFromImg&&!c.agOk){c.ptaNotes='Tick "I checked every value against the photo" first.';c.pta='';return rerender()}const r=ptaLine(c.ag);c.pta=r.line||'';c.ptaNotes=r.notes.join('\n')||(r.line?'':'Fill AC thresholds for both ears.');return rerender()}
- case 'gen':readV();return writeReport(false);
- case 'addsave':readV();await putV(S.v);return writeReport(true);
- case 'vsave':readV();await putV(S.v);return savePdf();
- case 'copy':readV();try{await navigator.clipboard.writeText(S.v.report||report(S.v));S.info='Copied ✓'}catch(e){S.info="Couldn't copy. Select the report text and copy it."}return rerender();
- }
+// one summary row: header (scenario), answer (label/value), or the final "ready" banner
+function logRow(l){const t=l.s,k=l.k||'';
+  if(k==='h'){const [a,...b]=t.replace(/^—\s*|\s*—$/g,'').split(' — ');return `<li class="h"><span class="hic">${I(/^Hearing aid/.test(a)?'hp':'ear')}</span><span class="ht"><b>${esc(a)}</b>${b.length?`<small>${esc(b.join(' — ').replace(/^./,c=>c.toUpperCase()))}</small>`:''}</span></li>`}
+  if(k==='r'){const [en,...ar]=t.replace(/^✓\s*/,'').split(' — ');return `<li class="r"><span class="ck">${I('yes')}</span><span class="rt"><b>${esc(en)}</b>${ar.length?`<span class="ar">${esc(ar.join(' — '))}</span>`:''}</span></li>`}
+  const i=t.indexOf(': ');const img=l.img&&/^(blob:|data:image\/(jpeg|png|webp);base64,)/.test(l.img)?`<img src="${esc(l.img)}" alt="صورة الموعد" style="display:block;max-width:100%;max-height:260px;margin-top:6px;border-radius:8px">`:'';
+  // value repeats the question ("Aural fullness — YES") → keep just "YES"
+  let v=t.slice(i+2);const lab=t.slice(0,i).replace(/\?$/,'');if(i>0&&v.startsWith(lab+' — '))v=v.slice(lab.length+3);
+  return i>0?`<li class="${k}"><b>${esc(t.slice(0,i+1))}</b><span class="v">${esc(v)}</span>${img}</li>`:`<li class="${k}">${esc(t)}${img}</li>`}
+function flagList(){return [...new Set(log.filter(l=>l.k==='f'&&!/^Patient wrote/.test(l.s)).map(l=>l.s))]}
+function flagsHTML(){const f=flagList();return f.length?`<li class="rf"><b>⚑ Red flags (${f.length}) — check before testing</b><small>علامات خطر — تحتاج انتباه قبل الاختبار</small><ul>${f.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></li>`:''}
+function renderLog(){
+  // mirror into the specialist's summary box on the patient screen
+  const sl=$('sumList');if(sl){sl.innerHTML=log.map(logRow).join('')+flagsHTML();$('sumN').textContent=log.filter(l=>l.k!=='h').length;$('sumEmpty').style.display=log.length?'none':'';const bx=$('sumBox');bx.scrollTop=bx.scrollHeight}
+  $('log').innerHTML=log.map(logRow).join('')+flagsHTML();
+  $('logEmpty').style.display=log.length?'none':'';
 }
-function start(d){openDB().then(async()=>{await purge().catch(()=>{});if(d?.D&&d.sc?.startsWith('p')){D=d.D;S={sc:d.sc,qi:d.qi||0}}else if(new URLSearchParams(location.search).get('m')==='ha'){D={vt:'ha',file:'',file2:'',age:'',ans:{}};S={sc:'pintro'}}render()})}
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+function push(s,k){log.push({s,k});renderLog()}
+
+const TEXT_ONLY=true;
+const TWO_PHONE=false; // two-phone session saved for later (versions/two-phones-2026-12-10.html); true + PeerJS/qrcode <script> tags to bring it back
+// Tinnitus examples, synthesised with Web Audio on the patient's own device. Soft level, 5 s with fade in/out; tap again to stop.
+const SND=(()=>{let ctx=null,cur=null;
+  const KINDS={pulse:1,noise:1,narrow:1};
+  function noise(c,sec){const b=c.createBuffer(1,Math.ceil(c.sampleRate*sec),c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+  function stop(){if(!cur)return;const k=cur;cur=null;try{k.g.gain.cancelScheduledValues(ctx.currentTime);k.g.gain.setTargetAtTime(0,ctx.currentTime,.04);setTimeout(()=>{try{k.src.stop()}catch(_){}},250)}catch(_){}
+    if(k.btn){k.btn.innerHTML=I('play');k.btn.classList.remove('on')}}
+  function play(kind,btn){
+    if(!KINDS[kind])return;if(cur&&cur.btn===btn){stop();return}stop();
+    try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch(_){return}
+    const T=5,t0=ctx.currentTime+.05,src=ctx.createBufferSource(),out=ctx.createGain();src.buffer=noise(ctx,T+.5);out.connect(ctx.destination);
+    let L;
+    if(kind==='pulse'){ // low whoosh that beats with the heart (~72 bpm)
+      const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=450;const am=ctx.createGain();am.gain.setValueAtTime(0,t0);
+      src.connect(lp);lp.connect(am);am.connect(out);const beat=60/72;
+      for(let t=t0;t<t0+T-.3;t+=beat){am.gain.setValueAtTime(.001,t);am.gain.linearRampToValueAtTime(1,t+.09);am.gain.exponentialRampToValueAtTime(.02,t+.5)}
+      L=1.75; // levels matched by RMS (~-24…-26 dBFS); 4 kHz set a bit lower since the ear is most sensitive there
+    }else if(kind==='noise'){ // broadband hiss
+      const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=300;src.connect(hp);hp.connect(out);L=.11;
+    }else{ // narrowband noise around 4 kHz
+      const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=4000;bp.Q.value=10;src.connect(bp);bp.connect(out);L=.55;
+    }
+    out.gain.setValueAtTime(0,t0);out.gain.linearRampToValueAtTime(L,t0+.4);out.gain.setValueAtTime(L,t0+T-.5);out.gain.linearRampToValueAtTime(0,t0+T);
+    src.start(t0);src.stop(t0+T+.1);cur={src,g:out,btn};btn.innerHTML=I('stop');btn.classList.add('on');
+    src.onended=()=>{if(cur&&cur.src===src){cur=null;btn.innerHTML=I('play');btn.classList.remove('on')}};
+  }
+  return {play,stop,has:k=>!!KINDS[k]};
+})();
+function packet(id){const n=M[id];return {id,ic:n.ic,t:n.t,sub:n.sub||'',list:n.list||null,opts:(n.opts||[]).map(o=>({t:o.t,s:o.s||'',ic:o.ic,c:o.c||'',snd:o.snd||''})),input:n.input?{ph:n.input.ph,type:n.input.type}:null,write:!!n.write,photo:!!n.photo,multi:!!n.multi,num:!!(n.num||(scen&&scen.num)),n0:!!n.n0};}
+function cardHTML(p){
+  const cls=c=>/^[a-z]*$/.test(c)?c:'';
+  // numbered answers (HA/CI): the specialist can say "press 3"; the exit tile (pri) gets no number
+  const nb=(o,i)=>p.num&&o.c!=='pri'?`<span class="nb">${i+(p.n0?0:1)}</span>`:'';
+  const tile=(o,i)=>`<button class="a ${cls(o.c)}" data-o="${i}">${nb(o,i)}${o.ic?I(o.ic):''}<span>${esc(o.t)}${o.s?`<small class="os">${esc(o.s)}</small>`:''}</span></button>`;
+  const opts=(p.opts||[]).map((o,i)=>SND.has(o.snd)?`<div class="aw">${tile(o,i)}<button class="snd" data-snd="${o.snd}" aria-label="اسمع الصوت">${I('play')}</button></div>`:tile(o,i)).join('');
+  let body;
+  if(p.multi){const mt=(o,i)=>`<button class="a" data-m="${i}" aria-pressed="false">${nb(o,i)}${I(o.ic)}<span>${esc(o.t)}</span><span class="ck">${I('yes')}</span></button>`;
+    body=`<div class="ans${(p.opts||[]).length>6?' many':''}${p.num?' numd':''}">${(p.opts||[]).map(mt).join('')}</div><button class="a pri mnext" id="msend" disabled>${I('go')}<span> التالي</span></button>`}
+  else if(p.write)body=`<div class="wr"><textarea id="wta" placeholder="اكتب هنا…"></textarea><button class="a pri" id="wsend">${I('yes')} أرسل</button></div>`;
+  else if(p.input)body=`<div class="wr"><input id="inp" class="big" ${p.input.type==='num'?'inputmode="numeric" dir="ltr"':''} placeholder="${esc(p.input.ph)}" autocomplete="off"><div class="ans"><button class="a pri" id="isend">${I('yes')} التالي</button>${opts}</div></div>`;
+  else body=(p.photo?`<label class="a" style="cursor:pointer">${I('phone')}<span id="phT">صوّر / ارفق صورة الموعد</span><input type="file" accept="image/*" id="ph" hidden></label>`:'')+`<div class="ans${(p.opts||[]).length>6?' many':''}${p.num?' numd':''}">${opts}</div>`;
+  return `<div class="q"><span class="pict">${I(p.ic)}</span><h3>${esc(p.t)}</h3>${p.sub?`<p class="sub">${esc(p.sub)}</p>`:''}${p.list?`<ol>${p.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${body}</div>`;
+}
+function shrink(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(f)}
+function bindCard(root,p,h){
+  root.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{SND.stop();h.opt(+b.dataset.o)});
+  if(p.multi){const sel=new Set(),nb=root.querySelector('#msend');
+    root.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const i=+b.dataset.m;sel.has(i)?sel.delete(i):sel.add(i);b.setAttribute('aria-pressed',String(sel.has(i)));nb.disabled=!sel.size;nb.lastChild.textContent=sel.size>1?` التالي (${sel.size})`:' التالي'});
+    nb.onclick=()=>{if(sel.size)h.multi([...sel].sort((a,b)=>a-b))}}
+  root.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>SND.play(b.dataset.snd,b));
+  if(p.input){const t=root.querySelector('#inp');t.focus();const go=()=>{const s=t.value.trim();if(!s){t.focus();return}h.input(s)};root.querySelector('#isend').onclick=go;t.onkeydown=e=>{if(e.key==='Enter')go()}}
+  if(p.photo){const f=root.querySelector('#ph');f.onchange=()=>{const x=f.files[0];if(!x)return;shrink(x,d=>{h.photo(d);root.querySelector('#phT').textContent='انرفقت الصورة ✓'})}}
+  if(p.write){const t=root.querySelector('#wta');t.focus();root.querySelector('#wsend').onclick=()=>h.write(t.value.trim())}
+}
+// queue of follow-up branches for the reasons the patient picked; NEXTR = next branch, or the shared questions (h1)
+/* QR:START — tiny self-contained QR encoder (byte mode, EC level L, versions 1–20). No external script, so nothing
+   third-party ever runs next to the summary in the URL. Follows ISO/IEC 18004 (same layout as Nayuki's reference). */
+const QR=(()=>{
+  const T=[0,[7,1,19,0,0],[10,1,34,0,0],[15,1,55,0,0],[20,1,80,0,0],[26,1,108,0,0],[18,2,68,0,0],[20,2,78,0,0],[24,2,97,0,0],[30,2,116,0,0],[18,2,68,2,69],
+    [20,4,81,0,0],[24,2,92,2,93],[26,4,107,0,0],[30,3,115,1,116],[22,5,87,1,88],[24,5,98,1,99],[28,1,107,5,108],[30,5,120,1,121],[28,3,113,4,114],[28,3,107,5,108]];
+  const EXP=new Array(512),LOG=new Array(256);for(let i=0,x=1;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11D}for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  const rsGen=n=>{let g=[1];for(let i=0;i<n;i++){const r=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){r[j]^=g[j];r[j+1]^=mul(g[j],EXP[i])}g=r}return g};
+  const rsRem=(data,n)=>{const g=rsGen(n),r=new Array(n).fill(0);for(const d of data){const f=d^r[0];r.shift();r.push(0);if(f)for(let j=0;j<n;j++)r[j]^=mul(g[j+1],f)}return r};
+  const align=v=>{if(v===1)return[];const n=Math.floor(v/7)+2,last=v*4+10,step=v===32?26:Math.ceil((last-6)/(n-1)/2)*2,p=[6];for(let i=n-2;i>=0;i--)p.splice(1,0,last-i*step);return [6,...p.slice(1).sort((a,b)=>a-b)].filter((x,i,a)=>a.indexOf(x)===i)};
+  return function(text){
+    const bytes=[...new TextEncoder().encode(text)];let v=1;
+    for(;v<=20;v++){const t=T[v],cap=t[1]*t[2]+t[3]*t[4];if(4+(v<10?8:16)+8*bytes.length<=cap*8)break}
+    if(v>20)throw new Error('QR too long');
+    const t=T[v],cap=t[1]*t[2]+t[3]*t[4],bits=[];const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
+    put(4,4);put(bytes.length,v<10?8:16);bytes.forEach(b=>put(b,8));put(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);
+    const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(''),2));for(let k=0;data.length<cap;k++)data.push(k%2?0x11:0xEC);
+    const blocks=[];let o=0;for(let g=0;g<2;g++)for(let b=0;b<t[1+g*2];b++){const d=data.slice(o,o+t[2+g*2]);o+=d.length;blocks.push([d,rsRem(d,t[0])])}
+    const cw=[],maxD=Math.max(...blocks.map(b=>b[0].length));for(let i=0;i<maxD;i++)blocks.forEach(b=>{if(i<b[0].length)cw.push(b[0][i])});for(let i=0;i<t[0];i++)blocks.forEach(b=>cw.push(b[1][i]));
+    const N=v*4+17,M=[...Array(N)].map(()=>new Array(N).fill(false)),F=[...Array(N)].map(()=>new Array(N).fill(false));
+    const set=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+    for(let i=0;i<N;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+    const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy,d=Math.max(Math.abs(dx),Math.abs(dy));if(x>=0&&x<N&&y>=0&&y<N)set(x,y,d!==2&&d!==4)}};
+    finder(3,3);finder(N-4,3);finder(3,N-4);
+    const ap=align(v);for(const ay of ap)for(const ax of ap){if((ax===6&&ay===6)||(ax===6&&ay===N-7)||(ax===N-7&&ay===6))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(ax+dx,ay+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+    const fmt=mask=>{const d=(1<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)===1;
+      for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+      for(let i=0;i<8;i++)set(N-1-i,8,g(i));for(let i=8;i<15;i++)set(8,N-15+i,g(i));set(8,N-8,true)};
+    fmt(0);
+    if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=(v<<12)|r;for(let i=0;i<18;i++){const d=((b>>>i)&1)===1,a=N-11+i%3,c=Math.floor(i/3);set(a,c,d);set(c,a,d)}}
+    let i=0;for(let right=N-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<N;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?N-1-vert:vert;
+      if(!F[y][x]&&i<cw.length*8){M[y][x]=((cw[i>>>3]>>>(7-(i&7)))&1)===1;i++}}}
+    const MF=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+    const apply=m=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!F[y][x]&&MF[m](x,y))M[y][x]=!M[y][x]};
+    const score=()=>{let s=0;const line=get=>{let run=1,prev=get(0);for(let k=1;k<N;k++){const c=get(k);if(c===prev){run++;if(run===5)s+=3;else if(run>5)s++}else{run=1;prev=c}}
+        const str=[...Array(N)].map((_,k)=>get(k)?1:0).join('');for(const p of ['10111010000','00001011101']){let q=str.indexOf(p);while(q>=0){s+=40;q=str.indexOf(p,q+1)}}};
+      for(let y=0;y<N;y++)line(k=>M[y][k]);for(let x=0;x<N;x++)line(k=>M[k][x]);
+      for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])s+=3}
+      let dark=0;M.forEach(r=>r.forEach(c=>{if(c)dark++}));s+=Math.floor(Math.abs(dark*20-N*N*10)/(N*N))*10;return s};
+    let best=0,bs=Infinity;for(let m=0;m<8;m++){apply(m);fmt(m);const sc=score();if(sc<bs){bs=sc;best=m}apply(m)}
+    apply(best);fmt(best);return M;
+  };
+})();
+const qrSVG=(text,px=200)=>{const M=QR(text),N=M.length,q=4;let d='';M.forEach((r,y)=>r.forEach((c,x)=>{if(c)d+=`M${x+q} ${y+q}h1v1h-1z`}));
+  return `<svg viewBox="0 0 ${N+q*2} ${N+q*2}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`};
+/* QR:END */
+
+/* HANDOFF CODE — the council's idea: no live sync, no server. At the end the device shows a QR + a short code.
+   The code holds only the ANSWER CHOICES (no name, no file number). The same page decodes it back into the
+   English summary, so the specialist scans it with a phone camera or types it on the clinic PC, then copies it to the EMR.
+   Layout: '1' (version) · scenario · day · time slot (2) · one char per answer · check char.  Free text travels only in the QR. */
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',bv=c=>B32.indexOf(c);
+const MARK_TEXT=31,MARK_WRITE=30; // option indexes never reach these
+let ans=[];
+const ck=b=>B32[[...b].reduce((a,c,k)=>a+(k%30+1)*bv(c),0)%31];
+const b64u=str=>btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64u=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+function encodeSession(sc,list,when=new Date()){
+  const texts=[];let st='';
+  for(const a of list){
+    if(typeof a==='number')st+=B32[a];
+    else if(a.m){const m=a.m.reduce((x,i)=>x|(1<<i),0);st+=B32[(m>>10)&31]+B32[(m>>5)&31]+B32[m&31]}
+    else if('t' in a){st+=B32[MARK_TEXT];texts.push(String(a.t).slice(0,80))}
+    else if('w' in a){st+=B32[MARK_WRITE];texts.push(String(a.w).slice(0,120))}
+  }
+  const slot=when.getHours()*4+Math.floor(when.getMinutes()/15);
+  const body='3'+B32[SC.indexOf(sc)]+B32[when.getDate()]+B32[slot>>5]+B32[slot&31]+st;
+  return {code:body+ck(body),texts};
+}
+const prettyCode=c=>c.match(/.{1,4}/g).join('-');
+const cleanCode=s=>String(s||'').toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/U/g,'V').replace(/[^0-9A-Z]/g,'');
+// replay the answers through the same question graph → the same summary lines the live session wrote
+function decodeSession(raw,texts=[]){
+  const c=cleanCode(raw);
+  if(c.length<7||[...c].some(x=>bv(x)<0))return {err:'الكود ناقص أو فيه حروف غلط'};
+  const body=c.slice(0,-1);if(ck(body)!==c.slice(-1))return {err:'الكود غلط. تأكد إنك كتبته صح'};
+  const ver=body[0];if(!'123'.includes(ver))return {err:'هذا الكود من نسخة ثانية من رفيق'};const G=ver==='1'?M1:ver==='2'?M2:M,dflt=ver==='1'?'h1':'h4';
+  const sc=SC[bv(body[1])];if(!sc)return {err:'الكود غلط'};
+  const day=bv(body[2]),slot=bv(body[3])*32+bv(body[4]),hh=String(Math.floor(slot/4)).padStart(2,'0'),mm=String(slot%4*15).padStart(2,'0');
+  const lines=[{s:`— ${sc.en} —`,k:'h'},{s:`Recorded: day ${day}, ~${hh}:${mm} (from handoff code ${prettyCode(c)})`,k:''}];
+  const L=(s,k='')=>lines.push({s,k});let n=G[sc.start],q=[],after=dflt,ti=0,done=false;
+  const nxt=t=>t==='NEXTR'?(q.length?q.shift():after):t;const txt=()=>ti<texts.length?texts[ti++]:(ti++,'[written on the device — scan the QR to see it]');
+  const st=body.slice(5);
+  for(let p=0;p<st.length&&!done;){
+    const v=bv(st[p]);
+    if(v===MARK_WRITE){L('Patient wrote: '+txt(),'f');p++;continue}
+    if(!n)return {err:'الكود غلط'};
+    if(n.multi){if(p+3>st.length)return {err:'الكود ناقص'};const m=(bv(st[p])<<10)|(bv(st[p+1])<<5)|bv(st[p+2]);p+=3;
+      const os=n.opts.filter((o,i)=>m&(1<<i));if(!os.length)return {err:'الكود غلط'};
+      L(`${n.en}: ${os.map(o=>o.en).join(' + ')}`,os.some(o=>o.flag)?'f':'');
+      after=n.after||dflt;q=[];os.forEach(o=>{if(o.next&&o.next!==after&&o.next!=='NEXTR'&&!q.includes(o.next))q.push(o.next)});n=G[nxt('NEXTR')];continue}
+    if(v===MARK_TEXT&&n.input){L(`${n.en}: ${txt()}`);p++;const x=nxt(n.input.next);if(x==='END'){L('✓ '+n.input.done,'r');done=true}else n=G[x];continue}
+    const o=(n.opts||[])[v];if(!o)return {err:'الكود غلط'};p++;
+    if(!o.nolog)L(`${n.en}: ${o.en}`,o.flag?'f':'');
+    if(o.next==='END'){L('✓ '+o.done,'r');done=true}else if(o.next==='BACK')done=true;else n=G[nxt(o.next)];
+  }
+  if(!done)L('(session not finished on the device)','f');
+  return {lines,code:c};
+}
+function openCode(raw,texts){const r=decodeSession(raw,texts);if(r.err){$('decE').textContent=r.err;return false}
+  log=r.lines;ans=[];renderLog();$('decE').textContent='';
+  $('ready').innerHTML=I('yes')+`<span style="flex:1">ملخص من الكود <bdi dir="ltr">${esc(prettyCode(r.code))}</bdi><small class="hnote">انسخه للنظام (Copy for EMR)، وبعدها «جلسة جديدة» يمسحه.</small></span>`;
+  $('ready').classList.add('on');requestAnimationFrame(()=>$('ready').scrollIntoView({block:'start',behavior:'smooth'}));return true}
+let hist=[];const snap=()=>{if(cur&&scen)hist.push({id:cur.id,rq:rq.slice(),rqAfter,log:log.length,ans:ans.length,step:stepN})};
+function goBack(){const h=hist.pop();if(!h)return;log.length=h.log;ans.length=h.ans;rq=h.rq;rqAfter=h.rqAfter;stepN=h.step-1;renderLog();show(h.id)}
+let rq=[],rqAfter='h4';const nx=t=>t==='NEXTR'?(rq.length?rq.shift():rqAfter):t;
+const H={
+  opt(i){if(!cur||!cur.opts||!cur.opts[i])return;const o=cur.opts[i];snap();if(scen)ans.push(i);
+    if(!o.nolog)push(`${cur.en}: ${o.en}`,o.flag?'f':'');
+    if(o.next==='END')finish(o.done,o.cont);else if(o.next==='BACK')back();else show(nx(o.next));},
+  // several reasons at once: one summary line, then each chosen reason's questions in order, then the shared questions
+  multi(ix){if(!cur||!cur.multi)return;const os=ix.map(i=>cur.opts[i]).filter(Boolean);if(!os.length)return;snap();if(scen)ans.push({m:ix.filter(i=>cur.opts[i])});
+    push(`${cur.en}: ${os.map(o=>o.en).join(' + ')}`,os.some(o=>o.flag)?'f':'');
+    rqAfter=cur.after||'h4';rq=[];os.forEach(o=>{if(o.next&&o.next!==rqAfter&&o.next!=='NEXTR'&&!rq.includes(o.next))rq.push(o.next)});show(nx('NEXTR'));},
+  input(v){if(!cur||!cur.input)return;snap();if(scen)ans.push({t:String(v).slice(0,200)});push(`${cur.en}: ${String(v).slice(0,200)}`);const x=cur.input;if(x.next==='END')finish(x.done,x.cont);else show(nx(x.next));},
+  write(v){if(v){push('Patient wrote: '+String(v).slice(0,1000),'f');if(scen)ans.push({w:String(v)})}if(resume){const r=resume;resume=null;stepN--;show(r)}else back();},
+  photo(d){if(typeof d==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(d)&&d.length<3e6){log.push({s:'Appointment photo:',k:'h',img:d});renderLog()}}
+};
+// number of cards from id to the end on the LONGEST branch (no repeats), so the bar starts low and only jumps forward
+function toEnd(id,seen=new Set()){const n=M[id];if(!n||seen.has(id))return 0;seen.add(id);let best=1;
+  for(let t of (n.opts||[]).map(o=>o.next).concat(n.input?[n.input.next]:[])){if(t==='NEXTR')t=rq[0]||(n.multi&&n.after)||rqAfter;if(M[t])best=Math.max(best,1+toEnd(t,seen))}seen.delete(id);return best}
+function show(id){SND.stop();
+  const n=M[id];cur=n;stepN++;$('pback').hidden=!hist.length||id==='k9'||!scen;
+  $('stepTxt').textContent=scen?`${scen.t} · خطوة ${stepN}`:'';
+  const left=toEnd(id);$('progI').style.width=scen&&left?Math.round(100*stepN/(stepN-1+left))+'%':'0';
+  const p=packet(id);
+  if(R.on){R.send({type:'q',p});R.now(p);return}
+  const v=signs[id];
+  const media=TEXT_ONLY?'':(v?`<div class="vid"><video src="${esc(v)}" autoplay loop muted playsinline></video><button class="rp" id="rp">${I('replay')} إعادة</button></div>`
+    :`<div class="vid av">${AV.svg}<span class="lb" id="avL"></span><button class="rp" id="rp">${I('replay')} إعادة</button><button class="sp" id="sp">${AV.slow?'سرعة عادية':'أبطأ'}</button></div>`);
+  $('stage').className='stage'+(TEXT_ONLY?' nov':'');
+  $('stage').innerHTML=media+cardHTML(p);
+  if(!TEXT_ONLY&&(SIGNS[id]||[]).length)$('stage').querySelector('.q').insertAdjacentHTML('beforeend',`<div class="os"><span>الإشارة الرسمية:</span>${SIGNS[id].map(k=>`<a href="https://sshi.sa/category/${OS[k][1]}" target="_blank" rel="noopener">${OS[k][0]} ↗</a>`).join('')}</div>`);
+  $('pt').classList.add('on');$('pt').scrollTop=0;
+  bindCard($('stage'),p,H);
+  if(TEXT_ONLY)return;
+  if(v){$('rp').onclick=()=>{const el=$('stage').querySelector('video');el.currentTime=0;el.play().catch(()=>{})};AV.stop()}
+  else{AV.play(SEQ[id]||['q']);$('rp').onclick=()=>AV.play(SEQ[id]||['q']);
+    $('sp').onclick=()=>{AV.slow=!AV.slow;$('sp').textContent=AV.slow?'سرعة عادية':'أبطأ';AV.play(SEQ[id]||['q'])}}
+}
+function back(){SND.stop();$('sumBox').hidden=true;$('sumBtn').setAttribute('aria-expanded','false');if(R.on){R.send({type:'wait',t:'شكراً! انتظر الأخصائي'});R.now(null)}$('pt').classList.remove('on');cur=null;AV.stop();window.scrollTo({top:0})}
+function handoff(sc){try{const {code,texts}=encodeSession(sc,ans);
+    const url=location.origin+location.pathname+'?v='+BUILD+'#c='+code+(texts.length?'&t='+b64u(JSON.stringify(texts)):'');
+    return RFQ.handoff(url,prettyCode(code),u=>qrSVG(u,210))}catch(_){return ''}}
+function finish(msg,cont){hist=[];if(scen)usage('finish');push('✓ '+msg,'r');const hand=scen&&!cont?handoff(scen):'';$('ready').innerHTML=I('yes')+'<span style="flex:1">'+esc(msg)+(cont?'<span class="row" style="margin-top:8px">'+SC.filter(s=>!s.soon&&s.id!=='rec').map(s=>`<button class="btn" data-s="${s.id}">كمّل: ${s.t}</button>`).join('')+'</span>':'')+hand+'</span>';$('ready').classList.add('on');scen=null;back();
+  // show the result (and «كمّل: داخل البوث») right away instead of leaving it below the fold
+  requestAnimationFrame(()=>$('ready').scrollIntoView({block:'center',behavior:'smooth'}))}
+
+const startS=e=>{
+  const b=e.target.closest('[data-s]');if(!b)return;
+  const sc=SC.find(s=>s.id===b.dataset.s);if(!sc||sc.soon)return;
+  scen=sc;stepN=0;rq=[];rqAfter='h4';ans=[];hist=[];$('ready').classList.remove('on');SID=Math.random().toString(36).slice(2,8);usage('start');
+  push(`— ${scen.en} —`,'h');RFQ.askFile((f,a)=>{push('File number: '+f);push('Age: '+a);show(scen.start)});
+};
+$('scen').addEventListener('click',startS);$('start').addEventListener('click',startS);$('ready').addEventListener('click',startS);
+$('quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;scen=null;stepN=0;show(b.dataset.q)});
+$('pback').onclick=goBack;
+$('ptx').onclick=()=>{if(scen)push('(stopped by specialist)');scen=null;back()};
+const sumToggle=open=>{const b=$('sumBox');open=open===undefined?b.hidden:open;b.hidden=!open;$('sumBtn').setAttribute('aria-expanded',String(open));if(open)b.scrollTop=b.scrollHeight};
+$('sumBtn').onclick=()=>sumToggle();$('sumX').onclick=()=>sumToggle(false);
+let resume=null;
+function wantWrite(){if(cur&&!cur.write){resume=cur.id}const s=scen;show('k9');scen=s}
+$('wbtn').onclick=()=>{if(document.body.classList.contains('patient'))R.send({type:'wantwrite'});else wantWrite()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pt').classList.contains('on'))$('ptx').click()});
+$('decF').onsubmit=e=>{e.preventDefault();if(openCode($('decI').value))$('decI').value=''};
+// opened from a scanned QR: read the code, then wipe it from the address bar/history straight away
+function fromHash(){if(!/^#c=/.test(location.hash))return;const h=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search);
+  const P=new URLSearchParams(h);let tx=[];try{tx=P.get('t')?JSON.parse(ub64u(P.get('t'))):[]}catch(_){}RFQ.fromHash(P.get('c')||'',Array.isArray(tx)?tx.map(String):[],P.get('f')||'',P.get('a')||'')}
+const WEL={pta:[['q','نسألك عن سبب زيارتك وأذنك'],['hp','نشرح لك اختبار السمع']],ha:[['hp','نسألك عن سماعتك وكيف تجربتك معها'],['clip','نشرح لك برمجة السماعة']]};
+const PICK=[['pta','ear','تخطيط سمع','فحص السمع'],['ha','hp','برمجة سماعة طبية','ضبط السماعة ومتابعتها']];
+$('pick').innerHTML=PICK.map(([m,ic,t,s])=>`<button class="pk" data-m="${m}">${I(ic)}<span><b>${t}</b><small>${s}</small></span></button>`).join('');
+function setMode(m){MODE=m;renderStart();const P=PICK.find(x=>x[0]===m);$('welT').textContent=P[2];
+  document.querySelector('#wel .wst').innerHTML=WEL[MODE].map(([ic,t],i)=>`<li><span class="wn">${NUM[i]}</span>${I(ic)}<span>${t}</span></li>`).join('')}
+function welView(info){$('welPick').hidden=info;$('welInfo').hidden=!info;setTimeout(()=>(info?$('welOk'):$('pick').querySelector('.pk')).focus({preventScroll:true}),60)}
+$('pick').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;setMode(b.dataset.m);welView(true)};
+$('welBk').onclick=()=>welView(false);
+$('chgM').onclick=()=>showWel(true);
+setMode(MODE);
+// one QR for everything: the patient first picks the visit type (an old ?m=ha QR skips the pick)
+function showWel(pick){$('wel').hidden=false;document.body.classList.add('welon');welView(!(pick||!QM))}
+$('welOk').onclick=()=>{$('wel').hidden=true;document.body.classList.remove('welon');scrollTo(0,0)};
+if(!/^#c=/.test(location.hash))showWel();
+fromHash();addEventListener('hashchange',fromHash);
+// A tab left open for hours keeps old code. When the page comes back into view and nothing is in progress, check for a newer release and reload.
+async function checkFresh(){try{if(document.hidden||scen||log.length)return;const t=await (await fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'})).text();
+  const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!scen&&!log.length&&sessionStorage.getItem('rafeeqGo')!==m[1]){sessionStorage.setItem('rafeeqGo',m[1]);location.replace(location.pathname+'?'+(QM==='ha'?'m=ha&':'')+'v='+m[1])}}catch(_){}}
+addEventListener('visibilitychange',checkFresh);setTimeout(checkFresh,1500);
+// Feedback: our own form in the page; the answer is posted quietly to a Google Form, and Google files it in the «آراء رفيق» sheet.
+// Anonymous session counter for the control room: event, visit type, red-flag count, answers count. Never the answers.
+let SID='';
+const UL={url:'https://docs.google.com/forms/d/e/1FAIpQLScvgPiBOEHjKN21FVJtcTOGIVWUqNKZOYigot-xod-VU9aOyw/formResponse',ev:'entry.613034069',mode:'entry.989370330',flags:'entry.1934400048',build:'entry.1065692957',sid:'entry.962097736',steps:'entry.1571331218'};
+function usage(ev){if(/^(localhost|127\.)/.test(location.hostname)&&!/[?&]logtest/.test(location.search))return;
+  try{fetch(UL.url,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({[UL.ev]:ev,[UL.mode]:MODE,[UL.flags]:String(ev==='finish'?flagList().length:''),[UL.build]:BUILD,[UL.sid]:SID,[UL.steps]:String(ev==='finish'?ans.length:'')})}).catch(()=>{})}catch(_){}}
+const FB={url:'https://docs.google.com/forms/d/e/1FAIpQLSfS21z0RbyDJSMJbp_Cd7-Ajczperw6PNbgITLYsdIbuyITIg/formResponse',role:'entry.1290551568',rate:'entry.104313830',text:'entry.694337258',page:'entry.2014897590'};
+const fbS={role:'',rate:''};
+$('fbRole').innerHTML=['مريض','مرافق','أخصائي','متدرب','غير ذلك'].map(t=>`<button type="button" aria-pressed="false" data-v="${t}">${t}</button>`).join('');
+$('fbRate').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" aria-pressed="false" data-v="${n}" aria-label="${n} من 5">${n}</button>`).join('');
+const fbPick=(box,key)=>$(box).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;fbS[key]=fbS[key]===b.dataset.v?'':b.dataset.v;$(box).querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===fbS[key])))};
+fbPick('fbRole','role');fbPick('fbRate','rate');
+function fbShow(done){$('fbForm').hidden=done;$('fbDone').hidden=!done}
+function fbOpen(){fbS.role=fbS.rate='';$('fbT').value='';$('fbE').textContent='';document.querySelectorAll('#fb [aria-pressed]').forEach(x=>x.setAttribute('aria-pressed','false'));fbShow(false);$('fb').hidden=false;document.body.classList.add('welon')}
+function fbClose(){$('fb').hidden=true;document.body.classList.remove('welon')}
+$('fbOpen').onclick=fbOpen;$('fbX').onclick=fbClose;$('fbOk').onclick=fbClose;
+$('fbSend').onclick=async()=>{const t=$('fbT').value.trim();if(!fbS.rate&&!t){$('fbE').textContent='اختر تقييم أو اكتب رأيك.';return}
+  const b=$('fbSend');b.disabled=true;b.textContent='جاري الإرسال…';
+  try{await fetch(FB.url,{method:'POST',mode:'no-cors',body:new URLSearchParams({[FB.role]:fbS.role,[FB.rate]:fbS.rate,[FB.text]:t.slice(0,1500),[FB.page]:(MODE==='ha'?'برمجة سماعة':'تخطيط سمع')+' · '+BUILD})});fbShow(true)}
+  catch(_){$('fbE').textContent='ما قدرنا نرسل. تأكد من الإنترنت وجرّب مرة ثانية.'}
+  b.disabled=false;b.textContent='أرسل'};
+$('clear').onclick=()=>{log=[];ans=[];renderLog();$('ready').classList.remove('on');$('ready').innerHTML='';showWel()};
+$('copy').onclick=async()=>{
+  const fl=flagList();const txt=log.map(l=>l.s).join('\n')+(fl.length?'\n\nRED FLAGS:\n'+fl.map(t=>'- '+t).join('\n'):'');
+  try{await navigator.clipboard.writeText(txt);$('copy').textContent='انسخ ✓'}catch(_){$('copy').textContent='ما قدرت أنسخ'}
+  setTimeout(()=>$('copy').textContent='Copy for EMR · نسخ',1800);
+};
+renderLog();
+
+// ===== two-phone session =====
+const R=(()=>{
+  const api={on:false,send(){},now(){}};let conn=null,peer=null,bc=null,code='',role='';
+  const PFX='ishara-rk-';
+  // ICE servers. PeerJS's built-in TURN (turn.peerjs.com) and the old free Open Relay are gone, so phones on
+  // different networks (mobile CGNAT) can't connect without a TURN relay. Put the TURN account here:
+  // e.g. {urls:['turn:HOST:80','turn:HOST:443?transport=tcp','turns:HOST:443?transport=tcp'],username:'…',credential:'…'}
+  const TURN=[];
+  const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},...TURN]}};
+  const LINK_MS=20000; // how long to wait for the direct link before saying it failed
+  const link=c=>location.origin+location.pathname+'?p='+c;
+  function stat(t,k){const el=$('rStat');if(el)el.innerHTML=`<span class="dot ${k||''}"></span>`+esc(t)}
+  // fix: the same message can arrive twice (PeerJS + BroadcastChannel in the same browser) — tag each message and drop repeats
+  const seen=new Set();
+  function deliver(msg){msg=Object.assign({mid:role+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)},msg);const s=JSON.stringify(msg);if(conn&&conn.open)conn.send(s);if(bc)bc.postMessage({from:role,s})}
+  function parse(raw){try{const m=typeof raw==='string'?JSON.parse(raw):raw;if(!m||typeof m.type!=='string')return null;if(typeof m.mid==='string'){if(seen.has(m.mid))return null;seen.add(m.mid);if(seen.size>500)seen.clear()}return m}catch(_){return null}}
+  // host side
+  function onPatient(m){if(!m)return;
+    if(m.type==='hello'){stat('المريض متصل ✓','ok');if(cur)deliver({type:'q',p:packet(cur.id)});else deliver({type:'wait',t:'أهلاً! الأخصائي بيبدأ معك الحين'});return}
+    if(m.type==='wantwrite'){wantWrite();return}
+    if(!cur||m.id!==cur.id)return;
+    if(m.type==='opt')H.opt(+m.i);else if(m.type==='multi'&&Array.isArray(m.ix))H.multi(m.ix.map(Number).filter(Number.isInteger));else if(m.type==='input')H.input(String(m.v||''));else if(m.type==='write')H.write(String(m.v||''));else if(m.type==='photo')H.photo(m.d);
+  }
+  function host(){
+    role='host';code=String(Math.floor(1000+Math.random()*9000));
+    $('rIdle').hidden=true;$('rOn').hidden=false;$('rCode').textContent=code;$('rLink').textContent=link(code);
+    $('qr').innerHTML='';try{if(window.QRCode)new QRCode($('qr'),{text:link(code),width:170,height:170})}catch(_){}
+    api.on=true;stat('بانتظار المريض يمسح الكود…','wait');
+    try{bc=new BroadcastChannel(PFX+code);bc.onmessage=e=>{if(e.data&&e.data.from==='patient')onPatient(parse(e.data.s))}}catch(_){}
+    if(window.Peer){try{peer=new Peer(PFX+code,PEER_OPTS);
+      // fix: one patient per session — a second phone with the same code is refused instead of silently taking over
+      peer.on('connection',c=>{if(conn&&conn.open&&conn!==c){c.on('open',()=>{try{c.send(JSON.stringify({type:'wait',t:'فيه مريض ثاني متصل بهذي الجلسة'}))}catch(_){}setTimeout(()=>c.close(),500)});return}
+        conn=c;c.on('data',d=>onPatient(parse(d)));c.on('close',()=>{if(conn===c){conn=null;stat('انقطع اتصال المريض — يقدر يمسح الكود مرة ثانية','wait')}});
+        // fix: say so when the patient's phone reached the session but the direct link never opened (network blocks it)
+        if(!c.open){stat('جوال المريض يحاول يتصل…','wait');setTimeout(()=>{if(conn===c&&!c.open)stat('جوال المريض ما قدر يوصل — الشبكة تمنع الاتصال المباشر. جرّبوا نفس الواي فاي'+(TURN.length?'':' (يحتاج سيرفر TURN)'),'wait')},LINK_MS)}});
+      // fix: PeerJS drops the link to its server after idle time — reconnect so the patient can still join or rejoin
+      peer.on('disconnected',()=>{try{if(api.on&&peer&&!peer.destroyed)peer.reconnect()}catch(_){}});
+      peer.on('error',e=>{if(e&&e.type==='unavailable-id'){end();host()}else stat('مشكلة في الاتصال: '+(e&&e.type||'') ,'wait')});
+    }catch(_){stat('الاتصال بين الجوالين ما يشتغل هنا — افتح النسخة المنشورة','wait')}}
+    else stat('الاتصال بين الجوالين ما يشتغل في هذي الصفحة — افتح النسخة المنشورة على الموقع','wait');
+  }
+  function end(){api.on=false;try{deliver({type:'wait',t:'انتهت الجلسة. شكراً لك 🙏'})}catch(_){}
+    try{conn&&conn.close()}catch(_){}try{peer&&peer.destroy()}catch(_){}try{bc&&bc.close()}catch(_){}conn=peer=bc=null;
+    $('rIdle').hidden=false;$('rOn').hidden=true;$('rNow').hidden=true;}
+  api.send=deliver;
+  api.now=p=>{const el=$('rNow');if(!el)return;if(!p){el.hidden=true;return}el.hidden=false;
+    el.innerHTML=`<b>على جوال المريض الحين:</b><br>${esc(p.t)}<br><span class="note">بانتظار رده… (الرد يطلع في ملخص الجلسة)</span>`;};
+  // patient side
+  function patient(c){
+    role='patient';code=c;document.body.classList.add('patient');$('pt').classList.add('on');$('stepTxt').textContent='';
+    const waitScr=(t,sub)=>{$('stage').className='stage nov';$('stage').innerHTML=`<div class="waitc"><span class="pict">${I('wait')}</span><h3>${esc(t)}</h3>${sub?`<p class="sub">${esc(sub)}</p>`:''}</div>`};
+    waitScr('جاري الاتصال بالأخصائي…','الكود: '+c);
+    const onHost=m=>{if(!m)return;
+      if(m.type==='q'&&m.p){SND.stop();const p=m.p;$('stage').className='stage nov';$('stage').innerHTML=cardHTML(p);
+        const done=()=>waitScr('وصل ردك ✓','لحظة…');
+        bindCard($('stage'),p,{opt:i=>{deliver({type:'opt',i,id:p.id});done()},multi:ix=>{deliver({type:'multi',ix,id:p.id});done()},input:v=>{deliver({type:'input',v,id:p.id});done()},write:v=>{deliver({type:'write',v,id:p.id});done()},photo:d=>deliver({type:'photo',d,id:p.id})});}
+      else if(m.type==='wait')waitScr(String(m.t||'انتظر الأخصائي'));};
+    let bcOk=false;
+    try{bc=new BroadcastChannel(PFX+c);bc.onmessage=e=>{if(e.data&&e.data.from==='host'){bcOk=true;onHost(parse(e.data.s))}};bc.postMessage({from:'patient',s:JSON.stringify({type:'hello'})})}catch(_){}
+    // fix: a failed link used to leave the patient on «جاري الاتصال…» forever — now it times out with a reason and a retry button
+    const fail=(t,sub)=>{if(conn&&conn.open)return;waitScr(t,sub);$('stage').querySelector('.waitc').insertAdjacentHTML('beforeend','<button class="btn" id="rRetry">حاول مرة ثانية</button>');$('rRetry').onclick=()=>location.reload()};
+    if(window.Peer){try{peer=new Peer(PEER_OPTS);peer.on('open',()=>{conn=peer.connect(PFX+c,{reliable:true});
+        conn.on('open',()=>{conn.send(JSON.stringify({type:'hello'}))});conn.on('data',d=>onHost(parse(d)));
+        conn.on('close',()=>waitScr('انقطع الاتصال','اطلب من الأخصائي يعطيك الكود مرة ثانية'));
+        setTimeout(()=>{if(!conn.open&&!bcOk)fail('ما قدر جوالك يوصل لجوال الأخصائي','الشبكة تمنع الاتصال المباشر. جرّبوا تكونون على نفس الواي فاي')},LINK_MS)});
+      peer.on('error',e=>fail('ما قدرنا نوصل للجلسة',(e&&e.type==='peer-unavailable')?'الكود غلط أو الجلسة انتهت: '+c:'تأكد من الإنترنت والكود: '+c))}catch(_){}}
+  }
+  $('rStart').onclick=host;$('rEnd').onclick=end;
+  $('rCopy').onclick=async()=>{try{await navigator.clipboard.writeText(link(code));$('rCopy').textContent='انسخ ✓'}catch(_){$('rCopy').textContent='انسخه يدوي'}setTimeout(()=>$('rCopy').textContent='نسخ الرابط',1500)};
+  $('jGo').onclick=()=>{const c=$('jCode').value.trim();if(/^\d{4,6}$/.test(c))patient(c)};
+  const q=new URLSearchParams(location.search).get('p');if(TWO_PHONE&&q&&/^\d{4,6}$/.test(q))patient(q);
+  return api;
+})();
+if(TEXT_ONLY){const vb=document.getElementById('vband');if(vb)vb.style.display='none';}
+
+// sign videos
+function renderVids(){
+  const rows=N_.filter(n=>!n.write);
+  $('vtotal').textContent=rows.length;
+  $('vcount').textContent=rows.filter(n=>signs[n.id]).length;
+  $('vrows').innerHTML=rows.map(n=>`<tr><td class="s ${signs[n.id]?'has':'no'}">${signs[n.id]?'✓ مسجّل':'—'}</td><td>${n.t}<br><small style="color:var(--mute)">${n.en}</small></td><td><label class="up">${I('replay')} ${signs[n.id]?'استبدال':'رفع فيديو'}<input type="file" accept="video/*" data-v="${n.id}"></label></td></tr>`).join('');
+}
+$('vrows').addEventListener('change',async e=>{
+  const inp=e.target.closest('input[data-v]');if(!inp||!inp.files[0])return;
+  const id=inp.dataset.v,f=inp.files[0];
+  if(f.size>20*1024*1024){$('vstat').textContent='الفيديو أكبر من ٢٠ ميغا، قصّره أو صوّره بجودة أقل.';return}
+  $('vstat').textContent='جاري الرفع…';
+  try{
+    if(assets&&db){const a=await assets.upload(f);await db.doc('signs/'+id).set({asset:a.id,at:Date.now()});signs[id]='/_blob/'+a.id;$('vstat').textContent='انرفع ✓ وصار متاح لزملائك.'}
+    else{signs[id]=URL.createObjectURL(f);$('vstat').textContent='انحفظ لهذي الجلسة بس (الحفظ الدائم يحتاج صلاحية تعديل على الصفحة).'}
+  }catch(err){$('vstat').textContent='ما انرفع: '+(err&&err.message?err.message:'خطأ')}
+  renderVids();
+});
+renderVids();
+(async()=>{
+  try{
+    if(!window.claude||!claude.use){$('vstat').textContent='الحفظ الدائم غير متاح هنا — الفيديوهات تنحفظ للجلسة بس.';return}
+    [db,assets]=await Promise.all([claude.use('db'),claude.use('assets')]);
+    if(!db){$('vstat').textContent='سجّل دخول عشان تشوف الفيديوهات المحفوظة.';return}
+    if(!assets)$('vstat').textContent='تقدر تشوف الفيديوهات، بس الرفع يحتاج صلاحية Editor.';
+    const tm=setTimeout(()=>{$('vstat').textContent='ما قدرت أوصل للفيديوهات المحفوظة للحين.'},10000);
+    db.collection('signs').onSnapshot(s=>{
+      if(!s.metadata.fromCache)clearTimeout(tm);
+      for(const d of s.docs){const a=d.data()&&d.data().asset;if(typeof a==='string'&&/^[\w.:@+~-]+$/.test(a))signs[d.id]='/_blob/'+a}
+      renderVids();
+    },()=>{clearTimeout(tm);$('vstat').textContent='تعذّر تحميل الفيديوهات المحفوظة.'});
+  }catch(_){$('vstat').textContent='الحفظ الدائم غير متاح — الفيديوهات تنحفظ للجلسة بس.'}
+})();
 }
 </script>
 </body>
