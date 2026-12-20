@@ -55,7 +55,7 @@ body:not(.staff) .forstaff,body:not(.staff) .grid2,body:not(.staff) #vband{displ
 .rfq-hand svg{width:min(220px,62vw);height:auto}
 .rfq-big{font-size:clamp(38px,11vw,58px);font-weight:700;letter-spacing:6px;direction:ltr;line-height:1.1}
 .rfq-hand code{direction:ltr;font-size:13px;color:#56656C}
-#rfq{position:fixed;inset:0;z-index:60;background:#F2F5F4;overflow:auto;color:#1D2B33;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+#rfq{position:fixed;inset:0;z-index:1000;background:#F2F5F4;overflow:auto;color:#1D2B33;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 #rfq[hidden]{display:none}
 #rfq .in{max-width:980px;margin:0 auto;padding:16px max(4vw,14px) 80px;display:grid;gap:14px}
 #rfq .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#rfq .bar b{font-size:20px;flex:1}
@@ -82,7 +82,7 @@ body:not(.staff) .forstaff,body:not(.staff) .grid2,body:not(.staff) #vband{displ
 #rfq .sw{overflow:hidden;border:1px solid #DCE4E5;border-radius:10px;background:#fff}
 .rsheet{width:794px;transform-origin:top left;background:#fff;color:#111;font:13px/1.45 Arial,Helvetica,sans-serif;padding:0 0 18px;direction:ltr;text-align:left}
 .rsheet .t{display:flex;justify-content:space-between;background:#1E3A8A;color:#fff;padding:12px 24px;font-weight:700;font-size:17px}
-.rsheet .i{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 24px;background:#EEF1F5;border-bottom:3px solid #1E3A8A}
+.rsheet .i{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px 24px;background:#EEF1F5;border-bottom:3px solid #1E3A8A}
 .rsheet .i small{display:block;color:#555;font-size:11px}.rsheet .i b{font-size:15px}
 .rsheet .bx{margin:12px 24px;border:1px solid #c9ced6;border-radius:4px;padding:8px 12px}
 .rsheet .h{font-weight:700;border-bottom:1px solid #c9ced6;padding-bottom:4px;margin-bottom:6px}
@@ -115,19 +115,18 @@ function askFile(next){
   stage.innerHTML=`<div class="rfq-file"><h2>اكتب رقم ملفك</h2><p>تلقاه في ورقة الموعد أو رسالة المستشفى. أرقام بس.</p>
 <label>رقم الملف<input id="rfqF1" class="rfq-num" inputmode="numeric" autocomplete="off" maxlength="12"></label>
 <label>اكتبه مرة ثانية للتأكيد<input id="rfqF2" class="rfq-num" inputmode="numeric" autocomplete="off" maxlength="12"></label>
-<label>عمرك<input id="rfqAge" class="rfq-num" inputmode="numeric" maxlength="3" style="font-size:22px"></label>
 <p id="rfqFm" class="rfq-msg" aria-live="polite"></p>
 <button class="btn" id="rfqGo" disabled>التالي</button></div>`;
   pt.classList.add('on');pt.scrollTop=0;
-  const f1=$('#rfqF1'),f2=$('#rfqF2'),ag=$('#rfqAge'),go=$('#rfqGo'),fm=$('#rfqFm');
-  const chk=()=>{[f1,f2,ag].forEach(e=>e.value=e.value.replace(/\D/g,''));const ok=/^\d{3,12}$/.test(f1.value)&&f1.value===f2.value;
-    fm.className='rfq-msg '+(ok?'rfq-good':'rfq-bad');fm.textContent=f2.value?(ok?'الرقمين متطابقين ✓':'الرقمين مو متطابقين'):'';go.disabled=!(ok&&ag.value)};
-  [f1,f2,ag].forEach(e=>e.addEventListener('input',chk));
-  go.onclick=()=>{FILE=f1.value;AGE=ag.value;next(FILE,AGE)};
+  const f1=$('#rfqF1'),f2=$('#rfqF2'),go=$('#rfqGo'),fm=$('#rfqFm');
+  const chk=()=>{[f1,f2].forEach(e=>e.value=e.value.replace(/\D/g,''));const ok=/^\d{3,12}$/.test(f1.value)&&f1.value===f2.value;
+    fm.className='rfq-msg '+(ok?'rfq-good':'rfq-bad');fm.textContent=f2.value?(ok?'الرقمين متطابقين ✓':'الرقمين مو متطابقين'):'';go.disabled=!ok};
+  [f1,f2].forEach(e=>e.addEventListener('input',chk));
+  go.onclick=()=>{FILE=f1.value;AGE='';next(FILE,'')};
   setTimeout(()=>f1.focus(),50);
 }
 function handoff(url,code,qr){
-  const u=url+(FILE?'&f='+encodeURIComponent(FILE)+'&a='+encodeURIComponent(AGE):'');
+  const u=url+(FILE?'&f='+encodeURIComponent(FILE):'');
   return `<span class="rfq-hand"><span>${qr(u)}</span>${FILE?`<span class="rfq-big">${esc(FILE)}</span><span>رقم ملفك</span>`:''}<b>اعرض هذي الشاشة على الأخصائي</b><code>${esc(code)}</code></span>`;
 }
 
@@ -179,8 +178,8 @@ const vtName=v=>v.vt==='ha'?'Hearing aid programming':'Hearing assessment (PTA)'
 function report(v){const c=v.find||{},f=flagsOf(v),L=[];
   L.push(`Patient: File ${v.file||'—'}${v.age?`, Age ${v.age}`:''}`,`Visit: ${vtName(v)}, ${fmt(v.created)}`,'','Case history:');
   hxLines(v).forEach(l=>L.push('- '+l.s));
-  L.push('',`Red flags: ${f.join('; ')||'None reported'}`,'',`Otoscopy: ${c.oto||'Not documented'}`,`Tympanometry: ${c.tymp||'Not documented'}`,`PTA: ${c.pta||'Not documented'}`);
-  if(c.ptaNotes&&c.pta)L.push(c.ptaNotes);if(c.notes)L.push('',`Plan: ${c.notes}`);return L.join('\n')}
+  L.push('',`Red flags: ${f.join('; ')||'None reported'}`,'',`Otoscopy: ${c.oto||'Not documented'}`,`Tympanometry: ${c.tymp||'Not documented'}`);
+  return L.join('\n')}
 const FQ=[125,250,500,750,1000,1500,2000,3000,4000,6000,8000],MAJ=[125,250,500,1000,2000,4000,8000];
 function chartSvg(side,ag){const W=360,H=356,x0=44,x1=348,y0=26,y1=318,col=side==='r'?'#C0392B':'#1F4FA8';
   const fx=f=>x0+(Math.log2(f/125)/6)*(x1-x0),fy=d=>y0+((d+10)/130)*(y1-y0);
@@ -196,14 +195,11 @@ function chartSvg(side,ag){const W=360,H=356,x0=44,x1=348,y0=26,y1=318,col=side=
 function sheet(v){const c=v.find||{},ag=c.ag||{},d=new Date(v.created),ds=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
   const hx=hxLines(v).map(l=>l.s).join('; '),fl=flagsOf(v).join('; ')||'None reported';
   return `<div class="rsheet" id="rfqSheet"><div class="t"><span>Audiology Report</span><span>Audiology Clinic</span></div>
-<div class="i"><div><small>Medical record number</small><b>${esc(v.file||'—')}</b></div><div><small>Age</small><b>${esc(v.age||'—')}</b></div><div><small>Report date</small><b>${ds}</b></div><div><small>Tester</small><b>${esc(c.tester||'—')}</b></div></div>
+<div class="i"><div><small>Medical record number</small><b>${esc(v.file||'—')}</b></div><div><small>Report date</small><b>${ds}</b></div></div>
 <div class="bx"><div class="h">Report Comments</div>
-<div class="l"><b>Assessment result:</b> <b>${esc(c.pta||'—')}</b></div>${c.ptaNotes&&c.pta?`<div class="l n">${esc(c.ptaNotes)}</div>`:''}
 <div class="l"><b>Otoscopy:</b><br>Rt: ${esc(c.otoR||'—')}<br>Lt: ${esc(c.otoL||'—')}</div>
 <div class="l"><b>Tympanometry:</b><br>Rt: ${esc(c.tymR||'—')}<br>Lt: ${esc(c.tymL||'—')}</div>
 <div class="l"><b>Case history:</b> ${esc(hx||'—')}</div><div class="l"><b>Red flags:</b> ${esc(fl)}</div>${c.notes?`<div class="l"><b>Plan:</b> ${esc(c.notes)}</div>`:''}</div>
-<div class="c"><div><div class="bd">RIGHT ${ds}</div>${chartSvg('r',ag)}</div><div><div class="bd">LEFT ${ds}</div>${chartSvg('l',ag)}</div></div>
-<div class="lg"><span style="color:#C0392B">O Right AC</span><span style="color:#1F4FA8">X Left AC</span><span style="color:#C0392B">&lt; Right BC · [ masked</span><span style="color:#1F4FA8">&gt; Left BC · ] masked</span></div>
 <div class="ft">${vtName(v)} · Rafeeq</div></div>`}
 function fitSheet(){const w=$('#rfqSw'),s=$('#rfqSheet');if(!w||!s)return;const k=Math.min(1,w.clientWidth/794);s.style.transform=`scale(${k})`;w.style.height=(s.offsetHeight*k)+'px'}
 addEventListener('resize',fitSheet);
@@ -243,36 +239,22 @@ visit:()=>{const v=S.v,c=v.find||{},ag=c.ag||{},f=flagsOf(v),dis=c.dis||{};
   return `<div class="card"><h2>File ${esc(v.file||'—')}${v.age?`<span class="sub">Age ${esc(v.age)}</span>`:''}</h2><p class="sub">${vtName(v)} · ${esc(fmt(v.created))}</p>
 ${f.length?`<div class="flag">Red flags: ${esc(f.join('; '))}</div>`:''}
 <b>Case history (patient answers)</b><ul class="hx">${hxLines(v).map(l=>`<li class="${l.k==='f'?'f':''}">${esc(l.s)}</li>`).join('')||'<li>—</li>'}</ul></div>
-<div class="card"><h2>Audiogram</h2><p class="sub">Type the thresholds in dB HL. You can photograph the audiogram to keep it beside the table while you type.</p>
-<label class="b g" style="flex-direction:row">Photograph audiogram<input id="rfqImg" type="file" accept="image/*" capture="environment" hidden></label>
-${S.img?`<img src="${S.img}" alt="Audiogram photo" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;border:1px solid #DCE4E5;background:#fff">`:''}
-<div class="scroll"><table class="ag"><thead><tr><th></th>${AFl.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>
-${row('rA','Rt AC',6,ag.rAC)}${row('rB','Rt BC',4,ag.rBC)}${row('lA','Lt AC',6,ag.lAC)}${row('lB','Lt BC',4,ag.lBC)}</tbody></table></div>
-<div class="row"><label class="chk"><input type="checkbox" id="rfqRM" ${ag.rM?'checked':''}> Rt BC masked</label><label class="chk"><input type="checkbox" id="rfqLM" ${ag.lM?'checked':''}> Lt BC masked</label></div>
-${S.img?`<label class="chk" style="font-weight:700"><input type="checkbox" id="rfqOk" ${c.agOk?'checked':''}> Double check: I compared every value with the photo</label>`:''}
-<button class="b" data-a="pta">Write PTA line</button>
-${c.pta||c.ptaNotes?`<div class="pta">${esc(c.pta||'')}${c.ptaNotes?`<small>${esc(c.ptaNotes).replace(/\n/g,'<br>')}</small>`:''}</div>`:''}</div>
 <div class="card"><h2>Findings &amp; report</h2>
 <div class="two"><label>Otoscopy — Rt<input id="rfqOR" class="inp" value="${esc(c.otoR)}" placeholder="e.g. wax semi occluded"></label><label>Otoscopy — Lt<input id="rfqOL" class="inp" value="${esc(c.otoL)}" placeholder="e.g. clear"></label>
 <label>Tympanometry — Rt<input id="rfqTR" class="inp" value="${esc(c.tymR)}" placeholder="e.g. Type A"></label><label>Tympanometry — Lt<input id="rfqTL" class="inp" value="${esc(c.tymL)}"></label></div>
-<label>Tester<input id="rfqTester" class="inp" value="${esc(c.tester??S.tester??'')}" placeholder="Clinician name"></label>
-<label>PTA<input id="rfqPta" class="inp" value="${esc(c.pta)}"></label>
-<label>Additions / plan<textarea id="rfqNotes" class="inp" placeholder="e.g. Recommend HA fitting, review in 3 months">${esc(c.notes)}</textarea></label>
 <button class="b" data-a="gen">Write report</button>
 <label>Report<textarea id="rfqRep" class="inp" style="min-height:260px">${esc(v.report||'')}</textarea></label>
 <p class="msg good" aria-live="polite">${esc(S.info||'')}</p></div>
-<div class="card"><h2>Report preview</h2><p class="sub">This is the PDF. Save stores the visit on this device and downloads the PDF.</p>
-<div class="sw" id="rfqSw">${sheet(v)}</div><p class="msg ${S.pdfBad?'bad':'good'}" aria-live="polite">${esc(S.pdf||'')}</p>
-<div class="row"><button class="b" data-a="save" ${S.busy?'disabled':''}>${S.busy?'Making PDF…':'Save &amp; download PDF'}</button><button class="b g" data-a="copy">Copy for EMR</button></div>
+<div class="card"><p class="msg ${S.pdfBad?'bad':'good'}" aria-live="polite">${esc(S.pdf||'')}</p>
+<div class="row"><button class="b" data-a="save" ${S.busy?'disabled':''}>${S.busy?'Making PDF…':'Download PDF'}</button><button class="b g" data-a="copy">Copy for EMR</button></div>
 <button class="b g" data-a="home">Back to visits</button></div>`},
 };
 function render(){const top=`<div class="bar"><b>Rafeeq · Clinician</b>${authed?`<button class="b g" data-a="close">Rafeeq tools</button><button class="b g" data-a="logout">Sign out</button>`:''}</div>`;
   root.innerHTML=`<div class="in">${top}${(V[S.sc]||V.login)()}</div>`;fitSheet();if(S.sc==='login')setTimeout(()=>$('#rfqPw')?.focus(),30)}
 const num=id=>{const x=$('#'+id)?.value.trim();return x===''||x==null||isNaN(Number(x))?null:Number(x)};
 function readV(){const v=S.v;if(!v||!$('#rfqOR'))return;const c=v.find=v.find||{};const g=id=>$('#'+id).value.trim(),lr=(r,l)=>r||l?`Rt: ${r||'—'}; Lt: ${l||'—'}`:'';
-  c.ag={rAC:[0,1,2,3,4,5].map(i=>num('rA'+i)),lAC:[0,1,2,3,4,5].map(i=>num('lA'+i)),rBC:[0,1,2,3].map(i=>num('rB'+i)),lBC:[0,1,2,3].map(i=>num('lB'+i)),rM:$('#rfqRM').checked,lM:$('#rfqLM').checked};
-  Object.assign(c,{otoR:g('rfqOR'),otoL:g('rfqOL'),tymR:g('rfqTR'),tymL:g('rfqTL'),tester:g('rfqTester'),pta:g('rfqPta'),notes:$('#rfqNotes').value.trim()});
-  c.oto=lr(c.otoR,c.otoL);c.tymp=lr(c.tymR,c.tymL);if($('#rfqOk'))c.agOk=$('#rfqOk').checked;v.report=$('#rfqRep').value;if(c.tester){S.tester=c.tester;setM('tester',c.tester)}}
+  Object.assign(c,{otoR:g('rfqOR'),otoL:g('rfqOL'),tymR:g('rfqTR'),tymL:g('rfqTL')});
+  c.oto=lr(c.otoR,c.otoL);c.tymp=lr(c.tymR,c.tymL);if($('#rfqOk'))c.agOk=$('#rfqOk').checked;v.report=$('#rfqRep').value;}
 async function home(x={}){go('home',{keep:(await getM('keepDays'))||30,recent:(await allV()).sort((a,b)=>b.created-a.created).slice(0,8),...x})}
 root.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='rfqPw'){e.preventDefault();act('login')}if(e.target.id==='rfqQ'){e.preventDefault();act('open')}});
 root.addEventListener('change',async e=>{const t=e.target,f=t.files?.[0];if(!f)return;
@@ -311,5 +293,8 @@ function addEntry(){const fb=document.getElementById('fbOpen');if(!fb||document.
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addEntry);else addEntry();
 // a scanned patient QR opened in the camera app: ask for the code first, then open the visit
 function fromHash(c,t,f,a){PEND={c,t,f,a};if(authed){const p=PEND;PEND=null;visitFromCode(p.c,p.t,p.f,p.a).then(r=>r.err?home({msg:r.err}):go('visit',{v:r.v}));return}go('login',{msg:'Sign in to open this visit.'})}
+function welExtras(){const pk=document.getElementById('welPick');if(pk&&!document.getElementById('rfqWelEntry')){const d=document.createElement('div');d.className='rfq-open';d.innerHTML='<button class="rfq-lnk" id="rfqWelEntry">دخول الأخصائي</button>';pk.append(d);d.firstChild.onclick=()=>authed?home():go('login',{})}
+  const ok=document.getElementById('welOk');if(ok&&!ok.dataset.rfq){ok.dataset.rfq='1';ok.addEventListener('click',()=>setTimeout(()=>{const b=document.querySelector('#start [data-s]'),pt=document.getElementById('pt');if(b&&pt&&!pt.classList.contains('on'))b.click()},80))}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',welExtras);else welExtras();
 window.RFQ={askFile,handoff,fromHash};
 })();
