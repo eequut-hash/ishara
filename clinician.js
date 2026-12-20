@@ -114,14 +114,13 @@ function askFile(next){
   stage.className='stage nov';
   stage.innerHTML=`<div class="rfq-file"><h2>اكتب رقم ملفك</h2><p>تلقاه في ورقة الموعد أو رسالة المستشفى. أرقام بس.</p>
 <label>رقم الملف<input id="rfqF1" class="rfq-num" inputmode="numeric" autocomplete="off" maxlength="12"></label>
-<label>اكتبه مرة ثانية للتأكيد<input id="rfqF2" class="rfq-num" inputmode="numeric" autocomplete="off" maxlength="12"></label>
 <p id="rfqFm" class="rfq-msg" aria-live="polite"></p>
 <button class="btn" id="rfqGo" disabled>التالي</button></div>`;
   pt.classList.add('on');pt.scrollTop=0;
-  const f1=$('#rfqF1'),f2=$('#rfqF2'),go=$('#rfqGo'),fm=$('#rfqFm');
-  const chk=()=>{[f1,f2].forEach(e=>e.value=e.value.replace(/\D/g,''));const ok=/^\d{3,12}$/.test(f1.value)&&f1.value===f2.value;
-    fm.className='rfq-msg '+(ok?'rfq-good':'rfq-bad');fm.textContent=f2.value?(ok?'الرقمين متطابقين ✓':'الرقمين مو متطابقين'):'';go.disabled=!ok};
-  [f1,f2].forEach(e=>e.addEventListener('input',chk));
+  const f1=$('#rfqF1'),go=$('#rfqGo'),fm=$('#rfqFm');
+  const chk=()=>{f1.value=f1.value.replace(/\D/g,'');const ok=/^\d{3,12}$/.test(f1.value);
+    fm.className='rfq-msg '+(ok?'rfq-good':'rfq-bad');fm.textContent='';go.disabled=!ok};
+  f1.addEventListener('input',chk);f1.addEventListener('keydown',e=>{if(e.key==='Enter'&&!go.disabled)go.click()});
   go.onclick=()=>{FILE=f1.value;AGE='';next(FILE,'')};
   setTimeout(()=>f1.focus(),50);
 }
