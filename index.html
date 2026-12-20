@@ -691,7 +691,7 @@ const AV=(()=>{
 })();
 
 // BUILD changes with every release: QR links carry it so a scanning phone never opens an old cached copy
-const BUILD='2026-12-20n';
+const BUILD='2026-12-20p';
 let log=[],cur=null,scen=null,signs={},local=false,db=null,assets=null,stepN=0;
 
 // Home: the live steps in order (1 reception → 2 booth), then a quiet "coming soon" row
@@ -701,8 +701,7 @@ function renderStart(){const LIVE=SC.filter(s=>!s.soon&&s.id===MODE);
 $('start').innerHTML=LIVE.map((s,i)=>`<button class="stp s-${s.id}" data-s="${s.id}">${s.k||s.draft?`<span class="row1"><span class="k">${s.k||''}</span>${s.draft?'<span class="soonb">مسودة للمراجعة</span>':''}</span>`:''}<span class="ic">${I(s.ic)}</span><b>${s.t} <span style="color:var(--mute);font-weight:400">· ${s.q}</span></b>${s.d?`<small>${s.d}</small>`:''}<span class="go">ابدأ ${I('go')}</span></button>`).join('');}
 renderStart();
 $('scen').innerHTML=SC.filter(s=>s.soon).map(s=>`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I(s.ic)}</span><b>${s.t}</b><span class="soonb">قريباً</span></button>`).join('')
-  +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('hand')}</span><b>لغة الإشارة السعودية</b><span class="soonb">قريباً</span></button>`
-  +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('phone')}</span><b>جلسة بجوالين</b><span class="soonb">قريباً</span></button>`;
+  +`<button class="sc soon" aria-disabled="true" title="قريباً"><span class="ic">${I('hand')}</span><b>لغة الإشارة السعودية</b><span class="soonb">قريباً</span></button>`;
 $('quick').innerHTML=N_.filter(n=>n.quick).map(n=>`<button class="chip" data-q="${n.id}">${I(n.ic)}${n.t}</button>`).join('');
 
 // one summary row: header (scenario), answer (label/value), or the final "ready" banner
