@@ -320,7 +320,7 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
 </section>
 
 <!-- two-phone mode libraries (PeerJS, qrcodejs) are not loaded while TWO_PHONE=false; see versions/two-phones-2026-12-10.html -->
-<script src="clinician.js?v=3"></script>
+<script src="clinician.js?v=4"></script>
 <script>
 {
 const P={
@@ -691,7 +691,7 @@ const AV=(()=>{
 })();
 
 // BUILD changes with every release: QR links carry it so a scanning phone never opens an old cached copy
-const BUILD='2026-12-20p';
+const BUILD='2026-12-21a';
 let log=[],cur=null,scen=null,signs={},local=false,db=null,assets=null,stepN=0;
 
 // Home: the live steps in order (1 reception → 2 booth), then a quiet "coming soon" row
