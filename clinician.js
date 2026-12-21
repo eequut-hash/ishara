@@ -126,8 +126,15 @@ function askFile(next){
 }
 function handoff(url,code,qr){
   const u=url+(FILE?'&f='+encodeURIComponent(FILE):'');
+  if(FILE){const P=new URLSearchParams(url.slice(url.indexOf('#')+1));saveRemote({f:FILE,c:P.get('c')||'',t:P.get('t')||''})}
   return `<span class="rfq-hand"><span>${qr(u)}</span>${FILE?`<span class="rfq-big">${esc(FILE)}</span><span>رقم ملفك</span>`:''}<b>اعرض هذي الشاشة على الأخصائي</b><code>${esc(code)}</code></span>`;
 }
+
+/* ---------- shared store: the patient's phone saves the visit, the clinician types the file number ---------- */
+const API='https://script.google.com/macros/s/AKfycbx7Tw9DTZ5q6BLW5VST8WlhGzRcOrKdXUSbpN0a5zEzQJJr-9GYPA0HQl9g0cuffF2wSw/exec';
+function saveRemote(pay){if(!API)return;const send=n=>fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(pay),keepalive:true}).catch(()=>{if(n<3)setTimeout(()=>send(n+1),3000*(n+1))});send(0)}
+let CODE='';
+async function fetchRemote(f){if(!API||!CODE)return null;try{const r=await fetch(API+'?f='+encodeURIComponent(f)+'&k='+encodeURIComponent(CODE));const j=await r.json();return j&&j.ok?j.visits||[]:null}catch(e){return null}}
 
 /* ---------- clinician sign-in ---------- */
 const PIN={salt:'rfq-7c1e9a',hash:'b4bd20da7468603c0ba21be923a09823d1c92fbd5b5c51df8ff8b334ecb9ff04'};
@@ -136,7 +143,7 @@ const hashPw=async p=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder()
 let authed=false,idle=null,PEND=null;
 function bump(){if(!authed)return;clearTimeout(idle);idle=setTimeout(()=>{logout();go('login',{msg:'Signed out after 15 minutes of no activity.'})},15*60e3)}
 ['pointerdown','keydown'].forEach(e=>addEventListener(e,bump,true));
-function logout(){authed=false;clearTimeout(idle);document.body.classList.remove('staff');stopCam()}
+function logout(){authed=false;CODE='';clearTimeout(idle);document.body.classList.remove('staff');stopCam()}
 
 /* ---------- QR scanning ---------- */
 let scanP=null;const loadScan=()=>scanP||(scanP=new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js';s.onload=r;s.onerror=j;document.body.append(s)}));
@@ -165,8 +172,11 @@ async function gotText(t){stopCam();t=String(t||'').trim();
   if(/[A-Za-z]/.test(n)){const r=await visitFromCode(n,[],'','');return r.err?go('home',{msg:r.err}):go('visit',{v:r.v})}
   go('home',{msg:"Couldn't read that QR. Try again, or type the code or file number."});
 }
-async function openFile(f){const vs=(await allV()).filter(v=>v.file===f).sort((a,b)=>b.created-a.created);
-  if(!vs.length)return go('home',{msg:'No visit with this file number on this device yet. Scan the patient\u2019s QR first.',q:f});
+async function openFile(f){go('home',{msg:'Loading visits for file '+f+'\u2026',q:f});
+  const rv=await fetchRemote(f);
+  if(rv&&rv.length){for(const d of rv){let tx=[];try{tx=d.t?JSON.parse(ub64(d.t)):[]}catch(e){}const r=await visitFromCode(d.c,tx,f,'');if(r.v&&d.at&&r.v.created!==d.at&&!r.v.report){r.v.created=d.at;await putV(r.v)}}}
+  const vs=(await allV()).filter(v=>v.file===f).sort((a,b)=>b.created-a.created);
+  if(!vs.length)return go('home',{msg:rv===null?'Couldn\u2019t load visits. Check the internet connection and try again.':'No visit found for this file number in the last 30 days.',q:f});
   if(vs.length===1)return go('visit',{v:vs[0]});go('list',{file:f,vs})}
 
 /* ---------- report pieces ---------- */
@@ -224,7 +234,7 @@ const AFl=['250','500','1k','2k','4k','8k'];
 const V={
 login:()=>`<div class="card" style="max-width:420px;margin:8vh auto 0;width:100%"><h2>Clinician sign-in</h2><label>Clinician code<input id="rfqPw" class="inp" type="password" inputmode="numeric" autocomplete="off"></label>
 <p class="msg bad">${esc(S.msg||'')}</p><div class="row"><button class="b g" data-a="close">Back</button><button class="b" data-a="login">Sign in</button></div></div>`,
-home:()=>`<div class="card"><h2>Open a visit</h2><p class="sub">Scan the QR on the patient's phone. You can also type the code under the QR, or a file number already opened on this device.</p>
+home:()=>`<div class="card"><h2>Open a visit</h2><p class="sub">Scan the QR on the patient's phone. Or just type the patient\u2019s file number.</p>
 <button class="b" data-a="cam">Scan QR with camera</button><div id="rfqReader" style="display:none;border-radius:14px;overflow:hidden"></div>
 <label class="b g" style="flex-direction:row">Or choose a photo of the QR<input id="rfqScan" type="file" accept="image/*" hidden></label>
 <label>Code or file number<input id="rfqQ" class="inp" dir="ltr" autocomplete="off" value="${esc(S.q||'')}"></label><p class="msg bad">${esc(S.msg||'')}</p><button class="b" data-a="open">Open</button></div>
@@ -263,7 +273,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(
 async function act(a,k){
   if(a==='close'){stopCam();root.hidden=true;return}
   if(a==='login'){const lk=(await getM('lock'))||{f:0,u:0};if(Date.now()<lk.u)return go('login',{msg:`Too many tries. Try again in ${Math.ceil((lk.u-Date.now())/60e3)} min.`});
-    if(await hashPw($('#rfqPw').value)===PIN.hash){await setM('lock',{f:0,u:0});authed=true;document.body.classList.add('staff');bump();S.tester=(await getM('tester'))||'';await purge();
+    if(await hashPw($('#rfqPw').value)===PIN.hash){CODE=$('#rfqPw').value;await setM('lock',{f:0,u:0});authed=true;document.body.classList.add('staff');bump();S.tester=(await getM('tester'))||'';await purge();
       if(PEND){const p=PEND;PEND=null;const r=await visitFromCode(p.c,p.t,p.f,p.a);return r.err?home({msg:r.err}):go('visit',{v:r.v,tester:S.tester})}return home()}
     const f=lk.f+1;await setM('lock',f>=5?{f:0,u:Date.now()+5*60e3}:{f,u:0});return go('login',{msg:f>=5?'5 wrong tries. Locked for 5 minutes.':`Wrong code. ${5-f} tries left.`})}
   if(!authed)return go('login',{msg:'Please sign in.'});
