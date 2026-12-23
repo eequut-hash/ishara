@@ -78,6 +78,11 @@ body:not(.staff) .forstaff,body:not(.staff) .grid2,body:not(.staff) #vband{displ
 #rfq .chk{flex-direction:row;align-items:center;gap:8px;font-weight:500}#rfq .chk input{width:22px;height:22px}
 #rfq .pta{background:#F0F6F8;border-radius:12px;padding:10px 12px;font-weight:700}#rfq .pta small{display:block;font-weight:500;color:#94493F}
 #rfq .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+#rfq .fx{display:flex;flex-direction:column;gap:10px;border:1px solid #DCE4E5;border-radius:14px;padding:12px}#rfq #rfqFx{display:grid;gap:12px}
+#rfq .fxh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}#rfq .seg{display:inline-flex;border:1.5px solid #DCE4E5;border-radius:12px;overflow:hidden}
+#rfq .seg button{border:0;background:#fff;font:inherit;font-weight:600;min-height:44px;min-width:56px;cursor:pointer}#rfq .seg button[aria-pressed=true]{background:#2D5F74;color:#fff}
+#rfq .chips{display:flex;flex-wrap:wrap;gap:8px}#rfq .chips button{font:inherit;font-size:15px;min-height:44px;padding:6px 14px;border:1.5px solid #DCE4E5;border-radius:999px;background:#fff;cursor:pointer}#rfq .chips button[aria-pressed=true]{background:#E3EEF2;border-color:#2D5F74;color:#1F4656;font-weight:700}
+#rfq .fxo{margin:0;background:#F0F6F8;border-radius:10px;padding:8px 12px;font-weight:600;font-size:15px}
 #rfq .vl{display:flex;justify-content:space-between;gap:10px;border:1px solid #DCE4E5;border-radius:12px;padding:12px;background:#fff;font:inherit;cursor:pointer;text-align:left}
 #rfq .sw{overflow:hidden;border:1px solid #DCE4E5;border-radius:10px;background:#fff}
 .rsheet{width:794px;transform-origin:top left;background:#fff;color:#111;font:13px/1.45 Arial,Helvetica,sans-serif;padding:0 0 18px;direction:ltr;text-align:left}
@@ -226,6 +231,26 @@ async function savePdf(){const v=S.v;S.busy=1;S.pdf='';S.pdfBad=0;re();
   S.busy=0;re()}
 
 /* ---------- panel ---------- */
+// quick findings: tap the ear (Bil / Rt / Lt), then the result. Type A needs nothing more; the other types ask for a number per ear.
+const OTO=['Clear EAC, intact TM','Partial wax','Impacted wax','Retracted TM','Perforated TM','Fluid behind TM','Discharge','Other'];
+const TYM=['Type A','Type As','Type Ad','Type B','Type C'];
+const MEAS={'Type As':['Compliance','ml'],'Type Ad':['Compliance','ml'],'Type B':['ECV','ml'],'Type C':['Peak pressure','daPa']};
+const fxOf=c=>c.fx||(c.fx={o:{ear:'bil',r:c.otoR||'',l:c.otoL||'',nr:'',nl:''},t:{ear:'bil',r:c.tymR||'',l:c.tymL||'',nr:'',nl:''}});
+const fxVal=(k,s,e)=>{const v=s[e],n=(s['n'+e]||'').trim();if(k==='o')return v==='Other'?n||'Other':v;const m=MEAS[v];return m&&n?`${v} (${m[0]} ${n} ${m[1]})`:v};
+const fxLine=(r,l)=>!r&&!l?'':r===l?'Bil '+r:`Rt ${r||'—'}; Lt ${l||'—'}`;
+function fxSync(c){const f=fxOf(c);c.otoR=fxVal('o',f.o,'r');c.otoL=fxVal('o',f.o,'l');c.tymR=fxVal('t',f.t,'r');c.tymL=fxVal('t',f.t,'l');c.oto=fxLine(c.otoR,c.otoL);c.tymp=fxLine(c.tymR,c.tymL)}
+function fxHTML(c){const f=fxOf(c);fxSync(c);
+  const part=(k,name,opts)=>{const s=f[k],on=o=>s.ear==='bil'?s.r===o&&s.l===o:s[s.ear]===o;
+    const need=['r','l'].map(e=>{const m=k==='o'?(s[e]==='Other'?['finding','']:null):MEAS[s[e]];if(!m)return '';const E=e==='r'?'Rt':'Lt';
+      return `<label>${E} ${m[0]}${m[1]?` (${m[1]})`:''}<input class="inp" data-fn="${k}${e}" ${k==='t'?'type="number" step="any"':'maxlength="120"'} autocomplete="off" value="${esc(s['n'+e]||'')}"></label>`}).join('');
+    return `<div class="fx" role="group" aria-label="${name}"><div class="fxh"><b>${name}</b><span class="seg">${[['bil','Bil'],['r','Rt'],['l','Lt']].map(([v,t])=>`<button type="button" data-fe="${k}${v}" aria-pressed="${s.ear===v}">${t}</button>`).join('')}</span></div>
+<div class="chips">${opts.map((o,i)=>`<button type="button" data-fo="${k}${i}" aria-pressed="${on(o)}">${o}</button>`).join('')}</div>${need?`<div class="two">${need}</div>`:''}<p class="fxo" id="fxo_${k}" aria-live="polite">${esc((k==='o'?c.oto:c.tymp)||'—')}</p></div>`};
+  return part('o','Otoscopy',OTO)+part('t','Tympanometry',TYM)}
+function fxTap(b){const c=S.v.find=S.v.find||{},f=fxOf(c);
+  if(b.dataset.fe)f[b.dataset.fe[0]].ear=b.dataset.fe.slice(1);
+  else{const k=b.dataset.fo[0],s=f[k],o=(k==='o'?OTO:TYM)[+b.dataset.fo.slice(1)],es=s.ear==='bil'?['r','l']:[s.ear],off=es.every(e=>s[e]===o);
+    es.forEach(e=>{const nv=off?'':o;if(s[e]!==nv){s[e]=nv;s['n'+e]=''}})}
+  const q=b.dataset.fe?`[data-fe="${b.dataset.fe}"]`:`[data-fo="${b.dataset.fo}"]`;$('#rfqFx').innerHTML=fxHTML(c);$('#rfqFx '+q)?.focus({preventScroll:true})}
 const root=document.createElement('div');root.id='rfq';root.hidden=true;root.dir='ltr';root.lang='en';document.body.append(root);
 let S={sc:'login'};
 function go(sc,x={}){S={sc,...x};root.hidden=false;render();root.scrollTop=0}
@@ -249,8 +274,7 @@ visit:()=>{const v=S.v,c=v.find||{},ag=c.ag||{},f=flagsOf(v),dis=c.dis||{};
 ${f.length?`<div class="flag">Red flags: ${esc(f.join('; '))}</div>`:''}
 <b>Case history (patient answers)</b><ul class="hx">${hxLines(v).map(l=>`<li class="${l.k==='f'?'f':''}">${esc(l.s)}</li>`).join('')||'<li>—</li>'}</ul></div>
 <div class="card"><h2>Findings &amp; report</h2>
-<div class="two"><label>Otoscopy — Rt<input id="rfqOR" class="inp" value="${esc(c.otoR)}" placeholder="e.g. wax semi occluded"></label><label>Otoscopy — Lt<input id="rfqOL" class="inp" value="${esc(c.otoL)}" placeholder="e.g. clear"></label>
-<label>Tympanometry — Rt<input id="rfqTR" class="inp" value="${esc(c.tymR)}" placeholder="e.g. Type A"></label><label>Tympanometry — Lt<input id="rfqTL" class="inp" value="${esc(c.tymL)}"></label></div>
+<div id="rfqFx">${fxHTML(c)}</div>
 <button class="b" data-a="gen">Write report</button>
 <label>Report<textarea id="rfqRep" class="inp" style="min-height:260px">${esc(v.report||'')}</textarea></label>
 <p class="msg good" aria-live="polite">${esc(S.info||'')}</p></div>
@@ -261,15 +285,14 @@ ${f.length?`<div class="flag">Red flags: ${esc(f.join('; '))}</div>`:''}
 function render(){const top=`<div class="bar"><b>Rafeeq · Clinician</b>${authed?`<button class="b g" data-a="close">Rafeeq tools</button><button class="b g" data-a="logout">Sign out</button>`:''}</div>`;
   root.innerHTML=`<div class="in">${top}${(V[S.sc]||V.login)()}</div>`;fitSheet();if(S.sc==='login')setTimeout(()=>$('#rfqPw')?.focus(),30)}
 const num=id=>{const x=$('#'+id)?.value.trim();return x===''||x==null||isNaN(Number(x))?null:Number(x)};
-function readV(){const v=S.v;if(!v||!$('#rfqOR'))return;const c=v.find=v.find||{};const g=id=>$('#'+id).value.trim(),lr=(r,l)=>r||l?`Rt: ${r||'—'}; Lt: ${l||'—'}`:'';
-  Object.assign(c,{otoR:g('rfqOR'),otoL:g('rfqOL'),tymR:g('rfqTR'),tymL:g('rfqTL')});
-  c.oto=lr(c.otoR,c.otoL);c.tymp=lr(c.tymR,c.tymL);if($('#rfqOk'))c.agOk=$('#rfqOk').checked;v.report=$('#rfqRep').value;}
+function readV(){const v=S.v;if(!v||!$('#rfqFx'))return;fxSync(v.find=v.find||{});v.report=$('#rfqRep').value}
 async function home(x={}){go('home',{keep:(await getM('keepDays'))||30,recent:(await allV()).sort((a,b)=>b.created-a.created).slice(0,8),...x})}
 root.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='rfqPw'){e.preventDefault();act('login')}if(e.target.id==='rfqQ'){e.preventDefault();act('open')}});
 root.addEventListener('change',async e=>{const t=e.target,f=t.files?.[0];if(!f)return;
   if(t.id==='rfqScan'){const txt=await decodeImg(f);return gotText(txt||'')}
   if(t.id==='rfqImg'){readV();if(S.img)URL.revokeObjectURL(S.img);S.img=URL.createObjectURL(f);if(S.v.find)S.v.find.agOk=false;re()}});
-root.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)act(b.dataset.a,b.dataset.k)});
+root.addEventListener('input',e=>{const d=e.target.dataset?.fn;if(!d||!S.v)return;const c=S.v.find;fxOf(c)[d[0]]['n'+d[1]]=e.target.value;fxSync(c);$('#fxo_'+d[0]).textContent=(d[0]==='o'?c.oto:c.tymp)||'—'});
+root.addEventListener('click',e=>{const x=e.target.closest('button[data-fe],button[data-fo]');if(x&&authed&&S.v){fxTap(x);return}const b=e.target.closest('button[data-a]');if(b)act(b.dataset.a,b.dataset.k)});
 async function act(a,k){
   if(a==='close'){stopCam();root.hidden=true;return}
   if(a==='login'){const lk=(await getM('lock'))||{f:0,u:0};if(Date.now()<lk.u)return go('login',{msg:`Too many tries. Try again in ${Math.ceil((lk.u-Date.now())/60e3)} min.`});
