@@ -182,6 +182,8 @@ h2 small{font-weight:400;color:var(--mute);font-size:13px}
 .snd:hover{background:#DDE8E2}.snd.on{background:var(--moss);color:#fff}
 .wr{width:100%;display:grid;gap:12px}
 .wr input.big{width:100%;min-height:72px;border-radius:20px;border:2px solid var(--line);background:var(--card);padding:12px 18px;font-size:28px}
+.ans.dur{grid-template-columns:repeat(2,minmax(0,1fr))}.ans.dur .a{min-height:66px;justify-content:center}
+.durn label{display:block;font-size:20px;font-weight:600;margin-bottom:8px}.durn small{font-weight:400;color:var(--mute)}.durn>div{display:flex;align-items:center;gap:12px;font-size:22px}.durn input.big{max-width:190px}
 .wr textarea{width:100%;min-height:170px;border-radius:20px;border:2px solid var(--line);background:var(--card);padding:16px;font-size:24px}
 .wr input.big:focus,.wr textarea:focus{border-color:var(--pri);outline:0}
 .sumb b{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:var(--pri);color:#fff;font-size:13px;margin-inline-start:4px;padding:0 6px}
@@ -320,7 +322,7 @@ details.vids summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44
 </section>
 
 <!-- two-phone mode libraries (PeerJS, qrcodejs) are not loaded while TWO_PHONE=false; see versions/two-phones-2026-12-10.html -->
-<script src="clinician.js?v=4"></script>
+<script src="clinician.js?v=5"></script>
 <script>
 {
 const P={
@@ -378,7 +380,7 @@ const N_=[
 // PTA
 // PTA case history. The patient picks complaints in p3; ONLY the picked complaints get their own descriptive questions
 // (nothing is asked — or written in the summary — about a complaint the patient did not raise). All branches end at h4 → p6.
-{id:'p3',ic:'q',multi:1,after:'h4',t:'وش سبب الزيارة؟',sub:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',en:'Reason for visit',opts:[{t:'أحتاج تقرير أو تخطيط سمع',ic:'doc',en:'Report / audiogram',next:'rp1'},{t:'ضعف بالسمع',ic:'ear',en:'Hearing loss',next:'w1'},{t:'فقدت سمعي فجأة',ic:'ear',en:'Sudden hearing loss',flag:1,next:'s1'},{t:'عندي طنين أو أسمع صوت في راسي',ic:'wave',en:'Tinnitus',next:'t1'},{t:'دوخة أو عدم اتزان',ic:'dizzy',en:'Dizziness / imbalance',flag:1,next:'d1'},{t:'ألم بالأذن',ic:'pain',en:'Ear pain',flag:1,next:'pn1'},{t:'إفرازات من الأذن',ic:'drop',en:'Ear discharge',flag:1,next:'dc1'},{t:'كتمة أو انسداد بالأذن',ic:'ear',en:'Blocked / full ear',next:'fu1'},{t:'تضايقني الأصوات العالية',ic:'wave',en:'Sound sensitivity (hyperacusis)',next:'hy1'},{t:'فحص قبل أو بعد عملية',ic:'clip',en:'Pre/post-op hearing test',next:'op1'},{t:'محوّل من دكتور',ic:'doc',en:'Referred by a doctor',next:'rf1'},{t:'فحص دوري',ic:'clip',en:'Routine check',next:'h4'},{t:'سبب ثاني',ic:'pen',en:'Other reason',next:'p3o'}]},
+{id:'p3',ic:'q',multi:1,after:'h4',t:'وش سبب الزيارة؟',sub:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',en:'Reason for visit',opts:[{t:'أحتاج تقرير أو تخطيط سمع',ic:'doc',en:'Report / audiogram',next:'rp1'},{t:'ضعف بالسمع',ic:'ear',en:'Hearing loss',next:'w1'},{t:'فقدت سمعي فجأة',ic:'ear',en:'Sudden hearing loss',flag:1,next:'s1'},{t:'عندي طنين أو أسمع صوت في راسي',ic:'wave',en:'Tinnitus',next:'t1'},{t:'دوخة أو عدم اتزان',ic:'dizzy',en:'Dizziness / imbalance',flag:1,next:'d0'},{t:'ألم بالأذن',ic:'pain',en:'Ear pain',flag:1,next:'pn1'},{t:'إفرازات من الأذن',ic:'drop',en:'Ear discharge',flag:1,next:'dc1'},{t:'كتمة أو انسداد بالأذن',ic:'ear',en:'Blocked / full ear',next:'fu1'},{t:'تضايقني الأصوات العالية',ic:'wave',en:'Sound sensitivity (hyperacusis)',next:'hy1'},{t:'فحص قبل أو بعد عملية',ic:'clip',en:'Pre/post-op hearing test',next:'op1'},{t:'محوّل من دكتور',ic:'doc',en:'Referred by a doctor',next:'rf1'},{t:'فحص دوري',ic:'clip',en:'Routine check',next:'h4'},{t:'سبب ثاني',ic:'pen',en:'Other reason',next:'p3o'}]},
 {id:'p3o',ic:'pen',t:'اكتب سبب زيارتك',sub:'بكلماتك، باختصار',en:'Reason (patient wrote)',input:{ph:'سبب الزيارة…',type:'text',next:'NEXTR'},opts:[{t:'تخطّي',ic:'go',en:'Other reason — not written',next:'NEXTR'}]},
 // report: which body is it for (many Deaf patients need it for social-development services)
 {id:'rp1',ic:'doc',t:'التقرير لأي جهة؟',en:'Report — for',opts:[{t:'التنمية الاجتماعية',s:'وزارة الموارد البشرية والتنمية الاجتماعية',ic:'doc',en:'Ministry of Human Resources & Social Development',next:'NEXTR'},{t:'وزارة التعليم',s:'المدرسة أو الجامعة',ic:'doc',en:'Ministry of Education (school / university)',next:'NEXTR'},{t:'جهة ثانية',ic:'pen',en:'Other body',nolog:1,next:'rp1o'},{t:'ما أحتاج تقرير، بس تخطيط سمع',ic:'ear',en:'No report — audiogram only',next:'NEXTR'}]},
@@ -399,6 +401,7 @@ const N_=[
 {id:'t2',ic:'ear',t:'وين تسمع الطنين؟',en:'Tinnitus — side',opts:[...EARS('t3'),{t:'داخل راسي',ic:'q',en:'In the head',next:'t3'}]},
 {id:'t3',ic:'clock',t:'الطنين دايم ولا يجي ويروح؟',en:'Tinnitus — pattern',opts:[{t:'دايم، طول الوقت',ic:'clock',en:'Constant',next:'NEXTR'},{t:'يجي ويروح',ic:'clock',en:'Intermittent',next:'NEXTR'}]},
 // dizziness → what it feels like, duration, positional, nausea
+{id:'d0',ic:'clock',t:'من متى تحس بالدوخة؟',sub:'اختر، وبعدها اكتب الرقم إذا تعرفه',en:'Dizziness — since',input:{ph:'مثلاً ٦',type:'dur',next:'d1'},opts:[{t:'أيام',ic:'clock',en:'Days (exact number not given)',next:'d1'},{t:'أسابيع',ic:'clock',en:'Weeks (exact number not given)',next:'d1'},{t:'شهور',ic:'clock',en:'Months (exact number not given)',next:'d1'},{t:'سنين',ic:'clock',en:'Years (exact number not given)',next:'d1'}]},
 {id:'d1',ic:'dizzy',t:'وش تحس فيه بالضبط؟',sub:'اختر الأقرب لإحساسك',en:'Dizziness — character',opts:[{t:'الدنيا تلف حولي',s:'دوران',ic:'dizzy',en:'Spinning (vertigo)',flag:1,next:'d2'},{t:'أحس إني بطيح أو بيغمى علي',s:'خفة راس',ic:'dizzy',en:'Light-headed / pre-syncope',flag:1,next:'d2'},{t:'ما أقدر أمشي مستقيم',s:'عدم اتزان',ic:'go',en:'Unsteady / imbalance when walking',flag:1,next:'d2'}]},
 {id:'d2',ic:'clock',t:'الدوخة كم تستمر؟',en:'Dizziness — duration',opts:[{t:'ثواني',ic:'clock',en:'Seconds',next:'d3'},{t:'دقايق',ic:'clock',en:'Minutes',next:'d3'},{t:'ساعات',ic:'clock',en:'Hours',flag:1,next:'d3'},{t:'أيام',ic:'clock',en:'Days',flag:1,next:'d3'}]},
 {id:'d3',ic:'moon',t:'لو انقلبت على السرير أو رفعت راسك، تجيك الدوخة؟',en:'Dizziness — positional (rolling in bed / looking up)',opts:[{...Y,en:'Positional — YES',flag:1,next:'d4'},{...N,en:'Not positional',next:'d4'}]},
@@ -475,8 +478,10 @@ const N_=[
 {id:'k9',ic:'pen',t:'اكتب لي اللي تبيه',en:'Patient writes',write:1,quick:1}
 ];
 const M=Object.fromEntries(N_.map(n=>[n.id,n]));
+// v3 codes (before «من متى تحس بالدوخة», 2026-12-23): dizziness went straight to d1
+const M3=Object.assign({},M,{p3:{...M.p3,opts:M.p3.opts.map(o=>o.next==='d0'?{...o,next:'d1'}:o)}});
 // v2 codes (before the report question, 2026-12-15): the report reason went straight on
-const M2=Object.assign({},M,{p3:{...M.p3,opts:M.p3.opts.map((o,i)=>i===0?{...o,next:'h4'}:o)}});
+const M2=Object.assign({},M3,{p3:{...M3.p3,opts:M3.p3.opts.map((o,i)=>i===0?{...o,next:'h4'}:o)}});
 // Handoff codes of version 1 (made 2026-12-12, before the complaint-specific questions) replay on the PTA questions as they were then.
 const M1=Object.assign({},M,Object.fromEntries([
 {id:'p3',ic:'q',multi:1,t:'وش سبب الزيارة؟',sub:'تقدر تختار أكثر من سبب، وبعدها اضغط «التالي»',en:'Reason for visit',opts:[{t:'أحتاج تقرير أو تخطيط سمع',ic:'doc',en:'Report / audiogram',next:'h1'},{t:'ضعف بالسمع',ic:'ear',en:'Hearing loss',next:'w1'},{t:'فقدت سمعي فجأة',ic:'ear',en:'Sudden hearing loss',flag:1,next:'s1'},{t:'عندي طنين أو أسمع صوت في راسي',ic:'wave',en:'Tinnitus',next:'t1'},{t:'دوخة أو عدم اتزان',ic:'dizzy',en:'Dizziness / imbalance',flag:1,next:'h1'},{t:'ألم بالأذن',ic:'pain',en:'Ear pain',flag:1,next:'h1'},{t:'إفرازات من الأذن',ic:'drop',en:'Ear discharge',flag:1,next:'h1'},{t:'كتمة أو انسداد بالأذن',ic:'ear',en:'Blocked / full ear',next:'h1'},{t:'تضايقني الأصوات العالية',ic:'wave',en:'Sound sensitivity (hyperacusis)',next:'h1'},{t:'فحص قبل أو بعد عملية',ic:'clip',en:'Pre/post-op hearing test',next:'op1'},{t:'محوّل من دكتور',ic:'doc',en:'Referred by a doctor',next:'h1'},{t:'فحص دوري',ic:'clip',en:'Routine check',next:'h1'},{t:'سبب ثاني',ic:'pen',en:'Other reason',next:'p3o'}]},
@@ -691,7 +696,7 @@ const AV=(()=>{
 })();
 
 // BUILD changes with every release: QR links carry it so a scanning phone never opens an old cached copy
-const BUILD='2026-12-21a';
+const BUILD='2026-12-23a';
 let log=[],cur=null,scen=null,signs={},local=false,db=null,assets=null,stepN=0;
 
 // Home: the live steps in order (1 reception → 2 booth), then a quiet "coming soon" row
@@ -762,6 +767,7 @@ function cardHTML(p){
   if(p.multi){const mt=(o,i)=>`<button class="a" data-m="${i}" aria-pressed="false">${nb(o,i)}${I(o.ic)}<span>${esc(o.t)}</span><span class="ck">${I('yes')}</span></button>`;
     body=`<div class="ans${(p.opts||[]).length>6?' many':''}${p.num?' numd':''}">${(p.opts||[]).map(mt).join('')}</div><button class="a pri mnext" id="msend" disabled>${I('go')}<span> التالي</span></button>`}
   else if(p.write)body=`<div class="wr"><textarea id="wta" placeholder="اكتب هنا…"></textarea><button class="a pri" id="wsend">${I('yes')} أرسل</button></div>`;
+  else if(p.input&&p.input.type==='dur')body=`<div class="wr"><div class="ans dur">${(p.opts||[]).map((o,i)=>`<button class="a" data-u="${i}" aria-pressed="false"><span>${esc(o.t)}</span></button>`).join('')}</div><div class="durn" hidden><label for="inp">كم بالضبط؟ <small>(إذا تعرف)</small></label><div><input id="inp" class="big" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="${esc(p.input.ph)}"><span id="durU"></span></div></div><button class="a pri mnext" id="isend" disabled>${I('go')}<span> التالي</span></button></div>`;
   else if(p.input)body=`<div class="wr"><input id="inp" class="big" ${p.input.type==='num'?'inputmode="numeric" dir="ltr"':''} placeholder="${esc(p.input.ph)}" autocomplete="off"><div class="ans"><button class="a pri" id="isend">${I('yes')} التالي</button>${opts}</div></div>`;
   else body=(p.photo?`<label class="a" style="cursor:pointer">${I('phone')}<span id="phT">صوّر / ارفق صورة الموعد</span><input type="file" accept="image/*" id="ph" hidden></label>`:'')+`<div class="ans${(p.opts||[]).length>6?' many':''}${p.num?' numd':''}">${opts}</div>`;
   return `<div class="q"><span class="pict">${I(p.ic)}</span><h3>${esc(p.t)}</h3>${p.sub?`<p class="sub">${esc(p.sub)}</p>`:''}${p.list?`<ol>${p.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${body}</div>`;
@@ -773,7 +779,11 @@ function bindCard(root,p,h){
     root.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const i=+b.dataset.m;sel.has(i)?sel.delete(i):sel.add(i);b.setAttribute('aria-pressed',String(sel.has(i)));nb.disabled=!sel.size;nb.lastChild.textContent=sel.size>1?` التالي (${sel.size})`:' التالي'});
     nb.onclick=()=>{if(sel.size)h.multi([...sel].sort((a,b)=>a-b))}}
   root.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>SND.play(b.dataset.snd,b));
-  if(p.input){const t=root.querySelector('#inp');t.focus();const go=()=>{const s=t.value.trim();if(!s){t.focus();return}h.input(s)};root.querySelector('#isend').onclick=go;t.onkeydown=e=>{if(e.key==='Enter')go()}}
+  if(p.input&&p.input.type==='dur'){const U=[['يوم','day'],['أسبوع','week'],['شهر','month'],['سنة','year']],t=root.querySelector('#inp'),nb=root.querySelector('#isend');let u=-1;
+    root.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{u=+b.dataset.u;root.querySelectorAll('[data-u]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));root.querySelector('.durn').hidden=false;root.querySelector('#durU').textContent=U[u][0];nb.disabled=false;t.focus()});
+    const go=()=>{if(u<0)return;const n=parseInt(t.value,10);n>0?h.input(`${n} ${U[u][1]}${n>1?'s':''}`):h.opt(u)};
+    t.oninput=()=>{t.value=t.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'')};nb.onclick=go;t.onkeydown=e=>{if(e.key==='Enter')go()}}
+  else if(p.input){const t=root.querySelector('#inp');t.focus();const go=()=>{const s=t.value.trim();if(!s){t.focus();return}h.input(s)};root.querySelector('#isend').onclick=go;t.onkeydown=e=>{if(e.key==='Enter')go()}}
   if(p.photo){const f=root.querySelector('#ph');f.onchange=()=>{const x=f.files[0];if(!x)return;shrink(x,d=>{h.photo(d);root.querySelector('#phT').textContent='انرفقت الصورة ✓'})}}
   if(p.write){const t=root.querySelector('#wta');t.focus();root.querySelector('#wsend').onclick=()=>h.write(t.value.trim())}
 }
@@ -844,7 +854,7 @@ function encodeSession(sc,list,when=new Date()){
     else if('w' in a){st+=B32[MARK_WRITE];texts.push(String(a.w).slice(0,120))}
   }
   const slot=when.getHours()*4+Math.floor(when.getMinutes()/15);
-  const body='3'+B32[SC.indexOf(sc)]+B32[when.getDate()]+B32[slot>>5]+B32[slot&31]+st;
+  const body='4'+B32[SC.indexOf(sc)]+B32[when.getDate()]+B32[slot>>5]+B32[slot&31]+st;
   return {code:body+ck(body),texts};
 }
 const prettyCode=c=>c.match(/.{1,4}/g).join('-');
@@ -854,7 +864,7 @@ function decodeSession(raw,texts=[]){
   const c=cleanCode(raw);
   if(c.length<7||[...c].some(x=>bv(x)<0))return {err:'الكود ناقص أو فيه حروف غلط'};
   const body=c.slice(0,-1);if(ck(body)!==c.slice(-1))return {err:'الكود غلط. تأكد إنك كتبته صح'};
-  const ver=body[0];if(!'123'.includes(ver))return {err:'هذا الكود من نسخة ثانية من رفيق'};const G=ver==='1'?M1:ver==='2'?M2:M,dflt=ver==='1'?'h1':'h4';
+  const ver=body[0];if(!'1234'.includes(ver))return {err:'هذا الكود من نسخة ثانية من رفيق'};const G=ver==='1'?M1:ver==='2'?M2:ver==='3'?M3:M,dflt=ver==='1'?'h1':'h4';
   const sc=SC[bv(body[1])];if(!sc)return {err:'الكود غلط'};
   const day=bv(body[2]),slot=bv(body[3])*32+bv(body[4]),hh=String(Math.floor(slot/4)).padStart(2,'0'),mm=String(slot%4*15).padStart(2,'0');
   const lines=[{s:`— ${sc.en} —`,k:'h'},{s:`Recorded: day ${day}, ~${hh}:${mm} (from handoff code ${prettyCode(c)})`,k:''}];
