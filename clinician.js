@@ -82,6 +82,7 @@ body:not(.staff) .forstaff,body:not(.staff) .grid2,body:not(.staff) #vband{displ
 #rfq .fxh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}#rfq .seg{display:inline-flex;border:1.5px solid #DCE4E5;border-radius:12px;overflow:hidden}
 #rfq .seg button{border:0;background:#fff;font:inherit;font-weight:600;min-height:44px;min-width:56px;cursor:pointer}#rfq .seg button[aria-pressed=true]{background:#2D5F74;color:#fff}
 #rfq .chips{display:flex;flex-wrap:wrap;gap:8px}#rfq .chips button{font:inherit;font-size:15px;min-height:44px;padding:6px 14px;border:1.5px solid #DCE4E5;border-radius:999px;background:#fff;cursor:pointer}#rfq .chips button[aria-pressed=true]{background:#E3EEF2;border-color:#2D5F74;color:#1F4656;font-weight:700}
+#rfq #rfqX{display:grid;gap:12px}#rfq .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#rfq .duo{grid-template-columns:repeat(2,minmax(0,1fr))}#rfq #rfqX label{font-size:14px;justify-content:flex-end}#rfq select.inp{min-height:46px}
 #rfq .nm{display:flex;gap:8px}#rfq .nm .b{min-width:64px;padding:8px}
 #rfq .fxo{margin:0;background:#F0F6F8;border-radius:10px;padding:8px 12px;font-weight:600;font-size:15px}
 #rfq .vl{display:flex;justify-content:space-between;gap:10px;border:1px solid #DCE4E5;border-radius:12px;padding:12px;background:#fff;font:inherit;cursor:pointer;text-align:left}
@@ -207,8 +208,9 @@ function history(v){
     d[K[k]]=x;if(k.startsWith('Sudden'))hl='s';if(k.startsWith('Hearing loss'))hl='w'});
   const ear=x=>x?(EAR[x]||x)+' ':'',since=x=>!x?'':/^\d/.test(x)?' for '+x:/exact number/.test(x)?' for '+low(x.split(' ')[0]):x==='Recent'?' of recent onset':/^Since/.test(x)?' since birth/childhood':/recurrent/.test(x)?' for months (or recurrent)':' for '+low(x);
   const why=(d.why||'').split(' + '),has=x=>why.includes(x),S=[],J=a=>a.filter(Boolean).join(', ');
+  const pt=v.find?.x?.on?.pt?v.find.x.pt:{},nm=(pt.name||'').trim()||'Pt',ag=(pt.age||'').trim(),who=ag?`${nm}, ${/^[\d٠-٩.]+$/.test(ag)?numFix(ag)+' y/o':ag}, `:nm+' ';
   if(v.vt==='ha'){
-    S.push('Pt came today for HA follow-up/programming');
+    S.push(who+'came today for HA follow-up/programming');
     const ex={'New user (< 1 month)':'new user (<1 month)','> 1 year':'for >1 year'}[d.aEx]||(d.aEx?'for '+d.aEx:'');
     if(d.aEar||ex||d.aUse)S.push(J([`${ex.startsWith('new')?'New ':''}${ear(d.aEar)}HA user${ex.startsWith('new')?' (<1 month)':ex?' '+ex:''}`,d.aUse==='Not wearing it'?'not wearing it':d.aUse?'uses it '+d.aUse.replace(/([<>]) /,'$1'):'']));
     if(d.aLow){const a=d.aLow.split(' + ').filter(x=>x!=='Other reason').map(low);if(d.aLowT&&d.aLowT!=='Not written')a.push(q(d.aLowT));if(a.length)S.push('Low use due to: '+a.join(', '))}
@@ -218,7 +220,7 @@ function history(v){
     if(d.aDif)S.push(d.aDif==='No difficulty'?'No difficult listening situations':'Difficulty with HA in: '+d.aDif.split(' + ').filter(x=>x!=='No difficulty').map(x=>x==='TV'?x:low(x)).join(', '));
     if(d.aBen||d.aSat)S.push(J([d.aBen&&'Benefit from HA: '+low(d.aBen),d.aSat&&(d.aSat==='Somewhat'?'somewhat satisfied':low(d.aSat))]));
   }else{
-    S.push('Pt came today for hearing assessment'+(d.oTi?` (${d.oTi.slice(0,d.oTi.indexOf(' ')).toLowerCase()})`:'')+(d.rf?`, referred by ${d.rf==='Other doctor'?'another doctor':d.rf==='Paediatrics'?'paediatrics':d.rf}`:has('Referred by a doctor')?', referred by a doctor':''));
+    S.push(who+'came today for hearing assessment'+(d.oTi?` (${d.oTi.slice(0,d.oTi.indexOf(' ')).toLowerCase()})`:'')+(d.rf?`, referred by ${d.rf==='Other doctor'?'another doctor':d.rf==='Paediatrics'?'paediatrics':d.rf}`:has('Referred by a doctor')?', referred by a doctor':''));
     if(has('Hearing loss')||d.wOn)S.push(J([`C/o ${ear(d.wEar)}hearing loss${since(d.wOn)}`,d.wDeg&&'self-rated as '+d.wDeg]));
     if(d.wHa)S.push({'Wears hearing aid(s)':'Wears HA','Has hearing aid(s) — not using':'Has HA but not using it','No hearing aid':'No HA'}[d.wHa]||d.wHa);
     if(has('Sudden hearing loss')||d.sOn)S.push(J([`C/o sudden ${ear(d.sEar)}hearing loss${d.sOn?` (${d.sOn.replace(/ — URGENT/,'').replace(/([<≥]) /,'$1')})`:''}`,d.sDeg&&'self-rated as '+d.sDeg,d.sEr&&(/yes/.test(d.sEr)?'went to ER':'did not go to ER')]));
@@ -241,10 +243,10 @@ function report(v){const c=v.find||{},L=[history(v)];fxSync(c);
   const lo=x=>/^(Type|Clear|Partial|Impacted|Retracted|Perforated|Fluid|Discharge)/.test(x||'')?x[0].toLowerCase()+x.slice(1):x;
   sec('Otoscopy',lo(c.otoR),lo(c.otoL));
   sec('Tymp',(c.tymR||'').replace(/^Type/,'type'),(c.tymL||'').replace(/^Type/,'type'));
-  L.push('P:','* ');return L.join('\n')}
+  for(const k of ['oae','pta','srt','wrs'])L.push(...xLines(c,k));L.push('P:','* ');const x=xOf(c);if(x.on.sig&&(x.sig.t||'').trim())L.push('',x.sig.t.trim());return L.join('\n')}
 // keep the text in step with the findings until the clinician edits it by hand
 function autoReport(v){if(!v.report||v.report===v.auto)v.report=v.auto=report(v)}
-const cleanReport=v=>v.report.replace(/\n*P:[\s*]*$/,'').trim();
+const cleanReport=v=>v.report.replace(/\nP:\s*\n?\*?[ \t]*(?=\n\n|$)/,'').trim();
 const FQ=[125,250,500,750,1000,1500,2000,3000,4000,6000,8000],MAJ=[125,250,500,1000,2000,4000,8000];
 function chartSvg(side,ag){const W=360,H=356,x0=44,x1=348,y0=26,y1=318,col=side==='r'?'#C0392B':'#1F4FA8';
   const fx=f=>x0+(Math.log2(f/125)/6)*(x1-x0),fy=d=>y0+((d+10)/130)*(y1-y0);
@@ -258,7 +260,7 @@ function chartSvg(side,ag){const W=360,H=356,x0=44,x1=348,y0=26,y1=318,col=side=
     return m?`<path d="M${x-4} ${y-7}h6v14h-6" fill="none" stroke="${col}" stroke-width="2"/>`:`<path d="M${x-4} ${y-6}l8 6-8 6" fill="none" stroke="${col}" stroke-width="2"/>`}).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif"><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="#fff" stroke="${col}" stroke-width="1.6"/>${g}<text x="12" y="${(y0+y1)/2}" font-size="11" fill="#333" transform="rotate(-90 12 ${(y0+y1)/2})" text-anchor="middle">Hearing level (dB HL)</text>${ln}${sy}${bs}<text x="${(x0+x1)/2}" y="${H-4}" font-size="11" text-anchor="middle" fill="${col}">Frequency (Hz) ${side==='r'?'Right':'Left'}</text></svg>`}
 function sheet(v){const d=new Date(v.created),ds=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
-  const body=cleanReport(v).split('\n').map(x=>!x.trim()?'<div class="gap"></div>':`<div class="l">${esc(x.replace(/^\s*\*\s*/,'• ')).replace(/^((?!Rt|Lt)[A-Z][A-Za-z ]{0,18}:)/,'<b>$1</b>')}</div>`).join('');
+  const body=cleanReport(v).split('\n').map(x=>!x.trim()?'<div class="gap"></div>':`<div class="l">${esc(x.replace(/^\s*\*\s*/,'• ')).replace(/^((?!Rt|Lt)[A-Z][A-Za-z ]{0,70}:)/,'<b>$1</b>')}</div>`).join('');
   return `<div class="rsheet" id="rfqSheet"><div class="t"><span>Audiology Report</span><span>${ds}</span></div><div class="tx">${body}</div></div>`}
 function fitSheet(){const w=$('#rfqSw'),s=$('#rfqSheet');if(!w||!s)return;const k=Math.min(1,w.clientWidth/794);s.style.transform=`scale(${k})`;w.style.height=(s.offsetHeight*k)+'px'}
 addEventListener('resize',fitSheet);
@@ -291,6 +293,41 @@ function fxHTML(c){const f=fxOf(c);fxSync(c);
     return `<div class="fx" role="group" aria-label="${name}"><div class="fxh"><b>${name}</b><span class="seg">${[['bil','Bil'],['r','Rt'],['l','Lt']].map(([v,t])=>`<button type="button" data-fe="${k}${v}" aria-pressed="${s.ear===v}">${t}</button>`).join('')}</span></div>
 <div class="chips">${opts.map((o,i)=>`<button type="button" data-fo="${k}${i}" aria-pressed="${on(o)}">${o}</button>`).join('')}</div>${need?`<div class="two">${need}</div>`:''}<p class="fxo" id="fxo_${k}" aria-live="polite">${esc((k==='o'?c.oto:c.tymp)||'—')}</p></div>`};
   return part('o','Otoscopy',OTO)+part('t','Tympanometry',TYM)}
+// optional parts: tap to add, tap again to leave it out of the report
+const XP=[['pt','Name / age'],['oae','DPOAEs'],['pta','PTA'],['srt','SRT'],['wrs','WRS'],['sig','Signature']];
+const DEGS=['WNL','mild','moderate','moderately severe','severe','profound'],CFGS=['flat','sloping','precipitously sloping','rising','cookie-bite','notch at 4 kHz'],TYPS=['SNHL','CHL','MHL','HL (BC: CNT)'];
+const xOf=c=>c.x||(c.x={on:{},pt:{},sig:{},oae:{ear:'bil'},pta:{ear:'bil',r:{},l:{}},srt:{},wrs:{}});
+const xGet=(x,e,k)=>x.ear==='bil'?((x.r?.[k]||'')===(x.l?.[k]||'')?x.r?.[k]||'':''):x[x.ear]?.[k]||'';
+function xHTML(c){const x=xOf(c);
+  const seg=k=>`<span class="seg">${[['bil','Bil'],['r','Rt'],['l','Lt']].map(([v,t])=>`<button type="button" data-xe="${k}.${v}" aria-pressed="${x[k].ear===v}">${t}</button>`).join('')}</span>`;
+  const inp=(path,lab,num,ph)=>{const [k,f]=path.split('.');return `<label>${lab}<input class="inp" data-x="${path}" ${num?'data-num="1" inputmode="decimal" dir="ltr" maxlength="5"':'maxlength="80"'} placeholder="${ph||''}" autocomplete="off" value="${esc(x[k][f]||'')}"></label>`};
+  const sel=(path,lab,opts,cur)=>`<label>${lab}<select class="inp" data-x="${path}"><option value="">—</option>${opts.map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('')}</select></label>`;
+  const B={pt:()=>`<div class="two">${inp('pt.name','Patient name')}${inp('pt.age','Age',0,'e.g. 8')}</div>`,sig:()=>inp('sig.t','Signature',0,'e.g. Emad, AUD Intern'),
+    oae:()=>{const o=x.oae,on=v=>o.ear==='bil'?o.r===v&&o.l===v:o[o.ear]===v;return `<div class="chips">${['present','absent','partially present','CNT'].map(v=>`<button type="button" data-xo="${v}" aria-pressed="${on(v)}">${v}</button>`).join('')}</div>`},
+    pta:()=>`<div class="two">${sel('pta.a','Degree',DEGS,xGet(x.pta,0,'a'))}${sel('pta.b','to (optional)',DEGS.slice(1),xGet(x.pta,0,'b'))}${sel('pta.c','Configuration',CFGS,xGet(x.pta,0,'c'))}${sel('pta.t','Type',TYPS,xGet(x.pta,0,'t'))}</div><label>Note (optional)<input class="inp" data-x="pta.n" maxlength="80" placeholder="e.g. NR at 1 &amp; 2 kHz" autocomplete="off" value="${esc(xGet(x.pta,0,'n'))}"></label><div class="two">${sel('pta.tr','Done using',['headphones','inserts','sound field'],x.pta.tr)}${sel('pta.rel','Reliability',['good','fair','poor'],x.pta.rel)}</div>`,
+    srt:()=>`<div class="three duo">${inp('srt.r','Rt (dB)',1)}${inp('srt.rm','Masking (optional)',1)}${inp('srt.l','Lt (dB)',1)}${inp('srt.lm','Masking (optional)',1)}</div>`,
+    wrs:()=>`<div class="three">${inp('wrs.r','Rt (%)',1)}${inp('wrs.rd','at (dB)',1)}${inp('wrs.rm','Masking',1)}${inp('wrs.l','Lt (%)',1)}${inp('wrs.ld','at (dB)',1)}${inp('wrs.lm','Masking',1)}</div>`};
+  return `<b>Optional: tap to add, tap again to remove</b><div class="chips">${XP.map(([k,n])=>`<button type="button" data-xt="${k}" aria-pressed="${!!x.on[k]}">${x.on[k]?'✓':'+'} ${n}</button>`).join('')}</div>`+
+    XP.filter(([k])=>x.on[k]).map(([k,n])=>`<div class="fx" role="group" aria-label="${n}"><div class="fxh"><b>${n}</b>${k==='oae'||k==='pta'?seg(k):''}</div>${B[k]()}${k==='pt'||k==='sig'?'':`<p class="fxo" id="xo_${k}" aria-live="polite">${esc(xLines(c,k).join(' ')||'—')}</p>`}</div>`).join('')}
+// report lines of one optional test, written like the clinic's reports
+function xLines(c,k){const x=xOf(c);if(!x.on[k])return [];const v=x[k];
+  const two=(h,R,L)=>!R&&!L?[]:[h+':',...(R?['Rt: '+R]:[]),...(L?['Lt: '+L]:[])];
+  if(k==='oae'){if(!v.r&&!v.l)return [];return ['DPOAEs: '+(v.r===v.l?'Bil '+v.r:[v.r&&'Rt '+v.r,v.l&&'Lt '+v.l].filter(Boolean).join(', '))+'.']}
+  if(k==='srt'||k==='wrs'){const one=e=>!v[e]?'':(k==='srt'?v[e]+' dB':v[e]+'%'+(v[e+'d']?` at ${v[e+'d']} dB`:''))+(v[e+'m']?` (masking ${v[e+'m']} dB)`:'');return two(k.toUpperCase(),one('r'),one('l'))}
+  const one=e=>{const p=v[e];if(!p.a&&!p.n)return '';const wnl=p.a==='WNL'&&!p.b;
+    const t=!p.a?'':wnl?'WNL':[p.a+(p.b&&p.b!==p.a?' to '+p.b:''),p.c,(p.t||'').replace(/ \(.+/,'')||'HL'].filter(Boolean).join(' ');return [t,p.n].filter(Boolean).join(', ')};
+  const R=one('r'),L=one('l');if(!R&&!L)return [];
+  const how=[v.tr&&(v.tr==='sound field'?'in sound field':'using '+v.tr),v.rel&&`with ${v.rel} reliability`].filter(Boolean).join(' '),h=how?'PTA was done '+how:'PTA';
+  const out=R===L?[`${h}: Bil ${R==='WNL'?'hearing WNL':R}.`]:[h+':',...(R?[`Rt: ${R}.`]:[]),...(L?[`Lt: ${L}.`]:[])];
+  if(['r','l'].some(e=>/CNT/.test(v[e].t||'')))out.push('BC: CNT.');return out}
+async function xTap(b){const c=S.v.find=S.v.find||{},x=xOf(c),d=b.dataset;
+  if(d.xt){const k=d.xt;x.on[k]=!x.on[k];if(k==='pt'&&!x.on.pt)x.pt={};if(k==='sig'&&x.on.sig&&!x.sig.t)x.sig.t=(await getM('sig'))||''}
+  else if(d.xe){const [k,e]=d.xe.split('.');x[k].ear=e}
+  else{const o=x.oae,es=o.ear==='bil'?['r','l']:[o.ear],off=es.every(e=>o[e]===d.xo);es.forEach(e=>o[e]=off?'':d.xo)}
+  const a=['xt','xe','xo'].find(n=>d[n]);$('#rfqX').innerHTML=xHTML(c);$(`#rfqX [data-${a}="${d[a]}"]`)?.focus({preventScroll:true})}
+function xInput(t){const c=S.v.find=S.v.find||{},x=xOf(c),[k,f]=t.dataset.x.split('.');if(t.dataset.num){const n=numFix(t.value).replace('-','');if(n!==t.value)t.value=n}
+  if(k==='pta'&&f.length===1){if(x.pta.ear==='bil'){const m={};for(const n of 'abctn')m[n]=xGet(x.pta,0,n);x.pta.r={...m};x.pta.l={...m};x.pta.r[f]=x.pta.l[f]=t.value}else x.pta[x.pta.ear][f]=t.value}else x[k][f]=t.value;
+  if(k==='sig')setM('sig',t.value);const o=$('#xo_'+k);if(o)o.textContent=xLines(c,k).join(' ')||'—'}
 // phones type the decimal point as . or , or ٫ and may use Arabic digits: accept them all
 function numFix(x){x=x.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[,٫،]/g,'.').replace(/[−–]/g,'-');
   const neg=x.trim().startsWith('-');x=x.replace(/[^\d.]/g,'');const i=x.indexOf('.');if(i>=0)x=x.slice(0,i+1)+x.slice(i+1).replace(/\./g,'');return (neg?'-':'')+x}
@@ -323,6 +360,7 @@ ${f.length?`<div class="flag">Red flags: ${esc(f.join('; '))}</div>`:''}
 <b>Case history (patient answers)</b><ul class="hx">${hxLines(v).map(l=>`<li class="${l.k==='f'?'f':''}">${esc(l.s)}</li>`).join('')||'<li>—</li>'}</ul></div>
 <div class="card"><h2>Findings &amp; report</h2>
 <div id="rfqFx">${fxHTML(c)}</div>
+<div id="rfqX">${xHTML(c)}</div>
 <button class="b" data-a="gen">Write report</button>
 <label>Report<textarea id="rfqRep" class="inp" style="min-height:260px">${esc(v.report||'')}</textarea></label>
 <p class="msg good" aria-live="polite">${esc(S.info||'')}</p></div>
@@ -339,8 +377,9 @@ root.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='
 root.addEventListener('change',async e=>{const t=e.target,f=t.files?.[0];if(!f)return;
   if(t.id==='rfqScan'){const txt=await decodeImg(f);return gotText(txt||'')}
   if(t.id==='rfqImg'){readV();if(S.img)URL.revokeObjectURL(S.img);S.img=URL.createObjectURL(f);if(S.v.find)S.v.find.agOk=false;re()}});
-root.addEventListener('input',e=>{const d=e.target.dataset?.fn;if(!d||!S.v)return;const c=S.v.find;if(d[0]==='t'){const t=e.target,n=numFix(t.value);if(n!==t.value)t.value=n}fxOf(c)[d[0]]['n'+d[1]]=e.target.value;fxSync(c);$('#fxo_'+d[0]).textContent=(d[0]==='o'?c.oto:c.tymp)||'—'});
+root.addEventListener('input',e=>{if(e.target.dataset?.x&&S.v){xInput(e.target);return}const d=e.target.dataset?.fn;if(!d||!S.v)return;const c=S.v.find;if(d[0]==='t'){const t=e.target,n=numFix(t.value);if(n!==t.value)t.value=n}fxOf(c)[d[0]]['n'+d[1]]=e.target.value;fxSync(c);$('#fxo_'+d[0]).textContent=(d[0]==='o'?c.oto:c.tymp)||'—'});
 root.addEventListener('click',e=>{const g=e.target.closest('button[data-sg]');if(g){e.preventDefault();const i=$(`[data-fn="${g.dataset.sg}"]`);i.value=i.value.startsWith('-')?i.value.slice(1):'-'+i.value;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus();return}
+  const y=e.target.closest('button[data-xt],button[data-xe],button[data-xo]');if(y&&authed&&S.v){xTap(y);return}
   const x=e.target.closest('button[data-fe],button[data-fo]');if(x&&authed&&S.v){fxTap(x);return}const b=e.target.closest('button[data-a]');if(b)act(b.dataset.a,b.dataset.k)});
 async function act(a,k){
   if(a==='close'){stopCam();root.hidden=true;return}
