@@ -298,8 +298,6 @@ function fxHTML(c){const f=fxOf(c);fxSync(c);
 // optional parts: tap to add, tap again to leave it out of the report
 const XP=[['pt','Name / age'],['oae','DPOAEs'],['pta','PTA'],['vra','VRA'],['poa','POA'],['srt','SRT'],['wrs','WRS'],['aid','Aided'],['sig','Signature']];
 const PTAS={pta:'PTA',aid:'PTA',vra:'VRA',poa:'POA'},UNAID=['pta','vra','poa','srt','wrs'],AIDED=['aid','srtA','wrsA'],CLIN=['AUD','ENT','ABR','Vestibular','Hearing programming'];
-// the Aided part is offered only when the patient has a hearing aid
-const hasHA=v=>!!v&&(v.vt==='ha'||(v.lines||[]).some(l=>/^Hearing aid use: (Wears|Has) /.test(l.s)));
 const DEGS=['WNL','mild','moderate','moderately severe','severe','profound'],CFGS=['flat','sloping','precipitously sloping','rising','cookie-bite','notch at 4 kHz'],TYPS=['SNHL','CHL','MHL','HL (BC: CNT)'];
 const xOf=c=>{const x=c.x||(c.x={}),p=()=>({ear:'bil',r:{},l:{}}),d={on:{},pt:{},sig:{},oae:{ear:'bil'},pta:p(),aid:{...p(),tr:'speaker'},vra:p(),poa:p(),srt:{},wrs:{},srtA:{},wrsA:{},plan:{list:[]}};for(const k in d)if(!x[k])x[k]=d[k];return x};
 const planLines=x=>x.plan.list.map(p=>[p.a,p.c,(p.w||'').trim()].filter(Boolean).join(' '));
@@ -320,9 +318,8 @@ function xHTML(c){const x=xOf(c);
   const nm=(k,n)=>x.on.aid&&UNAID.includes(k)?'Unaided '+n:n;
   const ch=(p,on,t)=>`<button type="button" data-xp="${p}" aria-pressed="${!!on}">${t}</button>`,pl=x.plan.list;
   const plan=`<div class="fx" role="group" aria-label="Plan"><div class="fxh"><b>Plan</b></div><p class="sub">Tap again to add another one</p><div class="chips">${ch('add.Follow up',0,'+ Follow up')}${ch('add.Referral',0,'+ Referral')}${ch('dc',pl.some(p=>p.a==='Discharge'),'Discharge')}</div>${pl.map((p,i)=>p.a==='Discharge'?'':`<div class="pc" role="group" aria-label="${p.a} ${i+1}"><div class="fxh"><b>${p.a}</b><button type="button" class="rm" data-xp="rm.${i}" aria-label="Remove this ${p.a}">✕ Remove</button></div><div class="chips">${CLIN.map((n,j)=>ch(`c.${i}.${j}`,p.c===n,n)).join('')}</div><input class="inp" data-x="plan.${i}" maxlength="60" autocomplete="off" aria-label="${p.a} when (optional)" placeholder="When? e.g. after 3 months" value="${esc(p.w||'')}"></div>`).join('')}<p class="fxo" id="xo_plan" style="white-space:pre-line" aria-live="polite">${esc(planLines(x).join('\n')||'—')}</p></div>`;
-  const XQ=XP.filter(([k])=>k!=='aid'||hasHA(S.v)||x.on.aid);
-  return `<b>Optional: tap to add, tap again to remove</b><div class="chips">${XQ.map(([k,n])=>`<button type="button" data-xt="${k}" aria-pressed="${!!x.on[k]}">${x.on[k]?'✓':'+'} ${n}</button>`).join('')}</div>`+
-    XQ.filter(([k])=>x.on[k]).map(([k,n])=>`<div class="fx${k==='aid'?' aidbox':''}" role="group" aria-label="${nm(k,n)}"><div class="fxh"><b>${nm(k,n)}</b>${k==='oae'||k!=='aid'&&PTAS[k]?seg(k):''}</div>${B[k]()}${['pt','sig','aid'].includes(k)?'':out(k)}</div>`).join('')+plan}
+  return `<b>Optional: tap to add, tap again to remove</b><div class="chips">${XP.map(([k,n])=>`<button type="button" data-xt="${k}" aria-pressed="${!!x.on[k]}">${x.on[k]?'✓':'+'} ${n}</button>`).join('')}</div>`+
+    XP.filter(([k])=>x.on[k]).map(([k,n])=>`<div class="fx${k==='aid'?' aidbox':''}" role="group" aria-label="${nm(k,n)}"><div class="fxh"><b>${nm(k,n)}</b>${k==='oae'||k!=='aid'&&PTAS[k]?seg(k):''}</div>${B[k]()}${['pt','sig','aid'].includes(k)?'':out(k)}</div>`).join('')+plan}
 // report lines of one optional test, written like the clinic's reports
 function xLines(c,k){const x=xOf(c);const ad=/A$/.test(k),bk=ad?k.slice(0,-1):k;if(!x.on[ad?'aid':k])return [];const v=x[k];
   const lv=n=>v[n]+' dBHL';
