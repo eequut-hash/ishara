@@ -209,12 +209,12 @@ function history(v){
     if(!K[k]){d.rest.push(l.s);return}
     d[K[k]]=x;if(k.startsWith('Sudden'))hl='s';if(k.startsWith('Hearing loss'))hl='w'});
   const ear=x=>x&&x!=='Both'?(EAR[x]||x)+' ':'',bl=x=>x==='Both'?' Bil':'',since=x=>!x?'':/^\d/.test(x)?' for '+x:/exact number/.test(x)?' for '+low(x.split(' ')[0]):x==='Recent'?' of recent onset':/^Since/.test(x)?' since birth/childhood':/recurrent/.test(x)?' for months (or recurrent)':' for '+low(x);
-  const why=(d.why||'').split(' + '),has=x=>why.includes(x),S=[],J=a=>a.filter(Boolean).join(', ');
+  const why=(d.why||'').split(' + '),has=x=>why.includes(x),dv=devName(v.find),S=[],J=a=>a.filter(Boolean).join(', ');
   const pt=v.find?.x?.on?.pt?v.find.x.pt:{},nm=(pt.name||'').trim()||'Pt',ag=(pt.age||'').trim(),who=ag?`${nm}, ${/^[\d٠-٩.]+$/.test(ag)?numFix(ag)+' y/o':ag}, `:nm+' ';
   if(v.vt==='ha'){
     S.push(who+'came today for HA follow-up/programming');
     const ex={'New user (< 1 month)':'new user (<1 month)','> 1 year':'for >1 year'}[d.aEx]||(d.aEx?'for '+d.aEx:'');
-    if(d.aEar||ex||d.aUse)S.push(J([`${ex.startsWith('new')?'New ':''}${ear(d.aEar)}HA user${bl(d.aEar)}${ex.startsWith('new')?' (<1 month)':ex?' '+ex:''}`,d.aUse==='Not wearing it'?'not wearing it':d.aUse?'uses it '+d.aUse.replace(/([<>]) /,'$1'):'']));
+    if(d.aEar||ex||d.aUse)S.push(J([`${ex.startsWith('new')?'New ':''}${ear(d.aEar)}${devUser(v.find)} user${bl(d.aEar)}${ex.startsWith('new')?' (<1 month)':ex?' '+ex:''}`,d.aUse==='Not wearing it'?'not wearing it':d.aUse?'uses it '+d.aUse.replace(/([<>]) /,'$1'):'']));
     if(d.aLow){const a=d.aLow.split(' + ').filter(x=>x!=='Other reason').map(low);if(d.aLowT&&d.aLowT!=='Not written')a.push(q(d.aLowT));if(a.length)S.push('Low use due to: '+a.join(', '))}
     if(d.aWhy){const sub={'Too loud / uncomfortable':d.aSnd,'Feedback / whistling':d.aFb,'Fit / comfort problem':d.aFit,'Device fault / battery':d.aDev},a=d.aWhy.split(' + ');
       const c=a.filter(x=>!/^(Routine|Wants|Other)/.test(x)).map(x=>low(x)+(sub[x]?` (${low(sub[x])})`:''));if(c.length)S.push('C/O '+c.join(', '));
@@ -224,7 +224,6 @@ function history(v){
   }else{
     S.push(who+'came today for hearing assessment'+(d.oTi?` (${d.oTi.slice(0,d.oTi.indexOf(' ')).toLowerCase()})`:'')+(d.rf?`, referred by ${d.rf==='Other doctor'?'another doctor':d.rf==='Paediatrics'?'paediatrics':d.rf}`:has('Referred by a doctor')?', referred by a doctor':''));
     if(has('Hearing loss')||d.wOn)S.push(J([`C/O ${ear(d.wEar)}hearing loss${bl(d.wEar)}${since(d.wOn)}`,d.wDeg&&'self-rated as '+d.wDeg]));
-    if(d.wHa)S.push({'Wears hearing aid(s)':'Wears HA','Has hearing aid(s) — not using':'Has HA but not using it','No hearing aid':'No HA'}[d.wHa]||d.wHa);
     if(has('Sudden hearing loss')||d.sOn)S.push(J([`C/O sudden ${ear(d.sEar)}hearing loss${bl(d.sEar)}${d.sOn?` (${d.sOn.replace(/ — URGENT/,'').replace(/([<≥]) /,'$1')})`:''}`,d.sDeg&&'self-rated as '+d.sDeg,d.sEr&&(/yes/.test(d.sEr)?'went to ER':'did not go to ER')]));
     if(has('Tinnitus')||d.tTy){const ty=/^Pulsatile/.test(d.tTy||'')?'pulsatile ':/^(Broad|Narrow)/.test(d.tTy||'')?low(d.tTy).replace('tinnitus',''):'';const head=d.tEar==='In the head';
       S.push(J([`C/O ${head?'':ear(d.tEar)}${d.tPat?low(d.tPat)+' ':''}${ty}tinnitus${head?' in the head':bl(d.tEar)}`,d.tTx&&!/could not/.test(d.tTx)&&'described as '+q(d.tTx)]))}
@@ -237,6 +236,8 @@ function history(v){
     if(has('Routine check'))S.push('Routine check');
     if(d.whyT&&!/not written/.test(d.whyT))S.push('Pt wrote: '+q(d.whyT));
     if(d.rpT&&!/not written/.test(d.rpT))S.push('Needs a report for '+q(d.rpT));else if(d.rp)S.push(/^No report/.test(d.rp)?'Needs audiogram only':'Needs a report for '+d.rp);else if(has('Report / audiogram'))S.push('Needs a report/audiogram');
+    if(d.wHa)S.push({'Wears hearing aid(s)':'Wears '+dv,'Has hearing aid(s) — not using':`Has ${dv} but not using it`,'No hearing aid':dv==='HA'?'No HA':'Wears '+dv}[d.wHa]||d.wHa);
+    else if(dv!=='HA')S.push('Wears '+dv);
     if(d.ent)S.push(/yes/.test(d.ent)?'Has ENT appointment':'No ENT appointment');
   }
   return S.concat(d.rest).map(x=>x.replace(/\.$/,'')+'.').join(' ')}
@@ -296,13 +297,20 @@ function fxHTML(c){const f=fxOf(c);fxSync(c);
 <div class="chips">${opts.map((o,i)=>`<button type="button" data-fo="${k}${i}" aria-pressed="${on(o)}">${o}</button>`).join('')}</div>${need?`<div class="two">${need}</div>`:''}<p class="fxo" id="fxo_${k}" aria-live="polite">${esc((k==='o'?c.oto:c.tymp)||'—')}</p></div>`};
   return part('o','Otoscopy',OTO)+part('t','Tympanometry',TYM)}
 // optional parts: tap to add, tap again to leave it out of the report
-const XP=[['pt','Name / age'],['oae','DPOAEs'],['pta','PTA'],['vra','VRA'],['poa','POA'],['srt','SRT'],['wrs','WRS'],['aid','Aided'],['sig','Signature']];
+const XP=[['pt','Name / age'],['dev','HA type'],['oae','DPOAEs'],['pta','PTA'],['vra','VRA'],['poa','POA'],['srt','SRT'],['wrs','WRS'],['aid','Aided'],['sig','Signature']];
 const PTAS={pta:'PTA',aid:'PTA',vra:'VRA',poa:'POA'},UNAID=['pta','vra','poa','srt','wrs'],AIDED=['aid','srtA','wrsA'],CLIN=['AUD','ENT','ABR','Vestibular','Hearing programming'];
 const DEGS=['WNL','mild','moderate','moderately severe','severe','profound'],CFGS=['flat','sloping','precipitously sloping','rising','cookie-bite','notch at 4 kHz'],TYPS=['SNHL','CHL','MHL','HL (BC: CNT)'];
-const xOf=c=>{const x=c.x||(c.x={}),p=()=>({ear:'bil',r:{},l:{}}),d={on:{},pt:{},sig:{},oae:{ear:'bil'},pta:p(),aid:{...p(),tr:'speaker'},vra:p(),poa:p(),srt:{},wrs:{},srtA:{},wrsA:{},plan:{list:[]}};for(const k in d)if(!x[k])x[k]=d[k];return x};
+const xOf=c=>{const x=c.x||(c.x={}),p=()=>({ear:'bil',r:{},l:{}}),d={on:{},pt:{},sig:{},oae:{ear:'bil'},dev:{ear:'bil'},pta:p(),aid:{...p(),tr:'speaker'},vra:p(),poa:p(),srt:{},wrs:{},srtA:{},wrsA:{},plan:{list:[]}};for(const k in d)if(!x[k])x[k]=d[k];return x};
+const HAB=['Phonak','Signia','Oticon','ReSound','Widex','Starkey','Unitron'],CIB=['MED-EL SONNET','Cochlear Nucleus','AB Naída CI'],DEVS=[...HAB,...CIB,'Other'];
+const hasHA=v=>!!v&&(v.vt==='ha'||(v.lines||[]).some(l=>/^Hearing aid use: (Wears|Has) /.test(l.s)));
+// "HA (Phonak)", "CI (MED-EL SONNET)", "HA (Rt Phonak, Lt Oticon)"; plain "HA" until the clinician picks the type
+const devPick=c=>{const x=c?.x;if(!x?.dev||!x.on?.dev)return null;const o=x.dev,t=(o.t||'').trim(),n=e=>o[e]==='Other'?t||'':o[e]||'',r=n('r'),l=n('l');if(!r&&!l)return null;
+  const s=[r===l?r:[r&&'Rt '+r,l&&'Lt '+l].filter(Boolean).join(', '),(o.r==='Other'||o.l==='Other')?'':t].filter(Boolean).join(' ');return {k:[o.r,o.l].filter(Boolean).every(b=>CIB.includes(b))?'CI':'HA',s}};
+const devName=c=>{const p=devPick(c);return p?`${p.k} (${p.s})`:'HA'};
+const devUser=c=>{const p=devPick(c);return !p?'HA':/^(Rt|Lt) /.test(p.s)?devName(c):p.s+' '+p.k};
 const planLines=x=>x.plan.list.map(p=>[p.a,p.c,(p.w||'').trim()].filter(Boolean).join(' '));
 const xGet=(x,e,k)=>x.ear==='bil'?((x.r?.[k]||'')===(x.l?.[k]||'')?x.r?.[k]||'':''):x[x.ear]?.[k]||'';
-function xHTML(c){const x=xOf(c);
+function xHTML(c){const x=xOf(c);if(x.on.dev===undefined&&hasHA(S.v))x.on.dev=true;
   const seg=k=>`<span class="seg">${[['bil','Bil'],['r','Rt'],['l','Lt']].map(([v,t])=>`<button type="button" data-xe="${k}.${v}" aria-pressed="${x[k].ear===v}">${t}</button>`).join('')}</span>`;
   const inp=(path,lab,num,ph)=>{const [k,f]=path.split('.');return `<label>${lab}<input class="inp" data-x="${path}" ${num?'data-num="1" inputmode="decimal" dir="ltr" maxlength="5"':'maxlength="80"'} placeholder="${ph||''}" autocomplete="off" value="${esc(x[k][f]||'')}"></label>`};
   const sel=(path,lab,opts,cur)=>`<label>${lab}<select class="inp" data-x="${path}"><option value="">—</option>${opts.map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('')}</select></label>`;
@@ -311,6 +319,7 @@ function xHTML(c){const x=xOf(c);
   // the Aided box holds its own PTA, SRT and WRS, apart from the unaided ones
   const out=k=>`<p class="fxo" id="xo_${k}" aria-live="polite">${esc(xLines(c,k).join(' ')||'—')}</p>`;
   const B={pt:()=>`<div class="two">${inp('pt.name','Patient name')}${inp('pt.age','Age',0,'e.g. 8')}</div>`,sig:()=>inp('sig.t','Signature',0,'e.g. Emad, AUD Intern'),
+    dev:()=>{const o=x.dev,on=v=>o.ear==='bil'?o.r===v&&o.l===v:o[o.ear]===v;return `<div class="chips">${DEVS.map(v=>`<button type="button" data-xd="${v}" aria-pressed="${on(v)}">${v}</button>`).join('')}</div>${inp('dev.t',o.r==='Other'||o.l==='Other'?'Write the type':'Model (optional)',0,'e.g. Audéo')}`},
     oae:()=>{const o=x.oae,on=v=>o.ear==='bil'?o.r===v&&o.l===v:o[o.ear]===v;return `<div class="chips">${['present','absent','partially present','CNT'].map(v=>`<button type="button" data-xo="${v}" aria-pressed="${on(v)}">${v}</button>`).join('')}</div>`},
     srt:()=>rows('srt'),wrs:()=>rows('wrs')};
   for(const k in PTAS)B[k]=()=>`<div class="two">${sel(k+'.a','Degree',DEGS,xGet(x[k],0,'a'))}${sel(k+'.c','Configuration',CFGS,xGet(x[k],0,'c'))}${sel(k+'.b','to (optional)',DEGS.slice(1),xGet(x[k],0,'b'))}${sel(k+'.t','Type',TYPS,xGet(x[k],0,'t'))}</div><label>Note (optional)<input class="inp" data-x="${k}.n" maxlength="80" placeholder="e.g. NR at 1 &amp; 2 kHz" autocomplete="off" value="${esc(xGet(x[k],0,'n'))}"></label><div class="two">${sel(k+'.tr','Done using',['headphones','inserts',k==='pta'?'sound field':'speaker'],x[k].tr)}${sel(k+'.rel','Reliability',['good','fair','poor'],x[k].rel)}</div>`;
@@ -319,9 +328,9 @@ function xHTML(c){const x=xOf(c);
   const ch=(p,on,t)=>`<button type="button" data-xp="${p}" aria-pressed="${!!on}">${t}</button>`,pl=x.plan.list;
   const plan=`<div class="fx" role="group" aria-label="Plan"><div class="fxh"><b>Plan</b></div><p class="sub">Tap again to add another one</p><div class="chips">${ch('add.Follow up',0,'+ Follow up')}${ch('add.Referral',0,'+ Referral')}${ch('dc',pl.some(p=>p.a==='Discharge'),'Discharge')}</div>${pl.map((p,i)=>p.a==='Discharge'?'':`<div class="pc" role="group" aria-label="${p.a} ${i+1}"><div class="fxh"><b>${p.a}</b><button type="button" class="rm" data-xp="rm.${i}" aria-label="Remove this ${p.a}">✕ Remove</button></div><div class="chips">${CLIN.map((n,j)=>ch(`c.${i}.${j}`,p.c===n,n)).join('')}</div><input class="inp" data-x="plan.${i}" maxlength="60" autocomplete="off" aria-label="${p.a} when (optional)" placeholder="When? e.g. after 3 months" value="${esc(p.w||'')}"></div>`).join('')}<p class="fxo" id="xo_plan" style="white-space:pre-line" aria-live="polite">${esc(planLines(x).join('\n')||'—')}</p></div>`;
   return `<b>Optional: tap to add, tap again to remove</b><div class="chips">${XP.map(([k,n])=>`<button type="button" data-xt="${k}" aria-pressed="${!!x.on[k]}">${x.on[k]?'✓':'+'} ${n}</button>`).join('')}</div>`+
-    XP.filter(([k])=>x.on[k]).map(([k,n])=>`<div class="fx${k==='aid'?' aidbox':''}" role="group" aria-label="${nm(k,n)}"><div class="fxh"><b>${nm(k,n)}</b>${k==='oae'||k!=='aid'&&PTAS[k]?seg(k):''}</div>${B[k]()}${['pt','sig','aid'].includes(k)?'':out(k)}</div>`).join('')+plan}
+    XP.filter(([k])=>x.on[k]).map(([k,n])=>`<div class="fx${k==='aid'?' aidbox':''}" role="group" aria-label="${nm(k,n)}"><div class="fxh"><b>${nm(k,n)}</b>${k==='oae'||k==='dev'||k!=='aid'&&PTAS[k]?seg(k):''}</div>${B[k]()}${['pt','sig','aid'].includes(k)?'':out(k)}</div>`).join('')+plan}
 // report lines of one optional test, written like the clinic's reports
-function xLines(c,k){const x=xOf(c);const ad=/A$/.test(k),bk=ad?k.slice(0,-1):k;if(!x.on[ad?'aid':k])return [];const v=x[k];
+function xLines(c,k){const x=xOf(c);if(k==='dev'){const p=devPick(c);return p?[`${p.k}: ${p.s}`]:[]}const ad=/A$/.test(k),bk=ad?k.slice(0,-1):k;if(!x.on[ad?'aid':k])return [];const v=x[k];
   const lv=n=>v[n]+' dBHL';
   if(k==='oae'){if(!v.r&&!v.l)return [];return ['DPOAEs: '+(v.r===v.l?v.r+' Bil':[v.r&&'Rt '+v.r,v.l&&'Lt '+v.l].filter(Boolean).join(', '))+'.']}
   if(bk==='srt'||bk==='wrs'){const one=e=>!v[e+'n']&&!v[e]?'':(v[e+'n']?'NR':bk==='srt'?lv(e):v[e]+'%')+(bk==='wrs'&&v[e+'d']?' at '+lv(e+'d'):'')+(v[e+'m']?` (masking ${lv(e+'m')})`:'');
@@ -336,9 +345,10 @@ async function xTap(b){const c=S.v.find=S.v.find||{},x=xOf(c),d=b.dataset;
   if(d.xt){const k=d.xt;x.on[k]=!x.on[k];if(k==='pt'&&!x.on.pt)x.pt={};if(k==='sig'&&x.on.sig&&!x.sig.t)x.sig.t=(await getM('sig'))||''}
   else if(d.xn){const [k,e]=d.xn.split('.');x[k][e+'n']=!x[k][e+'n'];if(x[k][e+'n'])x[k][e]=''}
   else if(d.xp){const [k,i,j]=d.xp.split('.'),l=x.plan.list;if(k==='add'){const n=l.findIndex(p=>p.a==='Discharge');l.splice(n<0?l.length:n,0,{a:i,c:'',w:''})}else if(k==='rm')l.splice(+i,1);else if(k==='c')l[+i].c=l[+i].c===CLIN[+j]?'':CLIN[+j];else{const n=l.findIndex(p=>p.a==='Discharge');n<0?l.push({a:'Discharge'}):l.splice(n,1)}}
+  else if(d.xd){const o=x.dev,es=o.ear==='bil'?['r','l']:[o.ear],off=es.every(e=>o[e]===d.xd);es.forEach(e=>o[e]=off?'':d.xd)}
   else if(d.xe){const [k,e]=d.xe.split('.');x[k].ear=e}
   else{const o=x.oae,es=o.ear==='bil'?['r','l']:[o.ear],off=es.every(e=>o[e]===d.xo);es.forEach(e=>o[e]=off?'':d.xo)}
-  const a=['xt','xe','xo','xn','xp'].find(n=>d[n]);$('#rfqX').innerHTML=xHTML(c);$(`#rfqX [data-${a}="${d[a]}"]`)?.focus({preventScroll:true})}
+  const a=['xt','xe','xo','xn','xp','xd'].find(n=>d[n]);$('#rfqX').innerHTML=xHTML(c);$(`#rfqX [data-${a}="${d[a]}"]`)?.focus({preventScroll:true})}
 function xInput(t){const c=S.v.find=S.v.find||{},x=xOf(c),[k,f]=t.dataset.x.split('.');if(k==='plan'){x.plan.list[+f].w=t.value;$('#xo_plan').textContent=planLines(x).join('\n')||'—';return}if(t.dataset.num){const n=numFix(t.value).replace('-','');if(n!==t.value)t.value=n}
 if(PTAS[k]&&f.length===1){const p=x[k];if(p.ear==='bil'){const m={};for(const n of 'abctn')m[n]=xGet(p,0,n);p.r={...m};p.l={...m};p.r[f]=p.l[f]=t.value}else p[p.ear][f]=t.value}else x[k][f]=t.value;
   if(k==='sig')setM('sig',t.value);const o=$('#xo_'+k);if(o)o.textContent=xLines(c,k).join(' ')||'—'}
@@ -393,7 +403,7 @@ root.addEventListener('change',async e=>{const t=e.target,f=t.files?.[0];if(!f)r
   if(t.id==='rfqImg'){readV();if(S.img)URL.revokeObjectURL(S.img);S.img=URL.createObjectURL(f);if(S.v.find)S.v.find.agOk=false;re()}});
 root.addEventListener('input',e=>{if(e.target.dataset?.x&&S.v){xInput(e.target);return}const d=e.target.dataset?.fn;if(!d||!S.v)return;const c=S.v.find;if(d[0]==='t'){const t=e.target,n=numFix(t.value);if(n!==t.value)t.value=n}fxOf(c)[d[0]]['n'+d[1]]=e.target.value;fxSync(c);$('#fxo_'+d[0]).textContent=(d[0]==='o'?c.oto:c.tymp)||'—'});
 root.addEventListener('click',e=>{const g=e.target.closest('button[data-sg]');if(g){e.preventDefault();const i=$(`[data-fn="${g.dataset.sg}"]`);i.value=i.value.startsWith('-')?i.value.slice(1):'-'+i.value;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus();return}
-  const y=e.target.closest('button[data-xt],button[data-xe],button[data-xo],button[data-xn],button[data-xp]');if(y&&authed&&S.v){xTap(y);return}
+  const y=e.target.closest('button[data-xt],button[data-xe],button[data-xo],button[data-xn],button[data-xp],button[data-xd]');if(y&&authed&&S.v){xTap(y);return}
   const x=e.target.closest('button[data-fe],button[data-fo]');if(x&&authed&&S.v){fxTap(x);return}const b=e.target.closest('button[data-a]');if(b)act(b.dataset.a,b.dataset.k)});
 async function act(a,k){
   if(a==='close'){stopCam();root.hidden=true;return}
